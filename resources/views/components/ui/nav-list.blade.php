@@ -131,16 +131,16 @@
     if ($theme === 'dark') {
         $groupClass = 'text-slate-500';
         $itemInactive = 'text-slate-400 hover:bg-white/5 hover:text-white';
-        $itemActive = 'bg-white/10 text-white shadow-sm';
-        $iconInactive = 'text-slate-500 group-hover:text-slate-300';
-        $iconActive = 'text-gold';
+        $itemActive = 'bg-white/[0.08] text-white ring-1 ring-white/10 shadow-sm';
+        $iconBoxActive = 'bg-gold/15 text-gold';
+        $iconBoxInactive = 'bg-white/5 text-slate-400 group-hover:bg-white/10 group-hover:text-slate-200';
         $dot = 'bg-gold';
     } else {
         $groupClass = 'text-muted';
         $itemInactive = 'text-ink/65 hover:bg-surface-2 hover:text-ink';
-        $itemActive = 'bg-accent/10 text-accent';
-        $iconInactive = 'text-muted group-hover:text-ink';
-        $iconActive = 'text-accent';
+        $itemActive = 'bg-accent/10 text-accent ring-1 ring-accent/10';
+        $iconBoxActive = 'bg-accent/15 text-accent';
+        $iconBoxInactive = 'bg-surface-2 text-muted group-hover:text-ink';
         $dot = 'bg-accent';
     }
 @endphp
@@ -162,11 +162,16 @@
                             <a href="{{ $item['href'] }}"
                                 @if ($item['active']) aria-current="page" @endif
                                 class="group flex items-center gap-3 rounded-xl px-3 {{ $compact ? 'py-2.5' : 'py-2.5' }} text-[13px] font-semibold transition-colors duration-150 {{ $item['active'] ? $itemActive : $itemInactive }}">
-                                <x-icon :name="$item['icon']" size="md"
-                                    class="{{ $item['active'] ? $iconActive : $iconInactive }}" />
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] transition {{ $item['active'] ? $iconBoxActive : $iconBoxInactive }}">
+                                    <x-icon :name="$item['icon']" size="sm" />
+                                </span>
                                 <span class="truncate">{{ $item['label'] }}</span>
                                 @if ($item['active'])
-                                    <span class="ml-auto h-1.5 w-1.5 rounded-full {{ $dot }}"></span>
+                                    <span class="ml-auto h-1.5 w-1.5 shrink-0 rounded-full {{ $dot }}"></span>
+                                @else
+                                    <span class="ml-auto shrink-0 text-slate-600 opacity-0 transition group-hover:opacity-100 {{ $theme === 'dark' ? '' : 'text-muted' }}">
+                                        <x-icon name="chevron-right" size="xs" />
+                                    </span>
                                 @endif
                             </a>
                         </li>

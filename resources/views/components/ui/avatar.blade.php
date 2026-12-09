@@ -23,7 +23,7 @@
     $initials = $initials !== '' ? $initials : 'U';
 @endphp
 
-<span {{ $attributes->merge(['class' => "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-accent/15 to-accent/5 font-bold text-accent $sizeClass " . ($ring ? 'ring-2 ring-surface shadow-sm' : '')]) }}>
+<span {{ $attributes->merge(['class' => "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 font-bold text-white shadow-sm $sizeClass " . ($ring ? 'ring-2 ring-surface shadow-md' : '')]) }}>
     @if ($src)
         <img src="{{ $src }}" alt="{{ $name ?? 'Avatar' }}" class="h-full w-full object-cover" loading="lazy">
     @else

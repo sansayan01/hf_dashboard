@@ -34,6 +34,17 @@
     if (filled(request('gram_panchayat'))) {
         $chips[] = ['key' => 'gram_panchayat', 'label' => request('gram_panchayat')];
     }
+
+    $totalTeam = (int) ($stats['total_downline'] ?? 0);
+    $activeTeam = (int) ($stats['active_downline'] ?? 0);
+    $pendingTeam = (int) ($stats['pending_approvals'] ?? 0);
+    $activePct = $totalTeam > 0 ? (int) round($activeTeam / $totalTeam * 100) : 0;
+    $pendingPct = $totalTeam > 0 ? (int) round($pendingTeam / $totalTeam * 100) : 0;
+
+    $hour = (int) now()->format('G');
+    $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');
+    $firstName = trim((string) ($effectiveUser->profile->full_name ?? ''));
+    $firstName = $firstName !== '' ? explode(' ', $firstName)[0] : 'there';
 @endphp
 
 @extends('layouts.app-v2')
@@ -42,44 +53,71 @@
 @section('header_title', 'My Team')
 
 @section('content')
-    <div class="space-y-4 lg:space-y-5">
-        <!-- Page heading -->
-        <div class="flex items-start justify-between gap-3">
-            <div class="min-w-0">
-                <p class="hidden text-[10px] font-bold uppercase tracking-[0.14em] text-accent lg:block">
-                    Organization
-                </p>
-                <h1 class="hidden font-display text-[28px] font-bold leading-tight tracking-tight text-ink lg:mt-1 lg:block">
-                    My Team
-                </h1>
-                <p class="text-[12px] leading-relaxed text-muted lg:mt-1.5 lg:text-[13px]">
-                    <span id="team-header-count" class="font-semibold text-ink lg:hidden">{{ number_format($users->total()) }}
-                        {{ \Illuminate\Support\Str::plural('person', $users->total()) }}</span>
-                    <span class="hidden lg:inline">Manage your downline, approvals, attendance and documents.</span>
-                </p>
-            </div>
+    <div class="flex flex-col gap-4 lg:gap-5">
+        <!-- ===== Premium hero ===== -->
+        <section class="hf-hero relative overflow-hidden rounded-[26px] px-5 pb-12 pt-6 sm:px-7 lg:px-8 lg:pb-14 lg:pt-8">
+            <span class="pointer-events-none absolute -right-20 -top-28 h-64 w-64 rounded-full bg-gold/25 blur-3xl" aria-hidden="true"></span>
+            <span class="pointer-events-none absolute -bottom-32 left-1/3 h-56 w-56 rounded-full bg-indigo-500/30 blur-3xl" aria-hidden="true"></span>
+            <span class="pointer-events-none absolute right-[18%] top-8 hidden h-24 w-24 rounded-full border border-white/10 lg:block" aria-hidden="true"></span>
+            <span class="pointer-events-none absolute right-[13%] top-14 hidden h-24 w-24 rounded-full border border-gold/20 lg:block" aria-hidden="true"></span>
 
-            <div class="flex shrink-0 items-center gap-2">
+            <div class="relative flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+                <div class="min-w-0 max-w-xl">
+                    <p class="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.22em] text-gold">
+                        <span class="h-1.5 w-1.5 rounded-full bg-gold shadow-[0_0_10px_rgb(201_162_39/0.9)]"></span>
+                        Organization · My Team
+                    </p>
+                    <h1 class="mt-2.5 font-display text-[30px] font-extrabold leading-[1.05] tracking-tight text-white lg:text-[38px]">
+                        {{ $greeting }}, {{ $firstName }}
+                    </h1>
+                    <p class="mt-2 text-[13px] leading-relaxed text-white/60 lg:text-sm">
+                        Manage your downline, approvals, attendance and documents — everything in one premium workspace.
+                    </p>
+                    <div class="mt-4 flex flex-wrap items-center gap-2">
+                        <span class="hf-hero-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold text-white/85">
+                            <x-icon name="users" size="xs" class="text-gold" />
+                            <span id="team-header-count" class="hf-num">{{ number_format($users->total()) }}
+                                {{ \Illuminate\Support\Str::plural('person', $users->total()) }}</span>
+                        </span>
+                        <span class="hf-hero-chip hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold text-white/70 sm:inline-flex">
+                            <x-icon name="calendar-days" size="xs" class="text-gold" />
+                            {{ now()->format('D, d M Y') }}
+                        </span>
+                        @if ($pendingTeam > 0)
+                            <a href="{{ route('users.index', ['status' => 'pending']) }}"
+                                class="inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-3 py-1.5 text-[11px] font-bold text-amber-300 ring-1 ring-amber-300/30 transition hover:bg-amber-400/25">
+                                <span class="h-1.5 w-1.5 rounded-full bg-amber-300"></span>
+                                <span id="hero-pending-count">{{ $pendingTeam }}</span>&nbsp;awaiting approval
+                            </a>
+                        @endif
+                    </div>
+                </div>
+
                 @if ($effectiveUser->hasPermission('team.create_users'))
-                    <x-ui.button variant="primary" size="sm" icon="user-plus"
-                        :href="route('users.create', ['type' => 'team'])">
-                        Add member
-                    </x-ui.button>
+                    <div class="shrink-0 sm:pt-1">
+                        <x-ui.button variant="gold" size="lg" icon="user-plus"
+                            :href="route('users.create', ['type' => 'team'])"
+                            class="hf-btn-gold w-full font-bold sm:w-auto">
+                            Add member
+                        </x-ui.button>
+                    </div>
                 @endif
             </div>
-        </div>
+        </section>
 
-        <!-- Stats -->
-        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+        <!-- Stats (overlap hero) -->
+        <div class="relative z-10 -mt-[52px] grid grid-cols-2 gap-3 px-1.5 sm:px-2.5 lg:-mt-14 lg:grid-cols-4 lg:gap-4">
             <x-ui.stat-card label="Total team" :value="number_format($stats['total_downline'])" icon="user-group"
-                tone="accent" value-id="stat-total-team" />
+                tone="accent" value-id="stat-total-team" hint="Across your downline" />
             <x-ui.stat-card label="Active" :value="number_format($stats['active_downline'])" icon="check-circle"
-                tone="ok" value-id="stat-active-members" />
+                tone="ok" value-id="stat-active-members" hint-id="stat-active-hint"
+                :hint="$activePct . '% of team active'" :bar="$activePct" bar-id="stat-bar-active" />
             <x-ui.stat-card label="Pending" :value="number_format($stats['pending_approvals'])" icon="clock"
-                tone="warn" value-id="stat-pending-verification"
+                tone="warn" value-id="stat-pending-verification" hint-id="stat-pending-hint"
+                :hint="$pendingTeam > 0 ? 'Action needed' : 'All clear'" :bar="$pendingPct" bar-id="stat-bar-pending"
                 :href="route('users.index', ['status' => 'pending'])" />
             <x-ui.stat-card label="Direct reports" :value="number_format($stats['direct_children'])" icon="users"
-                tone="info" value-id="stat-direct-reports" />
+                tone="info" value-id="stat-direct-reports" hint="Report directly to you" />
         </div>
 
         <!-- Active filter chips -->
@@ -87,70 +125,88 @@
             <div class="flex flex-wrap items-center gap-1.5">
                 @foreach ($chips as $chip)
                     <a href="{{ route('users.index', request()->except([$chip['key'], 'page'])) }}"
-                        class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold text-ink transition hover:bg-surface-2">
+                        class="inline-flex items-center gap-1.5 rounded-full border border-accent/20 bg-accent/[0.07] px-3 py-1.5 text-[11px] font-bold text-accent shadow-sm transition hover:bg-accent/15">
                         {{ $chip['label'] }}
-                        <x-icon name="x-mark" size="xs" class="text-muted" />
+                        <x-icon name="x-mark" size="xs" />
                     </a>
                 @endforeach
                 <a href="{{ route('users.index') }}"
-                    class="px-2 text-[11px] font-semibold text-accent hover:underline">Clear all</a>
+                    class="px-2 text-[11px] font-bold text-bad hover:underline">Clear all</a>
             </div>
         @endif
 
         <!-- Team table card -->
-        <div class="hf-card overflow-hidden">
+        <div id="team-card" class="hf-card scroll-mt-24 overflow-hidden">
             <!-- Toolbar -->
-            <div class="flex flex-col gap-3 border-b border-line p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
+            <div class="flex flex-col gap-3 border-b border-line/80 p-3.5 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
                 <form id="filterForm" action="{{ route('users.index') }}" method="GET"
                     class="flex min-w-0 flex-1 items-center gap-2">
-                    <div class="relative min-w-0 flex-1 sm:max-w-xs">
+                    <div class="relative min-w-0 flex-1 lg:max-w-sm">
                         <x-icon name="magnifying-glass" size="sm"
-                            class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+                            class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
                         <input type="text" name="search" id="team-search" value="{{ request('search') }}"
-                            placeholder="Search name, HFID, phone"
-                            class="hf-input pl-9 pr-3 text-[13px] sm:h-10" autocomplete="off">
+                            placeholder="Search name, HFID or phone…"
+                            class="hf-input !h-11 !rounded-2xl !border-line/70 bg-surface-2/60 pl-10 pr-3 text-[13px] shadow-inner" autocomplete="off">
                     </div>
                 </form>
 
-                <div class="flex items-center justify-between gap-2 sm:justify-end">
+                <div class="flex items-center justify-between gap-2">
                     <span class="text-[11px] font-semibold text-muted lg:hidden">
-                        <span id="team-total-badge">{{ $users->total() }}</span> members
+                        <span id="team-total-badge" class="hf-num font-extrabold text-ink">{{ $users->total() }}</span> members
                     </span>
 
                     <div class="flex items-center gap-1.5">
                         <span id="team-total-badge-desktop"
-                            class="mr-1 hidden rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-muted xl:inline-flex">
-                            <span id="team-total-badge-desktop-value">{{ $users->total() }}</span>&nbsp;members
+                            class="mr-1 hidden items-center gap-1.5 rounded-full border border-line bg-surface-2/70 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-muted lg:inline-flex">
+                            <span class="h-1.5 w-1.5 rounded-full bg-ok"></span>
+                            <span id="team-total-badge-desktop-value" class="hf-num text-ink">{{ $users->total() }}</span>&nbsp;members
                         </span>
 
                         @if (request('view_all'))
                             <x-ui.button id="view-action-btn" variant="secondary" size="icon-sm" icon="bars-3"
-                                :href="route('users.index', request()->except('view_all'))" title="Paginate" />
+                                :href="route('users.index', request()->except('view_all'))" title="Paginate"
+                                class="rounded-full shadow-sm" />
                         @else
                             <x-ui.button id="view-action-btn" variant="secondary" size="icon-sm" icon="bars-3"
                                 :href="route('users.index', array_merge(request()->all(), ['view_all' => 1]))"
-                                title="View all" />
+                                title="View all" class="rounded-full shadow-sm" />
                         @endif
 
-                        <x-ui.button id="export-action-btn" variant="secondary" size="icon-sm" icon="arrow-down-tray"
-                            :href="route('users.export', request()->all())" title="Download CSV" />
+                        <x-ui.button id="export-action-btn" variant="secondary" size="sm" icon="arrow-down-tray"
+                            :href="route('users.export', request()->all())" title="Download CSV"
+                            class="rounded-full shadow-sm">
+                            <span class="hidden sm:inline">Export</span>
+                        </x-ui.button>
 
                         <button type="button" id="filterToggle"
-                            class="relative inline-flex h-9 items-center gap-2 rounded-[10px] border border-line bg-surface px-3 text-[11px] font-semibold text-ink transition hover:bg-surface-2 lg:hidden">
+                            class="relative inline-flex h-9 items-center gap-2 rounded-full border border-accent/25 bg-accent/[0.07] px-3.5 text-[11px] font-extrabold text-accent shadow-sm transition hover:bg-accent/15 lg:hidden">
                             <x-icon name="funnel" size="sm" />
-                            <span class="hidden xl:inline">Filters</span>
+                            Filters
                             @if ($activeFilterCount)
                                 <span
-                                    class="flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[9px] font-bold text-white">{{ $activeFilterCount }}</span>
+                                    class="flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[9px] font-extrabold text-[#241A02]">{{ $activeFilterCount }}</span>
                             @endif
                         </button>
                     </div>
                 </div>
             </div>
 
+            <!-- Quick status segmented control (mobile) -->
+            <div class="border-b border-line/70 px-3.5 pb-3.5 pt-3 lg:hidden">
+                <div class="flex rounded-full bg-surface-2/80 p-1 shadow-inner">
+                    <a href="{{ route('users.index', request()->except(['status', 'page'])) }}"
+                        class="flex-1 rounded-full py-2 text-center text-[11px] font-extrabold transition {{ !request('status') ? 'bg-brand text-white shadow-md' : 'text-muted' }}">All</a>
+                    <a href="{{ route('users.index', array_merge(request()->except(['status', 'page']), ['status' => 'active'])) }}"
+                        class="flex-1 rounded-full py-2 text-center text-[11px] font-extrabold transition {{ request('status') === 'active' ? 'bg-brand text-white shadow-md' : 'text-muted' }}">Active</a>
+                    <a href="{{ route('users.index', array_merge(request()->except(['status', 'page']), ['status' => 'pending'])) }}"
+                        class="flex-1 rounded-full py-2 text-center text-[11px] font-extrabold transition {{ request('status') === 'pending' ? 'bg-brand text-white shadow-md' : 'text-muted' }}">Pending</a>
+                </div>
+            </div>
+
             <!-- Filter sheet / panel -->
             <div id="filter-backdrop"></div>
-            <div id="filter-panel" class="border-b border-line bg-surface-2/40 p-4 sm:p-5">
+            <div id="filter-panel" class="border-b border-line/80 bg-surface-2/50 p-4 sm:p-5">
+                <div class="mx-auto mb-4 h-1.5 w-11 rounded-full bg-line lg:hidden" aria-hidden="true"></div>
                 <div class="mb-4 flex items-center justify-between lg:hidden">
                     <div>
                         <p class="font-display text-[15px] font-bold text-ink">Filter team</p>
@@ -167,7 +223,7 @@
                     <div>
                         <label class="hf-label" for="designationFilter">Role</label>
                         <select name="designation" id="designationFilter" form="filterForm"
-                            class="hf-input text-[12px] sm:h-10">
+                            class="hf-input !rounded-xl text-[12px] font-semibold shadow-sm sm:!h-10">
                             <option value="">All roles</option>
                             @foreach ($allowedFilters as $val => $label)
                                 <option value="{{ $val }}" @selected(request('designation') == $val)>{{ $label }}
@@ -178,7 +234,7 @@
 
                     <div>
                         <label class="hf-label" for="statusFilter">Status</label>
-                        <select name="status" id="statusFilter" form="filterForm" class="hf-input text-[12px] sm:h-10">
+                        <select name="status" id="statusFilter" form="filterForm" class="hf-input !rounded-xl text-[12px] font-semibold shadow-sm sm:!h-10">
                             <option value="">All status</option>
                             <option value="active" @selected(request('status') === 'active')>Active</option>
                             <option value="pending" @selected(request('status') === 'pending')>Pending</option>
@@ -194,34 +250,34 @@
 
                     <div>
                         <label class="hf-label" for="district-filter">District</label>
-                        <select name="district" id="district-filter" form="filterForm" class="hf-input text-[12px] sm:h-10">
+                        <select name="district" id="district-filter" form="filterForm" class="hf-input !rounded-xl text-[12px] font-semibold shadow-sm sm:!h-10">
                             <option value="">All districts</option>
                         </select>
                     </div>
 
                     <div>
                         <label class="hf-label" for="block-filter">Block</label>
-                        <select name="block" id="block-filter" form="filterForm" class="hf-input text-[12px] sm:h-10">
+                        <select name="block" id="block-filter" form="filterForm" class="hf-input !rounded-xl text-[12px] font-semibold shadow-sm sm:!h-10">
                             <option value="">All blocks</option>
                         </select>
                     </div>
 
                     <div>
                         <label class="hf-label" for="gp-filter">Gram panchayat</label>
-                        <select name="gram_panchayat" id="gp-filter" form="filterForm" class="hf-input text-[12px] sm:h-10">
+                        <select name="gram_panchayat" id="gp-filter" form="filterForm" class="hf-input !rounded-xl text-[12px] font-semibold shadow-sm sm:!h-10">
                             <option value="">All GPs</option>
                         </select>
                     </div>
                 </div>
 
-                <div class="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4">
+                <div class="mt-4 flex items-center justify-between gap-3 border-t border-line/80 pt-4">
                     <button type="button" id="clearFilters"
-                        class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-bad transition hover:opacity-80">
+                        class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-bad transition hover:opacity-80">
                         <x-icon name="x-mark" size="sm" />
                         Clear all
                     </button>
 
-                    <x-ui.button type="submit" form="filterForm" variant="primary" size="sm" class="min-w-32">
+                    <x-ui.button type="submit" form="filterForm" variant="primary" size="sm" class="min-w-32 flex-1 shadow-hf-glow sm:flex-none">
                         Apply filters
                     </x-ui.button>
                 </div>
@@ -267,29 +323,30 @@
 
     <!-- Bulk action bar -->
     @if ($canBulkApprove)
-        <div id="bulk-action-bar" class="fixed bottom-7 left-1/2 z-50 hidden -translate-x-1/2">
-            <div class="flex items-center gap-4 rounded-2xl border border-white/10 bg-brand px-4 py-3 text-white shadow-2xl">
+        <div id="bulk-action-bar" class="fixed bottom-24 left-1/2 z-[80] hidden -translate-x-1/2 lg:bottom-6">
+            <div
+                class="flex items-center gap-4 rounded-[22px] bg-gradient-to-br from-[#16233C] to-[#0B1526] px-4 py-3 text-white shadow-hf-xl ring-1 ring-white/10">
                 <div class="border-r border-white/15 pr-4">
-                    <p class="text-[9px] font-bold uppercase tracking-[0.14em] text-white/45">Selected</p>
-                    <p id="selected-count" class="hf-num text-lg font-bold leading-none">0</p>
+                    <p class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-gold/80">Selected</p>
+                    <p id="selected-count" class="hf-num mt-0.5 font-display text-xl font-bold leading-none">0</p>
                 </div>
 
                 <div class="flex items-center gap-2">
                     <button type="submit" form="bulk-actions-form"
-                        class="bulk-approve-btn inline-flex h-9 items-center gap-1.5 rounded-xl bg-ok px-4 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm transition hover:opacity-90">
+                        class="bulk-approve-btn inline-flex h-9 items-center gap-1.5 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 px-4 text-[10px] font-extrabold uppercase tracking-wider text-white shadow-md shadow-emerald-500/30 transition hover:brightness-110">
                         <x-icon name="check" size="xs" />
                         Approve
                     </button>
 
                     <button type="submit" form="bulk-actions-form"
                         formaction="{{ route('users.bulk-print-selection') }}" formtarget="_blank"
-                        class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/15 px-3 text-[10px] font-bold uppercase tracking-wider text-white/80 transition hover:bg-white/10">
+                        class="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-3.5 text-[10px] font-extrabold uppercase tracking-wider text-white/85 transition hover:bg-white/15">
                         <x-icon name="printer" size="xs" />
                         Print
                     </button>
 
                     <button type="button" onclick="cancelSelection()"
-                        class="flex h-9 w-9 items-center justify-center rounded-xl text-white/50 transition hover:bg-white/10 hover:text-white"
+                        class="flex h-9 w-9 items-center justify-center rounded-full text-white/50 transition hover:bg-white/10 hover:text-white"
                         aria-label="Clear selection">
                         <x-icon name="x-mark" size="sm" />
                     </button>
@@ -399,6 +456,28 @@
                     const el = document.getElementById(id);
                     if (el) el.textContent = Number(value).toLocaleString('en-IN');
                 });
+
+                const total = Number(stats.total_downline) || 0;
+                const active = Number(stats.active_downline) || 0;
+                const pending = Number(stats.pending_approvals) || 0;
+                const activePct = total > 0 ? Math.round(active / total * 100) : 0;
+                const pendingPct = total > 0 ? Math.round(pending / total * 100) : 0;
+
+                const setBar = (id, pct) => {
+                    const el = document.getElementById(id);
+                    if (el) el.style.width = Math.max(0, Math.min(100, pct)) + '%';
+                };
+                setBar('stat-bar-active', activePct);
+                setBar('stat-bar-pending', pendingPct);
+
+                const activeHint = document.getElementById('stat-active-hint');
+                if (activeHint) activeHint.textContent = `${activePct}% of team active`;
+
+                const pendingHint = document.getElementById('stat-pending-hint');
+                if (pendingHint) pendingHint.textContent = pending > 0 ? 'Action needed' : 'All clear';
+
+                const heroPending = document.getElementById('hero-pending-count');
+                if (heroPending) heroPending.textContent = pending.toLocaleString('en-IN');
             }
 
             function updateBadges(total) {
@@ -433,7 +512,9 @@
                     paginationContainer.innerHTML = data.pagination_html || '';
                     updateBadges(data.total);
                     updateStats(data.stats);
-                    history.pushState(null, '', url);
+                    try {
+                        history.pushState(null, '', url);
+                    } catch (e) { /* URL sync is best-effort */ }
 
                     const viewBtn = document.getElementById('view-action-btn');
                     if (viewBtn) {
@@ -499,9 +580,11 @@
                     paginationContainer.innerHTML = data.pagination_html || '';
                     updateBadges(data.total);
                     updateStats(data.stats);
-                    history.pushState(null, '', link.href);
+                    try {
+                        history.pushState(null, '', link.href);
+                    } catch (e) { /* URL sync is best-effort */ }
                     syncBulkBar();
-                    document.querySelector('.hf-card')?.scrollIntoView({
+                    document.getElementById('team-card')?.scrollIntoView({
                         behavior: 'smooth',
                         block: 'start'
                     });
@@ -571,16 +654,16 @@
             const originalHTML = element.innerHTML;
             const originalClass = element.className;
 
-            const base = 'inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[10px] font-bold uppercase tracking-wider transition ';
+            const base = 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wider shadow-sm transition ';
             const styles = {
-                dab: 'border-violet-500/25 bg-violet-500/10 text-violet-600 dark:text-violet-400',
-                tab: 'border-blue-500/25 bg-blue-500/10 text-blue-600 dark:text-blue-400',
+                dab: 'border-violet-500/30 bg-violet-500/10 text-violet-600 dark:text-violet-400',
+                tab: 'border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400',
             };
 
             element.dataset.mode = newMode;
             element.className = base + styles[newMode];
             element.innerHTML =
-                `<span class="h-1.5 w-1.5 rounded-full ${newMode === 'dab' ? 'bg-violet-500' : 'bg-blue-500'}"></span><span class="mode-label">${newMode.toUpperCase()}</span>`;
+                `<span class="h-1.5 w-1.5 rounded-full ${newMode === 'dab' ? 'bg-violet-500' : 'bg-indigo-500'}"></span><span class="mode-label">${newMode.toUpperCase()}</span>`;
 
             const url = "{{ route('users.toggle-salary-mode', ':id') }}".replace(':id', userId);
 

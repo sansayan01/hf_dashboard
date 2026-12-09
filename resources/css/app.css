@@ -96,23 +96,23 @@
    ========================================================= */
 
 :root {
-    --hf-canvas: 247 246 242;
+    --hf-canvas: 241 243 248;
     --hf-surface: 255 255 255;
-    --hf-surface-2: 242 244 247;
-    --hf-line: 228 231 236;
-    --hf-ink: 16 24 40;
-    --hf-muted: 102 112 133;
-    --hf-brand: 16 24 40;
-    --hf-brand-soft: 29 41 57;
+    --hf-surface-2: 237 240 246;
+    --hf-line: 221 227 238;
+    --hf-ink: 11 18 32;
+    --hf-muted: 96 108 132;
+    --hf-brand: 11 21 38;
+    --hf-brand-soft: 23 36 58;
     --hf-gold: 201 162 39;
-    --hf-ok: 6 118 71;
-    --hf-ok-soft: 236 253 243;
-    --hf-warn: 181 71 8;
-    --hf-warn-soft: 255 250 235;
-    --hf-bad: 180 35 24;
-    --hf-bad-soft: 254 242 242;
-    --hf-info: 23 92 211;
-    --hf-info-soft: 239 248 255;
+    --hf-ok: 4 120 87;
+    --hf-ok-soft: 232 248 240;
+    --hf-warn: 168 85 4;
+    --hf-warn-soft: 255 246 222;
+    --hf-bad: 190 24 26;
+    --hf-bad-soft: 253 238 238;
+    --hf-info: 2 105 205;
+    --hf-info-soft: 234 244 255;
 }
 
 .dark {
@@ -144,13 +144,32 @@
 }
 
 .hf-app ::selection {
-    background: rgb(60 80 224 / 0.18);
+    background: rgb(79 70 229 / 0.20);
+}
+
+.hf-app :focus-visible {
+    outline: 2px solid rgb(79 70 229 / 0.55);
+    outline-offset: 2px;
+}
+
+.hf-no-scrollbar {
+    scrollbar-width: none;
+}
+
+.hf-no-scrollbar::-webkit-scrollbar {
+    display: none;
 }
 
 .hf-icon {
     flex: none;
     display: inline-block;
     vertical-align: middle;
+}
+
+/* Unlayered custom CSS would otherwise beat Tailwind's layered .hidden
+   utility on SVG icons (e.g. the theme sun/moon toggle). */
+.hf-icon.hidden {
+    display: none !important;
 }
 
 .hf-num {
@@ -176,9 +195,9 @@
 /* ---------- Cards & surfaces ---------- */
 .hf-card {
     background: rgb(var(--hf-surface));
-    border: 1px solid rgb(var(--hf-line));
-    border-radius: 16px;
-    box-shadow: 0 1px 2px 0 rgb(16 24 40 / 0.04), 0 1px 3px 0 rgb(16 24 40 / 0.06);
+    border: 1px solid rgb(var(--hf-line) / 0.85);
+    border-radius: 20px;
+    box-shadow: 0 1px 2px 0 rgb(11 18 32 / 0.04), 0 8px 24px -12px rgb(11 18 32 / 0.10);
 }
 
 .dark .hf-card {
@@ -188,7 +207,44 @@
 .hf-card-soft {
     background: rgb(var(--hf-surface-2));
     border: 1px solid rgb(var(--hf-line));
-    border-radius: 16px;
+    border-radius: 20px;
+}
+
+/* ---------- Premium hero (My Team) ---------- */
+.hf-hero {
+    background:
+        radial-gradient(640px 260px at 88% -30%, rgb(201 162 39 / 0.38), transparent 62%),
+        radial-gradient(560px 320px at -5% 125%, rgb(79 70 229 / 0.50), transparent 60%),
+        linear-gradient(135deg, #0B1526 0%, #13203A 52%, #0A1220 100%);
+    border: 1px solid rgb(255 255 255 / 0.09);
+    box-shadow: 0 24px 48px -20px rgb(11 21 38 / 0.50);
+    color: #fff;
+}
+
+.dark .hf-hero {
+    border-color: rgb(255 255 255 / 0.12);
+    box-shadow: 0 24px 48px -20px rgb(0 0 0 / 0.65);
+}
+
+.hf-hero-chip {
+    background: rgb(255 255 255 / 0.09);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.hf-btn-gold {
+    background: linear-gradient(135deg, #EBCB6B 0%, #C9A227 55%, #B18A1E 100%);
+    color: #241A02;
+    box-shadow: 0 10px 24px -8px rgb(201 162 39 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.45);
+}
+
+.hf-btn-gold:hover {
+    filter: brightness(1.06);
+}
+
+.hf-btn-gold:active {
+    filter: brightness(0.97);
 }
 
 /* ---------- Forms ---------- */
@@ -221,8 +277,8 @@
 }
 
 .hf-input:focus {
-    border-color: rgb(60 80 224);
-    box-shadow: 0 0 0 4px rgb(60 80 224 / 0.12);
+    border-color: rgb(79 70 229);
+    box-shadow: 0 0 0 4px rgb(79 70 229 / 0.14);
 }
 
 .hf-input:disabled {
@@ -253,20 +309,20 @@ textarea.hf-input {
 }
 
 .hf-table thead th {
-    background: rgb(var(--hf-surface-2));
+    background: rgb(var(--hf-surface-2) / 0.75);
     color: rgb(var(--hf-muted));
     font-size: 10px;
     font-weight: 800;
-    letter-spacing: 0.09em;
+    letter-spacing: 0.11em;
     text-transform: uppercase;
     white-space: nowrap;
-    padding: 12px 14px;
+    padding: 13px 16px;
     border-bottom: 1px solid rgb(var(--hf-line));
 }
 
 .hf-table tbody td {
-    padding: 14px;
-    border-bottom: 1px solid rgb(var(--hf-line));
+    padding: 15px 16px;
+    border-bottom: 1px solid rgb(var(--hf-line) / 0.7);
     vertical-align: middle;
     font-size: 13px;
 }
@@ -280,7 +336,31 @@ textarea.hf-input {
 }
 
 .hf-table tbody tr:hover {
-    background: rgb(var(--hf-surface-2) / 0.55);
+    background: rgb(79 70 229 / 0.045);
+}
+
+.dark .hf-table tbody tr:hover {
+    background: rgb(255 255 255 / 0.04);
+}
+
+.hf-table .att-label {
+    display: none;
+}
+
+#bulk-action-bar:not(.hidden) {
+    animation: hfBulkUp 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes hfBulkUp {
+    from {
+        transform: translate(-50%, 16px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translate(-50%, 0);
+        opacity: 1;
+    }
 }
 
 .hf-table .cell-actions {
@@ -311,6 +391,23 @@ textarea.hf-input {
 @media (min-width: 1024px) {
     #filter-backdrop.is-open {
         display: none;
+    }
+
+    /* Keep the desktop table inside its card at narrower widths. */
+    .hf-table .cell-member {
+        max-width: 230px;
+    }
+
+    .hf-table .cell-designation {
+        max-width: 180px;
+    }
+
+    .hf-table .cell-designation>span {
+        max-width: 100%;
+    }
+
+    .hf-table .cell-joined {
+        max-width: 96px;
     }
 
     /* On desktop the filters are a permanent inline panel, not a sheet. */
@@ -376,10 +473,25 @@ textarea.hf-input {
         gap: 10px 12px;
         padding: 16px;
         margin-bottom: 12px;
-        border: 1px solid rgb(var(--hf-line));
-        border-radius: 16px;
+        border: 1px solid rgb(var(--hf-line) / 0.9);
+        border-left: 3px solid rgb(var(--hf-line));
+        border-radius: 20px;
         background: rgb(var(--hf-surface));
-        box-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
+        box-shadow: 0 2px 4px -1px rgb(11 18 32 / 0.05), 0 12px 28px -16px rgb(11 18 32 / 0.14);
+    }
+
+    /* Rows with a bulk checkbox get a leading narrow column so selection
+       stays available on mobile too. */
+    .hf-table tbody tr:has(.cell-select) {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .hf-table tbody tr.row-pending {
+        border-left-color: rgb(var(--hf-gold));
+    }
+
+    .hf-table tbody tr.row-active {
+        border-left-color: rgb(var(--hf-ok));
     }
 
     .hf-table tbody tr:last-child {
@@ -396,47 +508,86 @@ textarea.hf-input {
         font-size: 13px;
     }
 
-    .hf-table .cell-member {
+    .hf-table .cell-select {
         grid-column: 1;
+        grid-row: 1;
+        align-self: center;
+    }
+
+    .hf-table .cell-member {
+        grid-column: 2;
         grid-row: 1;
         min-width: 0;
     }
 
+    .hf-table tbody tr:not(:has(.cell-select)) .cell-member {
+        grid-column: 1;
+    }
+
     .hf-table .cell-status {
-        grid-column: 2;
+        grid-column: 3;
         grid-row: 1;
         justify-self: end;
         align-self: start;
     }
 
+    .hf-table tbody tr:not(:has(.cell-select)) .cell-status {
+        grid-column: 2;
+    }
+
     .hf-table .cell-designation {
-        grid-column: 1;
+        grid-column: 2;
         grid-row: 2;
+    }
+
+    .hf-table tbody tr:not(:has(.cell-select)) .cell-designation {
+        grid-column: 1;
     }
 
     .hf-table .cell-salary {
-        grid-column: 2;
+        grid-column: 3;
         grid-row: 2;
         justify-self: end;
         align-self: center;
     }
 
+    .hf-table tbody tr:not(:has(.cell-select)) .cell-salary {
+        grid-column: 2;
+    }
+
     .hf-table .cell-attendance {
-        grid-column: 1;
+        grid-column: 2;
         grid-row: 3;
         align-self: center;
     }
 
+    .hf-table tbody tr:not(:has(.cell-select)) .cell-attendance {
+        grid-column: 1;
+    }
+
     .hf-table .cell-actions {
-        grid-column: 2;
+        grid-column: 3;
         grid-row: 3;
         justify-self: end;
         align-self: center;
     }
 
-    .hf-table .cell-joined,
-    .hf-table .cell-select {
+    .hf-table tbody tr:not(:has(.cell-select)) .cell-actions {
+        grid-column: 2;
+    }
+
+    .hf-table .cell-joined {
         display: none;
+    }
+
+    .hf-table .att-label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgb(var(--hf-muted));
     }
 
     .hf-table .joined-mobile {
@@ -449,17 +600,16 @@ textarea.hf-input {
     }
 }
 
-/* Bottom navigation safe area */
+/* Bottom navigation — floating pill (mobile) */
 .hf-bottom-nav {
     padding-bottom: env(safe-area-inset-bottom);
-    background: rgb(var(--hf-surface) / 0.94);
-    backdrop-filter: blur(14px);
+    background: transparent;
+    border: 0;
+    pointer-events: none;
 }
 
-@supports not (backdrop-filter: blur(1px)) {
-    .hf-bottom-nav {
-        background: rgb(var(--hf-surface));
-    }
+.hf-bottom-nav>* {
+    pointer-events: auto;
 }
 
 .hf-more-sheet {

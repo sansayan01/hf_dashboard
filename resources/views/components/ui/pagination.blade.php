@@ -31,7 +31,7 @@
                 @foreach ($paginator->getUrlRange(max(1, $paginator->currentPage() - 2), min($paginator->lastPage(), $paginator->currentPage() + 2)) as $page => $url)
                     @if ($page == $paginator->currentPage())
                         <span aria-current="page"
-                            class="inline-flex h-9 min-w-9 items-center justify-center rounded-[10px] bg-accent px-2 text-xs font-bold text-white shadow-sm">
+                            class="inline-flex h-9 min-w-9 items-center justify-center rounded-full bg-brand px-2 text-xs font-bold text-white shadow-md">
                             {{ $page }}
                         </span>
                     @else

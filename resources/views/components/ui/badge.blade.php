@@ -24,7 +24,7 @@
     ];
 @endphp
 
-<span {{ $attributes->merge(['class' => 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.06em] ' . ($tones[$tone] ?? $tones['neutral'])]) }}>
+<span {{ $attributes->merge(['class' => 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-[5px] text-[10px] font-extrabold uppercase tracking-[0.07em] shadow-sm ' . ($tones[$tone] ?? $tones['neutral'])]) }}>
     @if ($dot)
         <span class="h-1.5 w-1.5 rounded-full {{ $dots[$tone] ?? $dots['neutral'] }}"></span>
     @endif

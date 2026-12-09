@@ -17,7 +17,7 @@ export default {
             colors: {
                 primary: '#1C2434',
                 secondary: '#313D4A',
-                accent: '#3C50E0',
+                accent: '#4F46E5',
                 success: '#10B981',
                 danger: '#FB4848',
                 warning: '#F2994A',
@@ -67,9 +67,11 @@ export default {
                 display: ['Outfit', ...defaultTheme.fontFamily.sans],
             },
             boxShadow: {
-                'hf-sm': '0 1px 2px 0 rgb(16 24 40 / 0.04), 0 1px 3px 0 rgb(16 24 40 / 0.06)',
-                'hf-md': '0 4px 8px -2px rgb(16 24 40 / 0.06), 0 2px 4px -2px rgb(16 24 40 / 0.04)',
-                'hf-lg': '0 12px 24px -6px rgb(16 24 40 / 0.10), 0 4px 8px -4px rgb(16 24 40 / 0.04)',
+                'hf-sm': '0 1px 2px 0 rgb(11 18 32 / 0.04), 0 1px 3px 0 rgb(11 18 32 / 0.05)',
+                'hf-md': '0 2px 4px -1px rgb(11 18 32 / 0.06), 0 8px 16px -6px rgb(11 18 32 / 0.08)',
+                'hf-lg': '0 4px 8px -2px rgb(11 18 32 / 0.06), 0 16px 32px -12px rgb(11 18 32 / 0.14)',
+                'hf-xl': '0 8px 16px -4px rgb(11 18 32 / 0.08), 0 28px 56px -20px rgb(11 18 32 / 0.22)',
+                'hf-glow': '0 10px 30px -8px rgb(79 70 229 / 0.45)',
             },
             borderRadius: {
                 hf: '16px',

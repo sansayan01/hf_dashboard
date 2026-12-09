@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -36,22 +36,25 @@
 
         .hf-shell-bg {
             background:
-                radial-gradient(1200px 500px at 80% -10%, rgb(201 162 39 / 0.06), transparent 60%),
-                radial-gradient(900px 420px at -10% 10%, rgb(60 80 224 / 0.05), transparent 55%),
+                radial-gradient(1100px 480px at 85% -10%, rgb(201 162 39 / 0.07), transparent 60%),
+                radial-gradient(900px 460px at -10% 8%, rgb(79 70 229 / 0.06), transparent 55%),
                 rgb(var(--hf-canvas));
         }
 
         .dark .hf-shell-bg {
             background:
-                radial-gradient(1200px 500px at 80% -10%, rgb(201 162 39 / 0.07), transparent 60%),
-                radial-gradient(900px 420px at -10% 10%, rgb(60 80 224 / 0.10), transparent 55%),
+                radial-gradient(1100px 480px at 85% -10%, rgb(201 162 39 / 0.08), transparent 60%),
+                radial-gradient(900px 460px at -10% 8%, rgb(79 70 229 / 0.12), transparent 55%),
                 rgb(var(--hf-canvas));
         }
 
         .hf-sidebar {
             background:
-                radial-gradient(700px 300px at 50% -10%, rgb(201 162 39 / 0.10), transparent 65%),
-                linear-gradient(180deg, #101A2C 0%, #0C1422 100%);
+                radial-gradient(720px 300px at 50% -10%, rgb(201 162 39 / 0.14), transparent 65%),
+                radial-gradient(500px 260px at 110% 100%, rgb(79 70 229 / 0.22), transparent 60%),
+                linear-gradient(180deg, #0D1830 0%, #081120 55%, #060C16 100%);
+            border-right: 1px solid rgb(255 255 255 / 0.07);
+            box-shadow: 12px 0 32px -16px rgb(6 12 22 / 0.45);
         }
 
         .hf-nav-scroll {
@@ -87,18 +90,21 @@
         <!-- ================= Desktop sidebar ================= -->
         <aside
             class="hf-sidebar fixed inset-y-0 left-0 z-50 hidden w-[272px] flex-col border-r border-white/5 lg:flex">
-            <div class="flex h-16 shrink-0 items-center gap-3 px-5">
-                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.06] ring-1 ring-white/10">
+            <div class="flex h-[72px] shrink-0 items-center gap-3 px-5">
+                <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/[0.06] ring-1 ring-gold/40 shadow-[0_8px_20px_-8px_rgb(201_162_39/0.5)]">
                     <img src="{{ asset('img/hf_gold_logo.png') }}" alt="Humanity Foundation"
                         class="h-8 w-8 object-contain" style="mix-blend-mode: screen;">
                 </span>
                 <span class="min-w-0">
-                    <span class="block font-display text-[15px] font-semibold leading-none tracking-tight text-white">
+                    <span class="block font-display text-[16px] font-bold leading-none tracking-tight text-white">
                         Humanity
                     </span>
-                    <span class="mt-1 block text-[9px] font-semibold uppercase tracking-[0.22em] text-white/40">
+                    <span class="mt-1.5 block text-[9px] font-bold uppercase tracking-[0.26em] text-gold/80">
                         Foundation
                     </span>
+                </span>
+                <span class="ml-auto rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.16em] text-white/45">
+                    MIS
                 </span>
             </div>
 
@@ -106,13 +112,15 @@
                 <x-ui.nav-list theme="dark" />
             </div>
 
-            <div class="shrink-0 border-t border-white/5 p-3">
+            <div class="shrink-0 border-t border-white/[0.06] p-3">
                 <a href="{{ route('users.show', $effectiveUser) }}"
-                    class="flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-white/5">
-                    <x-ui.avatar :name="$effectiveUser->profile->full_name ?? $effectiveUser->employee_id" size="sm"
-                        :src="$effectiveUser->profile && $effectiveUser->profile->profile_picture
-                            ? $effectiveUser->profile->getProfilePictureUrl()
-                            : null" />
+                    class="flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.04] px-3 py-2.5 transition hover:bg-white/[0.08]">
+                    <span class="rounded-full ring-2 ring-gold/50">
+                        <x-ui.avatar :name="$effectiveUser->profile->full_name ?? $effectiveUser->employee_id" size="sm"
+                            :src="$effectiveUser->profile && $effectiveUser->profile->profile_picture
+                                ? $effectiveUser->profile->getProfilePictureUrl()
+                                : null" />
+                    </span>
                     <span class="min-w-0 flex-1">
                         <span class="block truncate text-[13px] font-semibold text-white">
                             {{ $effectiveUser->profile->full_name ?? 'User' }}
@@ -122,15 +130,15 @@
                         </span>
                     </span>
                     <span
-                        class="rounded-md bg-gold/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-gold">
+                        class="rounded-full bg-gold/15 px-2 py-1 text-[9px] font-extrabold uppercase tracking-wider text-gold ring-1 ring-gold/25">
                         {{ strtoupper($effectiveUser->salary_mode ?? 'tab') }}
                     </span>
                 </a>
 
-                <form action="{{ route('logout') }}" method="POST" class="mt-1">
+                <form action="{{ route('logout') }}" method="POST" class="mt-1.5">
                     @csrf
                     <button type="submit"
-                        class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[12px] font-semibold text-white/45 transition hover:bg-white/5 hover:text-white">
+                        class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[12px] font-semibold text-white/45 transition hover:bg-rose-500/10 hover:text-rose-300">
                         <x-icon name="arrow-right-on-rectangle" size="sm" />
                         Sign out
                     </button>
@@ -141,27 +149,32 @@
         <!-- ================= Main column ================= -->
         <div class="flex min-h-dvh flex-col lg:pl-[272px]">
             <!-- Mobile app bar -->
-            <header class="hf-topbar sticky top-0 z-40 border-b border-line lg:hidden">
-                <div class="flex h-14 items-center justify-between px-4">
-                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5">
+            <header class="hf-topbar sticky top-0 z-40 border-b border-line/80 shadow-[0_8px_24px_-16px_rgb(11_18_32/0.25)] lg:hidden">
+                <div class="flex h-[62px] items-center justify-between px-4">
+                    <a href="{{ route('dashboard') }}" class="flex min-w-0 items-center gap-2.5">
                         <span
-                            class="flex h-8 w-8 items-center justify-center rounded-[10px] bg-brand ring-1 ring-white/10">
+                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[13px] bg-gradient-to-br from-[#16233C] to-[#0B1526] ring-1 ring-gold/50 shadow-md">
                             <img src="{{ asset('img/hf_gold_logo.png') }}" alt="" class="h-6 w-6 object-contain"
                                 style="mix-blend-mode: screen;">
                         </span>
-                        <span class="font-display text-[15px] font-semibold tracking-tight text-ink">
-                            @yield('header_title', 'Dashboard')
+                        <span class="min-w-0 leading-tight">
+                            <span class="block text-[8.5px] font-extrabold uppercase tracking-[0.2em] text-amber-600 dark:text-gold">
+                                Humanity Foundation
+                            </span>
+                            <span class="block truncate font-display text-[15px] font-bold tracking-tight text-ink">
+                                @yield('header_title', 'Dashboard')
+                            </span>
                         </span>
                     </a>
 
-                    <div class="flex items-center gap-1">
+                    <div class="flex shrink-0 items-center gap-1.5">
                         <button type="button" data-hf-theme-toggle
-                            class="flex h-9 w-9 items-center justify-center rounded-full text-muted transition active:bg-surface-2"
+                            class="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-muted shadow-sm transition active:bg-surface-2"
                             aria-label="Toggle theme">
                             <x-icon name="sun" size="md" class="hf-theme-sun" />
                             <x-icon name="moon" size="md" class="hf-theme-moon hidden" />
                         </button>
-                        <a href="{{ route('users.show', $effectiveUser) }}" class="ml-1">
+                        <a href="{{ route('users.show', $effectiveUser) }}" class="ml-0.5 rounded-full ring-2 ring-gold/50">
                             <x-ui.avatar :name="$effectiveUser->profile->full_name ?? $effectiveUser->employee_id" size="sm"
                                 :src="$effectiveUser->profile && $effectiveUser->profile->profile_picture
                                     ? $effectiveUser->profile->getProfilePictureUrl()
@@ -172,31 +185,37 @@
             </header>
 
             <!-- Desktop top bar -->
-            <header class="hf-topbar sticky top-0 z-30 hidden border-b border-line lg:block">
-                <div class="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-6 px-8">
+            <header class="hf-topbar sticky top-0 z-30 hidden border-b border-line/80 lg:block">
+                <div class="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between gap-6 px-8">
                     <div class="min-w-0">
-                        <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
-                            {{ now()->format('l, d M Y') }}
+                        <p class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
+                            <span class="text-muted/70">Humanity Foundation</span>
+                            <x-icon name="chevron-right" size="xs" class="text-muted/50" />
+                            <span class="text-accent">@yield('header_title', 'Dashboard')</span>
+                            <span class="mx-1 text-line">|</span>
+                            <span class="normal-case tracking-normal">{{ now()->format('l, d M Y') }}</span>
                         </p>
-                        <h1 class="truncate font-display text-[17px] font-semibold tracking-tight text-ink">
+                        <h1 class="mt-0.5 truncate font-display text-[18px] font-bold tracking-tight text-ink">
                             @yield('header_title', 'Dashboard')
                         </h1>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="flex shrink-0 items-center gap-2">
                         <button type="button" data-hf-theme-toggle
-                            class="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-muted transition hover:bg-surface-2 hover:text-ink"
+                            class="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-muted shadow-sm transition hover:bg-surface-2 hover:text-ink"
                             aria-label="Toggle theme">
                             <x-icon name="sun" size="md" class="hf-theme-sun" />
                             <x-icon name="moon" size="md" class="hf-theme-moon hidden" />
                         </button>
 
                         <a href="{{ route('users.show', $effectiveUser) }}"
-                            class="flex items-center gap-3 rounded-xl border border-line bg-surface py-1.5 pl-1.5 pr-3 transition hover:bg-surface-2">
-                            <x-ui.avatar :name="$effectiveUser->profile->full_name ?? $effectiveUser->employee_id" size="sm"
-                                :src="$effectiveUser->profile && $effectiveUser->profile->profile_picture
-                                    ? $effectiveUser->profile->getProfilePictureUrl()
-                                    : null" />
+                            class="flex items-center gap-3 rounded-2xl border border-line bg-surface py-1.5 pl-1.5 pr-3 shadow-sm transition hover:bg-surface-2">
+                            <span class="rounded-full ring-2 ring-gold/50">
+                                <x-ui.avatar :name="$effectiveUser->profile->full_name ?? $effectiveUser->employee_id" size="sm"
+                                    :src="$effectiveUser->profile && $effectiveUser->profile->profile_picture
+                                        ? $effectiveUser->profile->getProfilePictureUrl()
+                                        : null" />
+                            </span>
                             <span class="text-left">
                                 <span class="block max-w-[160px] truncate text-xs font-semibold text-ink">
                                     {{ $effectiveUser->profile->full_name ?? 'User' }}
@@ -225,7 +244,7 @@
             @endif
 
             <!-- Page content -->
-            <main class="flex-1 pb-28 lg:pb-10">
+            <main class="flex-1 pb-32 lg:pb-10">
                 <div class="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
                     @yield('content')
                 </div>
@@ -259,19 +278,17 @@
             $nav = array_slice($nav, 0, 4);
         @endphp
 
-        <nav class="hf-bottom-nav fixed inset-x-0 bottom-0 z-50 border-t border-line lg:hidden"
-            aria-label="Primary navigation">
-            <div class="mx-auto grid max-w-md grid-cols-5 px-1.5">
+        <nav class="hf-bottom-nav fixed inset-x-0 bottom-0 z-50 lg:hidden" aria-label="Primary navigation"
+            style="bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);">
+            <div
+                class="mx-3 grid max-w-[420px] grid-cols-5 gap-1 rounded-[24px] border border-line bg-surface/90 p-1.5 shadow-[0_20px_44px_-14px_rgb(11_18_32/0.38)] backdrop-blur-xl sm:mx-auto">
                 @foreach ($nav as $item)
-                    <a href="{{ $item['href'] }}"
-                        class="relative flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-2.5 transition active:bg-surface-2">
-                        @if ($item['active'])
-                            <span class="absolute top-0 h-[3px] w-7 rounded-full bg-accent"></span>
-                        @endif
+                    <a href="{{ $item['href'] }}" @if ($item['active']) aria-current="page" @endif
+                        class="flex flex-col items-center justify-center gap-[3px] rounded-[18px] px-1 py-2 transition {{ $item['active'] ? 'bg-accent/10 shadow-[inset_0_0_0_1px_rgb(79_70_229/0.16)]' : 'active:bg-surface-2' }}">
                         <x-icon :name="$item['icon']" size="md"
                             class="{{ $item['active'] ? 'text-accent' : 'text-muted' }}" />
                         <span
-                            class="text-[10px] font-semibold {{ $item['active'] ? 'text-accent' : 'text-muted' }}">{{ $item['label'] }}</span>
+                            class="text-[10px] font-bold {{ $item['active'] ? 'text-accent' : 'text-muted' }}">{{ $item['label'] }}</span>
                     </a>
                 @endforeach
 
@@ -281,20 +298,20 @@
 
                 <button type="button" id="hf-more-open" aria-expanded="false"
                     aria-haspopup="dialog" aria-controls="hf-more-sheet"
-                    class="flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-2.5 text-muted transition active:bg-surface-2">
+                    class="flex flex-col items-center justify-center gap-[3px] rounded-[18px] px-1 py-2 text-muted transition active:bg-surface-2">
                     <x-icon name="squares-2x2" size="md" />
-                    <span class="text-[10px] font-semibold">More</span>
+                    <span class="text-[10px] font-bold">More</span>
                 </button>
             </div>
         </nav>
 
         <!-- ================= More sheet (mobile) ================= -->
         <div id="hf-more-sheet" style="display: none;"
-            class="fixed inset-0 z-[70] bg-brand/60 lg:hidden" role="dialog"
+            class="fixed inset-0 z-[70] bg-[#060C16]/60 backdrop-blur-[2px] lg:hidden" role="dialog"
             aria-modal="true" aria-label="All navigation">
             <div
-                class="hf-sheet-enter absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-[24px] border-t border-line bg-surface p-5 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-2xl">
-                <div class="mx-auto mb-5 h-1 w-10 rounded-full bg-line"></div>
+                class="hf-sheet-enter absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-[28px] border-t border-line bg-surface p-5 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-2xl">
+                <div class="mx-auto mb-5 h-1.5 w-11 rounded-full bg-line"></div>
 
                 <div class="mb-5 flex items-center justify-between">
                     <div class="flex items-center gap-3">
@@ -319,20 +336,20 @@
                     </button>
                 </div>
 
-                <div class="rounded-2xl border border-line bg-surface p-3">
+                <div class="rounded-[20px] border border-line bg-surface-2/50 p-2">
                     <x-ui.nav-list theme="light" />
                 </div>
 
                 <div class="mt-4 flex items-center gap-2">
                     <a href="{{ route('users.show', $effectiveUser) }}"
-                        class="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-surface text-xs font-semibold text-ink">
+                        class="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl border border-line bg-surface text-xs font-bold text-ink shadow-sm">
                         <x-icon name="user-circle" size="sm" />
                         My profile
                     </a>
                     <form action="{{ route('logout') }}" method="POST" class="flex-1">
                         @csrf
                         <button type="submit"
-                            class="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-bad-soft text-xs font-semibold text-bad">
+                            class="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-bad-soft text-xs font-bold text-bad">
                             <x-icon name="arrow-right-on-rectangle" size="sm" />
                             Sign out
                         </button>
@@ -368,9 +385,9 @@
         function getSwalConfig() {
             const isDark = document.documentElement.classList.contains('dark');
             return {
-                background: isDark ? '#101A2C' : '#FFFFFF',
-                color: isDark ? '#E6EAF2' : '#101828',
-                confirmButtonColor: '#3C50E0'
+                background: isDark ? '#0D1830' : '#FFFFFF',
+                color: isDark ? '#E6EAF2' : '#0B1220',
+                confirmButtonColor: '#4F46E5'
             };
         }
 
