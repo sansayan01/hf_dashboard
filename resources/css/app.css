@@ -518,7 +518,9 @@ textarea.hf-input {
 
 /* Hide the floating assistant while a sheet is open so it never covers actions. */
 .hf-sheet-open #ai-assistant-container,
-.hf-filters-open #ai-assistant-container {
+.hf-filters-open #ai-assistant-container,
+.hf-sheet-open ~ #ai-assistant-container,
+.hf-filters-open ~ #ai-assistant-container {
     display: none !important;
 }
 

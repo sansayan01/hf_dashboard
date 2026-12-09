@@ -30,10 +30,6 @@
     </script>
 
     <style>
-        [x-cloak] {
-            display: none !important;
-        }
-
         html {
             -webkit-tap-highlight-color: transparent;
         }
@@ -87,8 +83,7 @@
 <body class="hf-app h-full">
     @include('layouts.partials.icon-sprite')
 
-    <div class="hf-shell-bg min-h-dvh" x-data="{ moreOpen: false }"
-        :class="{ 'hf-sheet-open': moreOpen }">
+    <div class="hf-shell-bg min-h-dvh">
         <!-- ================= Desktop sidebar ================= -->
         <aside
             class="hf-sidebar fixed inset-y-0 left-0 z-50 hidden w-[272px] flex-col border-r border-white/5 lg:flex">
@@ -284,7 +279,7 @@
                     <span aria-hidden="true"></span>
                 @endfor
 
-                <button type="button" @click="moreOpen = true" :aria-expanded="moreOpen"
+                <button type="button" id="hf-more-open" aria-expanded="false"
                     aria-haspopup="dialog" aria-controls="hf-more-sheet"
                     class="flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-2.5 text-muted transition active:bg-surface-2">
                     <x-icon name="squares-2x2" size="md" />
@@ -294,8 +289,8 @@
         </nav>
 
         <!-- ================= More sheet (mobile) ================= -->
-        <div x-cloak x-show="moreOpen" x-transition.opacity x-trap.noscroll="moreOpen" id="hf-more-sheet"
-            class="fixed inset-0 z-[70] bg-brand/60 lg:hidden" @click.self="moreOpen = false" role="dialog"
+        <div id="hf-more-sheet" style="display: none;"
+            class="fixed inset-0 z-[70] bg-brand/60 lg:hidden" role="dialog"
             aria-modal="true" aria-label="All navigation">
             <div
                 class="hf-sheet-enter absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-[24px] border-t border-line bg-surface p-5 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-2xl">
@@ -317,7 +312,7 @@
                             </p>
                         </div>
                     </div>
-                    <button type="button" @click="moreOpen = false"
+                    <button type="button" id="hf-more-close"
                         class="flex h-9 w-9 items-center justify-center rounded-full bg-surface-2 text-muted"
                         aria-label="Close">
                         <x-icon name="x-mark" size="md" />
@@ -422,6 +417,48 @@
                 confirmButtonColor: '#B54708'
             });
         @endif
+    </script>
+
+    <script>
+        // Mobile "More" navigation sheet (vanilla JS so it never depends on a
+        // framework boot or transition frame).
+        (function() {
+            const sheet = document.getElementById('hf-more-sheet');
+            const openBtn = document.getElementById('hf-more-open');
+            const closeBtn = document.getElementById('hf-more-close');
+            const shell = document.querySelector('.hf-shell-bg');
+
+            if (!sheet || !openBtn) return;
+
+            function openSheet() {
+                sheet.style.display = 'block';
+                shell?.classList.add('hf-sheet-open');
+                openBtn.setAttribute('aria-expanded', 'true');
+                document.documentElement.classList.add('overflow-hidden');
+                closeBtn?.focus({ preventScroll: true });
+            }
+
+            function closeSheet() {
+                if (sheet.style.display === 'none') return;
+                sheet.style.display = 'none';
+                shell?.classList.remove('hf-sheet-open');
+                openBtn.setAttribute('aria-expanded', 'false');
+                document.documentElement.classList.remove('overflow-hidden');
+                openBtn.focus({ preventScroll: true });
+            }
+
+            openBtn.addEventListener('click', openSheet);
+            closeBtn?.addEventListener('click', closeSheet);
+            sheet.addEventListener('click', (event) => {
+                if (event.target === sheet) closeSheet();
+            });
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && sheet.style.display === 'block') closeSheet();
+            });
+            window.addEventListener('resize', () => {
+                if (window.innerWidth >= 1024 && sheet.style.display === 'block') closeSheet();
+            });
+        })();
     </script>
 
     @yield('js')
