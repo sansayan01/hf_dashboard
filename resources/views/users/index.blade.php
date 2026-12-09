@@ -55,7 +55,7 @@
 @section('content')
     <div class="flex flex-col gap-4 lg:gap-5">
         <!-- ===== Premium hero (v3) ===== -->
-        <section class="hf-hero hf-rise relative overflow-hidden rounded-[26px] px-5 pb-12 pt-6 sm:px-7 lg:px-8 lg:pb-14 lg:pt-8">
+        <section class="hf-hero hf-rise relative overflow-hidden rounded-[26px] px-5 pb-11 pt-6 sm:px-7 lg:px-8 lg:pb-12 lg:pt-8">
             <span class="pointer-events-none absolute -right-20 -top-28 h-64 w-64 rounded-full bg-gold/25 blur-3xl" aria-hidden="true"></span>
             <span class="pointer-events-none absolute -bottom-32 left-1/3 h-56 w-56 rounded-full bg-indigo-500/30 blur-3xl" aria-hidden="true"></span>
             <span class="pointer-events-none absolute right-[30%] top-10 hidden h-20 w-20 rounded-full border border-white/10 lg:block" aria-hidden="true"></span>
@@ -118,7 +118,7 @@
         </section>
 
         <!-- Stats (overlap hero) -->
-        <div class="relative z-10 -mt-[52px] grid grid-cols-2 gap-3 px-1.5 sm:px-2.5 lg:-mt-14 lg:grid-cols-4 lg:gap-4">
+        <div class="relative z-10 -mt-10 grid grid-cols-2 gap-3 px-1.5 sm:px-2.5 lg:-mt-12 lg:grid-cols-4 lg:gap-4">
             <x-ui.stat-card label="Total team" :value="number_format($stats['total_downline'])" icon="user-group"
                 tone="accent" value-id="stat-total-team" hint="Across your downline" class="hf-rise" style="animation-delay:.08s" />
             <x-ui.stat-card label="Active" :value="number_format($stats['active_downline'])" icon="check-circle"
@@ -149,7 +149,7 @@
 
         <!-- Sticky glass toolbar (stays reachable while scrolling) -->
         <div id="team-toolbar"
-            class="hf-sticky-bar hf-rise rounded-[22px] border border-line/80 bg-surface/90 shadow-hf-md backdrop-blur-xl"
+            class="hf-sticky-bar hf-rise rounded-[22px] border border-line/80 bg-surface shadow-hf-md"
             style="animation-delay:.18s">
             <!-- Toolbar -->
             <div class="flex items-center gap-3 p-3.5 sm:p-4 lg:justify-between">
@@ -219,7 +219,7 @@
         </div>
 
         <!-- Team table card -->
-        <div id="team-card" class="hf-card hf-rise scroll-mt-[176px] overflow-hidden lg:scroll-mt-44" style="animation-delay:.24s">
+        <div id="team-card" class="hf-card hf-rise scroll-mt-[204px] overflow-hidden lg:scroll-mt-44" style="animation-delay:.24s">
             <!-- Filter sheet / panel -->
             <div id="filter-backdrop"></div>
             <div id="filter-panel" class="border-b border-line/80 bg-surface-2/50 p-4 sm:p-5">

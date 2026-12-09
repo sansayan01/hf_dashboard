@@ -19,6 +19,20 @@
         }
     }
 
+    /* Phones: the floating label + oversized halo overlap the cards below.
+       Hide the label, keep motion subtle, and cap the chat window to the
+       visible viewport so it never collides with the top/bottom bars. */
+    @media (max-width: 767px) {
+        #ai-label {
+            display: none !important;
+        }
+
+        #ai-chat-window {
+            height: min(500px, calc(100dvh - 170px)) !important;
+            width: min(380px, calc(100vw - 24px)) !important;
+        }
+    }
+
     #ai-toggle {
         width: 100% !important;
         height: 100% !important;
@@ -104,7 +118,7 @@
         }
 
         100% {
-            transform: scale(1.7);
+            transform: scale(1.35);
             opacity: 0;
         }
     }

@@ -37,6 +37,8 @@ return [
 
     'openrouter' => [
         'api_key' => env('OPENROUTER_API_KEY'),
+        'model' => env('OPENROUTER_MODEL', 'meta/muse-ember-1.1:free'),
+        'vision_model' => env('OPENROUTER_VISION_MODEL', 'meta/muse-ember-1.1:free'),
     ],
 
 ];

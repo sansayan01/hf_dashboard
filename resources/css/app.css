@@ -275,7 +275,7 @@
 /* Sticky app-style toolbar under the top bars */
 .hf-sticky-bar {
     position: sticky;
-    top: 62px;
+    top: 64px;
     z-index: 35;
 }
 
@@ -728,11 +728,14 @@ textarea.hf-input {
     display: none !important;
 }
 
-/* AI assistant should sit above the mobile bottom nav. */
+/* AI assistant should sit above the mobile bottom nav (compact, so it
+   covers as little content as possible while scrolling). */
 @media (max-width: 1023px) {
     .hf-app #ai-assistant-container {
         bottom: 92px !important;
-        right: 20px !important;
+        right: 16px !important;
+        width: 54px !important;
+        height: 54px !important;
     }
 }
 

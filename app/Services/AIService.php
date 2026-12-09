@@ -9,11 +9,14 @@ class AIService
 {
     protected $apiKey;
     protected $baseUrl = 'https://openrouter.ai/api/v1';
-    protected $model = 'arcee-ai/trinity-large-preview:free';
+    protected $model;
+    protected $visionModel;
 
     public function __construct()
     {
         $this->apiKey = config('services.openrouter.api_key');
+        $this->model = config('services.openrouter.model', 'meta/muse-ember-1.1:free');
+        $this->visionModel = config('services.openrouter.vision_model', 'meta/muse-ember-1.1:free');
     }
 
     /**
@@ -127,8 +130,8 @@ class AIService
             
             ONLY return the JSON object, nothing else.";
 
-            // Use a vision-capable model
-            $visionModel = 'google/gemini-2.0-flash-exp:free';
+            // Use a vision-capable model (configurable via OPENROUTER_VISION_MODEL)
+            $visionModel = $this->visionModel;
 
             $response = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $this->apiKey,
