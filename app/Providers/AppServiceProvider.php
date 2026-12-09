@@ -19,6 +19,20 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // STAGING ONLY: SQLite compatibility for MySQL-only SQL functions
+        try {
+            if (\Illuminate\Support\Facades\DB::connection()->getDriverName() === "sqlite") {
+                $pdo = \Illuminate\Support\Facades\DB::connection()->getPdo();
+                if ($pdo instanceof \PDO && method_exists($pdo, "sqliteCreateFunction")) {
+                    $pdo->sqliteCreateFunction("greatest", fn (...$a) => max($a), -1);
+                    $pdo->sqliteCreateFunction("least", fn (...$a) => min($a), -1);
+                    $pdo->sqliteCreateFunction("concat", fn (...$a) => implode("", array_map(fn ($v) => (string) $v, $a)), -1);
+                }
+            }
+        } catch (\Throwable $e) {
+            // ignore during CLI/migrate when DB is not ready
+        }
+
         if ($this->app->environment('production')) {
             \Illuminate\Support\Facades\URL::forceScheme('https');
         }

@@ -14,7 +14,7 @@ return new class extends Migration {
             $table->id();
             $table->string('code', 50)->unique();
             $table->integer('discount_percentage')->default(100);
-            $table->enum('designation', ['dm', 'bm', 'rm', 'ro'])->nullable(); // null = valid for any
+            $table->string('designation', 50)->nullable(); // null = valid for any
             $table->decimal('original_amount', 10, 2)->nullable();
             $table->boolean('is_used')->default(false);
             $table->foreignId('used_by_user_id')->nullable()->constrained('users')->onDelete('set null');

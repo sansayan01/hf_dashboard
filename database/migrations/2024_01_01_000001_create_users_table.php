@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('password');
             
             // Hierarchy
-            $table->enum('designation', ['super_admin', 'dm', 'bm', 'rm', 'ro']);
+            $table->string('designation', 50);
             $table->foreignId('parent_id')->nullable()->constrained('users')->onDelete('cascade');
             
             // Status

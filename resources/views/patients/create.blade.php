@@ -477,7 +477,7 @@
                                             <p class="text-sm font-bold text-slate-700 dark:text-white">Role: <span class="px-2 py-0.5 rounded text-[10px] ${p.is_member ? 'bg-amber-500/10 text-amber-500' : 'bg-blue-500/10 text-blue-500'} font-black uppercase">${p.is_member ? 'Premium Member' : 'Regular Patient'}</span></p>
                                         </div>
                                         <div class="mt-6">
-                                            <a href="/patients/${p.id}" class="inline-block w-full text-center px-4 py-3 bg-accent text-white rounded-xl text-xs font-black uppercase tracking-widest transition-all hover:scale-105">View Profile</a>
+                                            <a href="{{ url('/patients') }}/${p.id}" class="inline-block w-full text-center px-4 py-3 bg-accent text-white rounded-xl text-xs font-black uppercase tracking-widest transition-all hover:scale-105">View Profile</a>
                                         </div>
                                     </div>
                                 `,

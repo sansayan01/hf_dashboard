@@ -12,7 +12,7 @@ return new class extends Migration {
     public function up(): void
     {
         // Using raw SQL as updating Enum columns via Blueprint can be problematic
-        DB::statement("ALTER TABLE coupon_codes MODIFY COLUMN designation ENUM('dm', 'bm', 'rm', 'ro', 'membership') DEFAULT NULL");
+        if (DB::getDriverName() === 'mysql') { DB::statement("ALTER TABLE coupon_codes MODIFY COLUMN designation ENUM('dm', 'bm', 'rm', 'ro', 'membership') DEFAULT NULL"); }
     }
 
     /**
@@ -20,6 +20,8 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        DB::statement("ALTER TABLE coupon_codes MODIFY COLUMN designation ENUM('dm', 'bm', 'rm', 'ro') DEFAULT NULL");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE coupon_codes MODIFY COLUMN designation ENUM('dm', 'bm', 'rm', 'ro') DEFAULT NULL");
+        }
     }
 };
