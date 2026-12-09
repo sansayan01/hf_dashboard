@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0, user-scalable=yes">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#0E1626">
+    <title>{{ config('app.name', 'HF Management') }} - @yield('title')</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    @viteReactRefresh
+    @vite(['resources/css/app.css', 'resources/js/app.tsx'])
+
+    <script>
+        // Apply the saved theme before paint to avoid a flash.
+        if (localStorage.getItem('color-theme') === 'dark' ||
+            (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+
+    <style>
+        [x-cloak] {
+            display: none !important;
+        }
+
+        html {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .hf-shell-bg {
+            background:
+                radial-gradient(1200px 500px at 80% -10%, rgb(201 162 39 / 0.06), transparent 60%),
+                radial-gradient(900px 420px at -10% 10%, rgb(60 80 224 / 0.05), transparent 55%),
+                rgb(var(--hf-canvas));
+        }
+
+        .dark .hf-shell-bg {
+            background:
+                radial-gradient(1200px 500px at 80% -10%, rgb(201 162 39 / 0.07), transparent 60%),
+                radial-gradient(900px 420px at -10% 10%, rgb(60 80 224 / 0.10), transparent 55%),
+                rgb(var(--hf-canvas));
+        }
+
+        .hf-sidebar {
+            background:
+                radial-gradient(700px 300px at 50% -10%, rgb(201 162 39 / 0.10), transparent 65%),
+                linear-gradient(180deg, #101A2C 0%, #0C1422 100%);
+        }
+
+        .hf-nav-scroll {
+            scrollbar-width: none;
+        }
+
+        .hf-nav-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .hf-topbar {
+            background: rgb(var(--hf-surface) / 0.82);
+            backdrop-filter: blur(16px);
+        }
+
+        @supports not (backdrop-filter: blur(1px)) {
+            .hf-topbar {
+                background: rgb(var(--hf-surface));
+            }
+        }
+
+        .hf-sheet-enter {
+            animation: hfSheetUp 240ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+    </style>
+    @yield('css')
+</head>
+
+<body class="hf-app h-full">
+    @include('layouts.partials.icon-sprite')
+
+    <div class="hf-shell-bg min-h-dvh" x-data="{ moreOpen: false }"
+        :class="{ 'hf-sheet-open': moreOpen }">
+        <!-- ================= Desktop sidebar ================= -->
+        <aside
+            class="hf-sidebar fixed inset-y-0 left-0 z-50 hidden w-[272px] flex-col border-r border-white/5 lg:flex">
+            <div class="flex h-16 shrink-0 items-center gap-3 px-5">
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.06] ring-1 ring-white/10">
+                    <img src="{{ asset('img/hf_gold_logo.png') }}" alt="Humanity Foundation"
+                        class="h-8 w-8 object-contain" style="mix-blend-mode: screen;">
+                </span>
+                <span class="min-w-0">
+                    <span class="block font-display text-[15px] font-semibold leading-none tracking-tight text-white">
+                        Humanity
+                    </span>
+                    <span class="mt-1 block text-[9px] font-semibold uppercase tracking-[0.22em] text-white/40">
+                        Foundation
+                    </span>
+                </span>
+            </div>
+
+            <div class="hf-nav-scroll flex-1 overflow-y-auto px-3 pb-4 pt-5">
+                <x-ui.nav-list theme="dark" />
+            </div>
+
+            <div class="shrink-0 border-t border-white/5 p-3">
+                <a href="{{ route('users.show', $effectiveUser) }}"
+                    class="flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-white/5">
+                    <x-ui.avatar :name="$effectiveUser->profile->full_name ?? $effectiveUser->employee_id" size="sm"
+                        :src="$effectiveUser->profile && $effectiveUser->profile->profile_picture
+                            ? $effectiveUser->profile->getProfilePictureUrl()
+                            : null" />
+                    <span class="min-w-0 flex-1">
+                        <span class="block truncate text-[13px] font-semibold text-white">
+                            {{ $effectiveUser->profile->full_name ?? 'User' }}
+                        </span>
+                        <span class="block truncate text-[10px] font-medium uppercase tracking-wider text-white/40">
+                            {{ $effectiveUser->getDesignationLabel() }}
+                        </span>
+                    </span>
+                    <span
+                        class="rounded-md bg-gold/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-gold">
+                        {{ strtoupper($effectiveUser->salary_mode ?? 'tab') }}
+                    </span>
+                </a>
+
+                <form action="{{ route('logout') }}" method="POST" class="mt-1">
+                    @csrf
+                    <button type="submit"
+                        class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[12px] font-semibold text-white/45 transition hover:bg-white/5 hover:text-white">
+                        <x-icon name="arrow-right-on-rectangle" size="sm" />
+                        Sign out
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- ================= Main column ================= -->
+        <div class="flex min-h-dvh flex-col lg:pl-[272px]">
+            <!-- Mobile app bar -->
+            <header class="hf-topbar sticky top-0 z-40 border-b border-line lg:hidden">
+                <div class="flex h-14 items-center justify-between px-4">
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5">
+                        <span
+                            class="flex h-8 w-8 items-center justify-center rounded-[10px] bg-brand ring-1 ring-white/10">
+                            <img src="{{ asset('img/hf_gold_logo.png') }}" alt="" class="h-6 w-6 object-contain"
+                                style="mix-blend-mode: screen;">
+                        </span>
+                        <span class="font-display text-[15px] font-semibold tracking-tight text-ink">
+                            @yield('header_title', 'Dashboard')
+                        </span>
+                    </a>
+
+                    <div class="flex items-center gap-1">
+                        <button type="button" data-hf-theme-toggle
+                            class="flex h-9 w-9 items-center justify-center rounded-full text-muted transition active:bg-surface-2"
+                            aria-label="Toggle theme">
+                            <x-icon name="sun" size="md" class="hf-theme-sun" />
+                            <x-icon name="moon" size="md" class="hf-theme-moon hidden" />
+                        </button>
+                        <a href="{{ route('users.show', $effectiveUser) }}" class="ml-1">
+                            <x-ui.avatar :name="$effectiveUser->profile->full_name ?? $effectiveUser->employee_id" size="sm"
+                                :src="$effectiveUser->profile && $effectiveUser->profile->profile_picture
+                                    ? $effectiveUser->profile->getProfilePictureUrl()
+                                    : null" />
+                        </a>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Desktop top bar -->
+            <header class="hf-topbar sticky top-0 z-30 hidden border-b border-line lg:block">
+                <div class="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-6 px-8">
+                    <div class="min-w-0">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
+                            {{ now()->format('l, d M Y') }}
+                        </p>
+                        <h1 class="truncate font-display text-[17px] font-semibold tracking-tight text-ink">
+                            @yield('header_title', 'Dashboard')
+                        </h1>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button type="button" data-hf-theme-toggle
+                            class="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-muted transition hover:bg-surface-2 hover:text-ink"
+                            aria-label="Toggle theme">
+                            <x-icon name="sun" size="md" class="hf-theme-sun" />
+                            <x-icon name="moon" size="md" class="hf-theme-moon hidden" />
+                        </button>
+
+                        <a href="{{ route('users.show', $effectiveUser) }}"
+                            class="flex items-center gap-3 rounded-xl border border-line bg-surface py-1.5 pl-1.5 pr-3 transition hover:bg-surface-2">
+                            <x-ui.avatar :name="$effectiveUser->profile->full_name ?? $effectiveUser->employee_id" size="sm"
+                                :src="$effectiveUser->profile && $effectiveUser->profile->profile_picture
+                                    ? $effectiveUser->profile->getProfilePictureUrl()
+                                    : null" />
+                            <span class="text-left">
+                                <span class="block max-w-[160px] truncate text-xs font-semibold text-ink">
+                                    {{ $effectiveUser->profile->full_name ?? 'User' }}
+                                </span>
+                                <span class="block text-[10px] font-medium text-muted">
+                                    {{ $effectiveUser->getDesignationLabel() }}
+                                </span>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+            </header>
+
+            @if ($isViewAsMode)
+                <div class="border-b border-accent/20 bg-accent/10 px-4 py-2 lg:px-8">
+                    <div class="mx-auto flex max-w-[1440px] items-center justify-between gap-3">
+                        <p class="truncate text-[11px] font-semibold text-accent">
+                            Viewing as {{ $effectiveUser->profile->full_name ?? $effectiveUser->employee_id }}
+                        </p>
+                        <a href="{{ route('dashboard.clear') }}"
+                            class="shrink-0 rounded-lg border border-accent/25 bg-surface px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-accent">
+                            Exit
+                        </a>
+                    </div>
+                </div>
+            @endif
+
+            <!-- Page content -->
+            <main class="flex-1 pb-28 lg:pb-10">
+                <div class="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
+                    @yield('content')
+                </div>
+            </main>
+
+            <footer class="hidden border-t border-line px-8 py-5 lg:block">
+                <p class="mx-auto max-w-[1440px] text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
+                    © {{ date('Y') }} Humanity Foundation · Internal dashboard
+                </p>
+            </footer>
+        </div>
+
+        <!-- ================= Mobile bottom nav ================= -->
+        @php
+            $nav = [];
+            if ($effectiveUser->hasPermission('dashboard.view')) {
+                $nav[] = ['label' => 'Home', 'icon' => 'home', 'href' => route('dashboard'), 'active' => request()->routeIs('dashboard')];
+            }
+            if ($effectiveUser->hasPermission('survey.view')) {
+                $nav[] = ['label' => 'Survey', 'icon' => 'clipboard-document-list', 'href' => route('surveys.index'), 'active' => request()->routeIs('surveys.*')];
+            }
+            if ($effectiveUser->hasPermission('patients.view')) {
+                $nav[] = ['label' => 'Patients', 'icon' => 'users', 'href' => route('patients.index'), 'active' => request()->routeIs('patients.*')];
+            }
+            if ($effectiveUser->hasPermission('team.view')) {
+                $nav[] = ['label' => 'Team', 'icon' => 'user-group', 'href' => route('users.index'), 'active' => request()->routeIs('users.*')];
+            }
+            if ($effectiveUser->hasPermission('attendance.view') && count($nav) < 4) {
+                $nav[] = ['label' => 'Attendance', 'icon' => 'check-badge', 'href' => route('attendance.dashboard'), 'active' => request()->is('attendance*')];
+            }
+            $nav = array_slice($nav, 0, 4);
+        @endphp
+
+        <nav class="hf-bottom-nav fixed inset-x-0 bottom-0 z-50 border-t border-line lg:hidden"
+            aria-label="Primary navigation">
+            <div class="mx-auto grid max-w-md grid-cols-5 px-1.5">
+                @foreach ($nav as $item)
+                    <a href="{{ $item['href'] }}"
+                        class="relative flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-2.5 transition active:bg-surface-2">
+                        @if ($item['active'])
+                            <span class="absolute top-0 h-[3px] w-7 rounded-full bg-accent"></span>
+                        @endif
+                        <x-icon :name="$item['icon']" size="md"
+                            class="{{ $item['active'] ? 'text-accent' : 'text-muted' }}" />
+                        <span
+                            class="text-[10px] font-semibold {{ $item['active'] ? 'text-accent' : 'text-muted' }}">{{ $item['label'] }}</span>
+                    </a>
+                @endforeach
+
+                @for ($i = count($nav); $i < 4; $i++)
+                    <span aria-hidden="true"></span>
+                @endfor
+
+                <button type="button" @click="moreOpen = true" :aria-expanded="moreOpen"
+                    aria-haspopup="dialog" aria-controls="hf-more-sheet"
+                    class="flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-2.5 text-muted transition active:bg-surface-2">
+                    <x-icon name="squares-2x2" size="md" />
+                    <span class="text-[10px] font-semibold">More</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- ================= More sheet (mobile) ================= -->
+        <div x-cloak x-show="moreOpen" x-transition.opacity x-trap.noscroll="moreOpen" id="hf-more-sheet"
+            class="fixed inset-0 z-[70] bg-brand/60 lg:hidden" @click.self="moreOpen = false" role="dialog"
+            aria-modal="true" aria-label="All navigation">
+            <div
+                class="hf-sheet-enter absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-[24px] border-t border-line bg-surface p-5 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-2xl">
+                <div class="mx-auto mb-5 h-1 w-10 rounded-full bg-line"></div>
+
+                <div class="mb-5 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <x-ui.avatar :name="$effectiveUser->profile->full_name ?? $effectiveUser->employee_id" size="md"
+                            :src="$effectiveUser->profile && $effectiveUser->profile->profile_picture
+                                ? $effectiveUser->profile->getProfilePictureUrl()
+                                : null" />
+                        <div class="min-w-0">
+                            <p class="truncate text-sm font-bold text-ink">
+                                {{ $effectiveUser->profile->full_name ?? 'User' }}
+                            </p>
+                            <p class="text-[10px] font-semibold uppercase tracking-wider text-muted">
+                                {{ $effectiveUser->getDesignationLabel() }} ·
+                                {{ $effectiveUser->employee_id }}
+                            </p>
+                        </div>
+                    </div>
+                    <button type="button" @click="moreOpen = false"
+                        class="flex h-9 w-9 items-center justify-center rounded-full bg-surface-2 text-muted"
+                        aria-label="Close">
+                        <x-icon name="x-mark" size="md" />
+                    </button>
+                </div>
+
+                <div class="rounded-2xl border border-line bg-surface p-3">
+                    <x-ui.nav-list theme="light" />
+                </div>
+
+                <div class="mt-4 flex items-center gap-2">
+                    <a href="{{ route('users.show', $effectiveUser) }}"
+                        class="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-surface text-xs font-semibold text-ink">
+                        <x-icon name="user-circle" size="sm" />
+                        My profile
+                    </a>
+                    <form action="{{ route('logout') }}" method="POST" class="flex-1">
+                        @csrf
+                        <button type="submit"
+                            class="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-bad-soft text-xs font-semibold text-bad">
+                            <x-icon name="arrow-right-on-rectangle" size="sm" />
+                            Sign out
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @include('layouts.partials.ai_assistant')
+
+    <script>
+        // Theme toggle (shared by mobile + desktop buttons)
+        function hfApplyThemeIcons() {
+            const isDark = document.documentElement.classList.contains('dark');
+            document.querySelectorAll('.hf-theme-sun').forEach(el => el.classList.toggle('hidden', isDark));
+            document.querySelectorAll('.hf-theme-moon').forEach(el => el.classList.toggle('hidden', !isDark));
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', isDark ? '#0B1220' : '#0E1626');
+        }
+
+        document.querySelectorAll('[data-hf-theme-toggle]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const nowDark = !document.documentElement.classList.contains('dark');
+                document.documentElement.classList.toggle('dark', nowDark);
+                localStorage.setItem('color-theme', nowDark ? 'dark' : 'light');
+                hfApplyThemeIcons();
+            });
+        });
+        hfApplyThemeIcons();
+
+        // SweetAlert helpers
+        function getSwalConfig() {
+            const isDark = document.documentElement.classList.contains('dark');
+            return {
+                background: isDark ? '#101A2C' : '#FFFFFF',
+                color: isDark ? '#E6EAF2' : '#101828',
+                confirmButtonColor: '#3C50E0'
+            };
+        }
+
+        const Toast = Swal.mixin({
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 2800,
+            timerProgressBar: true,
+            didOpen: (toast) => {
+                const config = getSwalConfig();
+                toast.style.background = config.background;
+                toast.style.color = config.color;
+                toast.addEventListener('mouseenter', Swal.stopTimer);
+                toast.addEventListener('mouseleave', Swal.resumeTimer);
+            }
+        });
+
+        @if (session('success'))
+            Swal.fire({
+                icon: 'success',
+                title: 'Success!',
+                text: @json(session('success')),
+                ...getSwalConfig()
+            });
+        @endif
+
+        @if (session('error'))
+            Swal.fire({
+                icon: 'error',
+                title: 'Error!',
+                text: @json(session('error')),
+                ...getSwalConfig(),
+                confirmButtonColor: '#B42318'
+            });
+        @endif
+
+        @if ($errors->any())
+            Swal.fire({
+                icon: 'warning',
+                title: 'Check the form',
+                html: @json('<ul style="text-align:left;list-style:disc;padding-left:18px">' . collect($errors->all())->map(fn ($e) => '<li>' . e($e) . '</li>')->implode('') . '</ul>'),
+                ...getSwalConfig(),
+                confirmButtonColor: '#B54708'
+            });
+        @endif
+    </script>
+
+    @yield('js')
+</body>
+
+</html>

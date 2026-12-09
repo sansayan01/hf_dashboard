@@ -1,290 +1,230 @@
 @php
     $effectiveUser = \App\Models\User::getEffectiveUser();
     $canBulkApprove = $effectiveUser->hasPermission('team.bulk_actions') && $effectiveUser->hasPermission('team.approve_users');
-    $canMarkAttendanceHeader = $effectiveUser->hasPermission('attendance.mark');
 
     $stats = $stats ?? [
         'total_downline' => 0,
         'active_downline' => 0,
         'pending_approvals' => 0,
-        'direct_children' => 0
+        'direct_children' => 0,
     ];
+
+    $filterKeys = ['search', 'upline_id', 'designation', 'status', 'district', 'block', 'gram_panchayat'];
+    $activeFilterCount = collect($filterKeys)->filter(fn ($key) => filled(request($key)))->count();
+
+    $chips = [];
+    if (filled(request('search'))) {
+        $chips[] = ['key' => 'search', 'label' => 'Search: ' . request('search')];
+    }
+    if (filled(request('upline_id'))) {
+        $chips[] = ['key' => 'upline_id', 'label' => 'Upline: ' . request('upline_id')];
+    }
+    if (filled(request('designation'))) {
+        $chips[] = ['key' => 'designation', 'label' => $allowedFilters[request('designation')] ?? request('designation')];
+    }
+    if (filled(request('status'))) {
+        $chips[] = ['key' => 'status', 'label' => ucfirst(request('status'))];
+    }
+    if (filled(request('district'))) {
+        $chips[] = ['key' => 'district', 'label' => request('district')];
+    }
+    if (filled(request('block'))) {
+        $chips[] = ['key' => 'block', 'label' => request('block')];
+    }
+    if (filled(request('gram_panchayat'))) {
+        $chips[] = ['key' => 'gram_panchayat', 'label' => request('gram_panchayat')];
+    }
 @endphp
 
-@extends('layouts.app')
+@extends('layouts.app-v2')
 
-@section('title', 'My Team - Healthcare Foundation')
+@section('title', 'My Team')
 @section('header_title', 'My Team')
 
 @section('content')
-    <div class="space-y-6">
-        <!-- Stats Bar -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div
-                class="bg-white dark:bg-darkcard p-6 rounded-3xl shadow-sm border border-slate-100 dark:border-white/5 transition-all hover:shadow-md">
-                <div class="flex items-center space-x-4">
-                    <div class="p-3 bg-accent/5 rounded-2xl">
-                        <svg class="w-6 h-6 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
-                            </path>
-                        </svg>
-                    </div>
-                    <div>
-                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Team</p>
-                        <h4 id="stat-total-team" class="text-2xl font-black text-slate-800 dark:text-white">
-                            {{ number_format($stats['total_downline']) }}
-                        </h4>
-                    </div>
-                </div>
+    <div class="space-y-4 lg:space-y-5">
+        <!-- Page heading -->
+        <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+                <p class="hidden text-[10px] font-bold uppercase tracking-[0.14em] text-accent lg:block">
+                    Organization
+                </p>
+                <h1 class="hidden font-display text-[28px] font-bold leading-tight tracking-tight text-ink lg:mt-1 lg:block">
+                    My Team
+                </h1>
+                <p class="text-[12px] leading-relaxed text-muted lg:mt-1.5 lg:text-[13px]">
+                    <span id="team-header-count" class="font-semibold text-ink lg:hidden">{{ number_format($users->total()) }}
+                        {{ \Illuminate\Support\Str::plural('person', $users->total()) }}</span>
+                    <span class="hidden lg:inline">Manage your downline, approvals, attendance and documents.</span>
+                </p>
             </div>
 
-            <div
-                class="bg-white dark:bg-darkcard p-6 rounded-3xl shadow-sm border border-slate-100 dark:border-white/5 transition-all hover:shadow-md">
-                <div class="flex items-center space-x-4">
-                    <div class="p-3 bg-success/5 rounded-2xl">
-                        <svg class="w-6 h-6 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
-                    </div>
-                    <div>
-                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Active Members</p>
-                        <h4 id="stat-active-members" class="text-2xl font-black text-slate-800 dark:text-white">
-                            {{ number_format($stats['active_downline']) }}
-                        </h4>
-                    </div>
-                </div>
-            </div>
-
-            <div
-                class="bg-white dark:bg-darkcard p-6 rounded-3xl shadow-sm border border-slate-100 dark:border-white/5 transition-all hover:shadow-md">
-                <div class="flex items-center space-x-4">
-                    <div class="p-3 bg-amber-500/5 rounded-2xl">
-                        <svg class="w-6 h-6 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z">
-                            </path>
-                        </svg>
-                    </div>
-                    <div>
-                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Direct Reports</p>
-                        <h4 id="stat-direct-reports" class="text-2xl font-black text-slate-800 dark:text-white">
-                            {{ number_format($stats['direct_children']) }}
-                        </h4>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-white dark:bg-darkcard p-6 rounded-3xl shadow-sm border border-slate-100 dark:border-white/5 transition-all hover:shadow-md cursor-pointer"
-                onclick="window.location.href='{{ route('users.index', ['status' => 'pending']) }}'">
-                <div class="flex items-center space-x-4">
-                    <div class="p-3 bg-rose-500/5 rounded-2xl">
-                        <svg class="w-6 h-6 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
-                    </div>
-                    <div>
-                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Pending Verification</p>
-                        <h4 id="stat-pending-verification" class="text-2xl font-black text-slate-800 dark:text-white">
-                            {{ number_format($stats['pending_approvals']) }}
-                        </h4>
-                    </div>
-                </div>
+            <div class="flex shrink-0 items-center gap-2">
+                @if ($effectiveUser->hasPermission('team.create_users'))
+                    <x-ui.button variant="primary" size="sm" icon="user-plus"
+                        :href="route('users.create', ['type' => 'team'])">
+                        Add member
+                    </x-ui.button>
+                @endif
             </div>
         </div>
 
-        <!-- Team Table Section -->
-        <div
-            class="bg-white dark:bg-darkcard rounded-3xl shadow-sm border border-slate-100 dark:border-white/5 overflow-hidden">
-            <div
-                class="p-4 sm:p-6 border-b border-slate-100 dark:border-white/5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div class="flex items-center space-x-3">
-                    <h3 class="text-lg font-black text-slate-800 dark:text-white">Team Members</h3>
-                    <span
-                        class="px-2 py-0.5 bg-accent/10 text-accent text-[10px] font-black rounded-full uppercase tracking-widest">{{ $users->total() }}
-                        Total</span>
-                </div>
+        <!-- Stats -->
+        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+            <x-ui.stat-card label="Total team" :value="number_format($stats['total_downline'])" icon="user-group"
+                tone="accent" value-id="stat-total-team" />
+            <x-ui.stat-card label="Active" :value="number_format($stats['active_downline'])" icon="check-circle"
+                tone="ok" value-id="stat-active-members" />
+            <x-ui.stat-card label="Pending" :value="number_format($stats['pending_approvals'])" icon="clock"
+                tone="warn" value-id="stat-pending-verification"
+                :href="route('users.index', ['status' => 'pending'])" />
+            <x-ui.stat-card label="Direct reports" :value="number_format($stats['direct_children'])" icon="users"
+                tone="info" value-id="stat-direct-reports" />
+        </div>
 
-                <div class="flex flex-wrap items-center gap-2">
-                    <!-- View All / Paginate Toggle -->
-                    @if(request('view_all'))
-                        <a id="view-action-btn" href="{{ route('users.index', request()->except('view_all')) }}"
-                            title="Paginate"
-                            class="px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
-                                </path>
-                            </svg>
-                            <span class="hidden">Paginate</span>
-                        </a>
-                    @else
-                        <a id="view-action-btn"
-                            href="{{ route('users.index', array_merge(request()->all(), ['view_all' => 1])) }}" title="View All"
-                            class="px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
-                            </svg>
-                            <span class="hidden">View All</span>
-                        </a>
-                    @endif
-
-                    <!-- Export -->
-                    @if($effectiveUser->hasPermission('team.export'))
-                    <a id="export-action-btn" href="{{ route('users.export', request()->all()) }}" title="Download CSV"
-                        class="px-3 py-2 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-500/20 rounded-xl text-xs font-bold hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition-all flex items-center justify-center">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
-                            </path>
-                        </svg>
-                        <span class="hidden">Download CSV</span>
+        <!-- Active filter chips -->
+        @if (count($chips))
+            <div class="flex flex-wrap items-center gap-1.5">
+                @foreach ($chips as $chip)
+                    <a href="{{ route('users.index', request()->except([$chip['key'], 'page'])) }}"
+                        class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold text-ink transition hover:bg-surface-2">
+                        {{ $chip['label'] }}
+                        <x-icon name="x-mark" size="xs" class="text-muted" />
                     </a>
-                    @endif
+                @endforeach
+                <a href="{{ route('users.index') }}"
+                    class="px-2 text-[11px] font-semibold text-accent hover:underline">Clear all</a>
+            </div>
+        @endif
 
-                    <!-- Filter -->
-                    <button type="button" onclick="toggleFilters()" title="Filter"
-                        class="px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z">
-                            </path>
-                        </svg>
-                        <span class="hidden">Filter</span>
-                    </button>
+        <!-- Team table card -->
+        <div class="hf-card overflow-hidden">
+            <!-- Toolbar -->
+            <div class="flex flex-col gap-3 border-b border-line p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
+                <form id="filterForm" action="{{ route('users.index') }}" method="GET"
+                    class="flex min-w-0 flex-1 items-center gap-2">
+                    <div class="relative min-w-0 flex-1 sm:max-w-xs">
+                        <x-icon name="magnifying-glass" size="sm"
+                            class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+                        <input type="text" name="search" id="team-search" value="{{ request('search') }}"
+                            placeholder="Search name, HFID, phone"
+                            class="hf-input pl-9 pr-3 text-[13px] sm:h-10" autocomplete="off">
+                    </div>
+                </form>
 
-                    @if($canBulkApprove)
-                        <button type="submit" form="bulk-actions-form" id="bulk-approve-header-btn"
-                            class="bulk-approve-btn hidden px-2 sm:px-4 py-2 bg-emerald-500 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-emerald-600/20 hover:bg-emerald-600 transition-all flex items-center space-x-2 border border-emerald-600">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                            </svg>
-                            <span class="hidden lg:inline">APPROVE SELECTED</span>
+                <div class="flex items-center justify-between gap-2 sm:justify-end">
+                    <span class="text-[11px] font-semibold text-muted lg:hidden">
+                        <span id="team-total-badge">{{ $users->total() }}</span> members
+                    </span>
+
+                    <div class="flex items-center gap-1.5">
+                        <span id="team-total-badge-desktop"
+                            class="mr-1 hidden rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-muted xl:inline-flex">
+                            <span id="team-total-badge-desktop-value">{{ $users->total() }}</span>&nbsp;members
+                        </span>
+
+                        @if (request('view_all'))
+                            <x-ui.button id="view-action-btn" variant="secondary" size="icon-sm" icon="bars-3"
+                                :href="route('users.index', request()->except('view_all'))" title="Paginate" />
+                        @else
+                            <x-ui.button id="view-action-btn" variant="secondary" size="icon-sm" icon="bars-3"
+                                :href="route('users.index', array_merge(request()->all(), ['view_all' => 1]))"
+                                title="View all" />
+                        @endif
+
+                        <x-ui.button id="export-action-btn" variant="secondary" size="icon-sm" icon="arrow-down-tray"
+                            :href="route('users.export', request()->all())" title="Download CSV" />
+
+                        <button type="button" id="filterToggle"
+                            class="relative inline-flex h-9 items-center gap-2 rounded-[10px] border border-line bg-surface px-3 text-[11px] font-semibold text-ink transition hover:bg-surface-2 lg:hidden">
+                            <x-icon name="funnel" size="sm" />
+                            <span class="hidden xl:inline">Filters</span>
+                            @if ($activeFilterCount)
+                                <span
+                                    class="flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[9px] font-bold text-white">{{ $activeFilterCount }}</span>
+                            @endif
                         </button>
-
-                        <button type="submit" form="bulk-actions-form" formaction="{{ route('users.bulk-print-selection') }}"
-                            formtarget="_blank" style="background-color: #e11d48; color: white; border-color: #be185d;"
-                            title="Print Selected"
-                            class="px-3 py-2 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-rose-600/20 hover:opacity-90 transition-all flex items-center justify-center border">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 00-2 2h2m2 4h10a2 2 0 002-2v-4H5v4a2 2 0 002 2zM12 17h.01M9 16h6" />
-                            </svg>
-                            <span class="hidden">PRINT SELECTED</span>
-                        </button>
-                    @endif
-
-                    @if($effectiveUser->hasPermission('team.create_users'))
-                        <a href="{{ route('users.create', ['type' => 'team']) }}"
-                            class="px-4 py-2 bg-accent text-white rounded-xl text-sm font-bold shadow-lg shadow-accent/10 hover:opacity-90 transition">
-                            + Add Member
-                        </a>
-                    @endif
+                    </div>
                 </div>
             </div>
 
-            <!-- Filter Panel -->
-            <div id="filter-panel"
-                class="{{ request()->anyFilled(['district', 'block', 'gram_panchayat', 'designation', 'search', 'upline_id']) ? '' : 'hidden' }} p-6 border-b border-slate-100 bg-slate-50/50 dark:bg-darkbg/20 transition-all">
-                <form action="{{ route('users.index') }}" method="GET" class="no-loader space-y-4" id="filterForm">
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                        <!-- Search -->
-                        <div>
-                            <label
-                                class="block text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1.5">Search
-                                Member</label>
-                            <input type="text" name="search" value="{{ request('search') }}"
-                                placeholder="Name, ID or Phone..."
-                                class="w-full h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-accent/20 outline-none transition dark:text-white">
-                        </div>
+            <!-- Filter sheet / panel -->
+            <div id="filter-backdrop"></div>
+            <div id="filter-panel" class="border-b border-line bg-surface-2/40 p-4 sm:p-5">
+                <div class="mb-4 flex items-center justify-between lg:hidden">
+                    <div>
+                        <p class="font-display text-[15px] font-bold text-ink">Filter team</p>
+                        <p class="text-[11px] text-muted">Narrow the list by role, status or location.</p>
+                    </div>
+                    <button type="button" id="filterClose"
+                        class="flex h-9 w-9 items-center justify-center rounded-full bg-surface-2 text-muted"
+                        aria-label="Close filters">
+                        <x-icon name="x-mark" size="md" />
+                    </button>
+                </div>
 
-                        <!-- Upline HFID -->
-                        <div>
-                            <label
-                                class="block text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1.5">Upline HFID</label>
-                            <input type="text" name="upline_id" value="{{ request('upline_id') }}"
-                                placeholder="e.g. HFDM000001"
-                                class="w-full h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-accent/20 outline-none transition dark:text-white uppercase">
-                        </div>
-
-                        <!-- Designation -->
-                        <div>
-                            <label
-                                class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5">Designation</label>
-                            <select name="designation"
-                                class="w-full h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-accent/20 outline-none transition uppercase text-[10px] font-bold">
-                                <option value="">All Roles</option>
-                                @foreach($allowedFilters as $val => $label)
-                                    <option value="{{ $val }}" {{ request('designation') == $val ? 'selected' : '' }}>{{ $label }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <!-- Status -->
-                        <div>
-                            <label
-                                class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5">Status
-                                Filter</label>
-                            <select name="status"
-                                class="w-full h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-accent/20 outline-none transition uppercase text-[10px] font-bold">
-                                <option value="">All Status</option>
-                                <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Active Members
+                <div class="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+                    <div>
+                        <label class="hf-label" for="designationFilter">Role</label>
+                        <select name="designation" id="designationFilter" form="filterForm"
+                            class="hf-input text-[12px] sm:h-10">
+                            <option value="">All roles</option>
+                            @foreach ($allowedFilters as $val => $label)
+                                <option value="{{ $val }}" @selected(request('designation') == $val)>{{ $label }}
                                 </option>
-                                <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Pending
-                                    Approvals</option>
-                            </select>
-                        </div>
-
-                        <!-- District -->
-                        <div>
-                            <label
-                                class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5">District</label>
-                            <select name="district" id="district-filter"
-                                class="w-full h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-accent/20 outline-none transition text-[10px] font-bold uppercase">
-                                <option value="">All Districts</option>
-                            </select>
-                        </div>
-
-                        <!-- Block -->
-                        <div>
-                            <label
-                                class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5">Block</label>
-                            <select name="block" id="block-filter"
-                                class="w-full h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-accent/20 outline-none transition text-[10px] font-bold uppercase">
-                                <option value="">All Blocks</option>
-                            </select>
-                        </div>
-
-                        <!-- GP -->
-                        <div>
-                            <label class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5">Gram
-                                Panchayat</label>
-                            <select name="gram_panchayat" id="gp-filter"
-                                class="w-full h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-accent/20 outline-none transition text-[10px] font-bold uppercase">
-                                <option value="">All GPs</option>
-                            </select>
-                        </div>
+                            @endforeach
+                        </select>
                     </div>
 
-                    <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-white/5">
-                        <button type="button" id="clearFilters"
-                            class="text-xs font-bold text-rose-500 hover:underline uppercase tracking-widest flex items-center space-x-2">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                            <span>Clear All Filters</span>
-                        </button>
-                        <button type="submit"
-                            class="bg-accent text-white px-8 py-2 rounded-xl text-xs font-black uppercase tracking-widest hover:shadow-lg hover:shadow-accent/30 transition-all active:scale-95">
-                            Apply Filters
-                        </button>
+                    <div>
+                        <label class="hf-label" for="statusFilter">Status</label>
+                        <select name="status" id="statusFilter" form="filterForm" class="hf-input text-[12px] sm:h-10">
+                            <option value="">All status</option>
+                            <option value="active" @selected(request('status') === 'active')>Active</option>
+                            <option value="pending" @selected(request('status') === 'pending')>Pending</option>
+                        </select>
                     </div>
-                </form>
+
+                    <div>
+                        <label class="hf-label" for="upline_id">Upline HFID</label>
+                        <input type="text" name="upline_id" id="upline_id" form="filterForm"
+                            value="{{ request('upline_id') }}" placeholder="e.g. HFDM000001"
+                            class="hf-input uppercase text-[13px] sm:h-10">
+                    </div>
+
+                    <div>
+                        <label class="hf-label" for="district-filter">District</label>
+                        <select name="district" id="district-filter" form="filterForm" class="hf-input text-[12px] sm:h-10">
+                            <option value="">All districts</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="hf-label" for="block-filter">Block</label>
+                        <select name="block" id="block-filter" form="filterForm" class="hf-input text-[12px] sm:h-10">
+                            <option value="">All blocks</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="hf-label" for="gp-filter">Gram panchayat</label>
+                        <select name="gram_panchayat" id="gp-filter" form="filterForm" class="hf-input text-[12px] sm:h-10">
+                            <option value="">All GPs</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4">
+                    <button type="button" id="clearFilters"
+                        class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-bad transition hover:opacity-80">
+                        <x-icon name="x-mark" size="sm" />
+                        Clear all
+                    </button>
+
+                    <x-ui.button type="submit" form="filterForm" variant="primary" size="sm" class="min-w-32">
+                        Apply filters
+                    </x-ui.button>
+                </div>
             </div>
 
             <form id="bulk-actions-form" action="{{ route('users.bulk-approve') }}" method="POST">
@@ -292,198 +232,188 @@
             </form>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
+                <table class="hf-table">
                     <thead>
-                        <tr class="bg-slate-50 dark:bg-white/5">
-                            @if($canBulkApprove)
-                                <th class="px-6 py-4 w-10 text-center">
+                        <tr>
+                            @if ($canBulkApprove)
+                                <th class="w-10 px-4 text-center">
                                     <input type="checkbox" id="user-select-all" form="bulk-actions-form"
-                                        class="w-4 h-4 rounded border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-accent focus:ring-accent"
-                                        title="Select All">
+                                        class="h-4 w-4 rounded border-line bg-surface text-accent focus:ring-2 focus:ring-accent/30"
+                                        aria-label="Select all members">
                                 </th>
                             @endif
-                            <th
-                                class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 whitespace-nowrap">
-                                Member Detail</th>
-                            <th
-                                class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 whitespace-nowrap">
-                                Designation</th>
-                            <th
-                                class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 whitespace-nowrap">
-                                Joined On</th>
-                            @if($effectiveUser->hasPermission('team.toggle_salary_mode'))
-                                <th
-                                    class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 whitespace-nowrap">
-                                    Salary Mode</th>
+                            <th>Member</th>
+                            <th>Role</th>
+                            <th class="cell-joined">Joined</th>
+                            @if ($effectiveUser->hasPermission('team.toggle_salary_mode'))
+                                <th>Salary</th>
                             @endif
-                            <th
-                                class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 whitespace-nowrap">
-                                Today's Attendance</th>
-                            <th
-                                class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 whitespace-nowrap">
-                                Status</th>
-                            <th
-                                class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 text-right whitespace-nowrap">
-                                Actions</th>
+                            <th>Today</th>
+                            <th>Status</th>
+                            <th class="text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody id="tableBody" class="divide-y divide-slate-50 dark:divide-white/5">
+                    <tbody id="teamTableBody">
                         @include('users.partials.table', ['users' => $users])
                     </tbody>
                 </table>
             </div>
 
             <div id="paginationContainer">
-                @if($users instanceof \Illuminate\Pagination\LengthAwarePaginator)
-                    <div class="p-6 border-t border-slate-100 italic">
-                        {{ $users->links() }}
-                    </div>
-                @endif
-            </div>
-        </div>
-
-        <!-- Bulk Action Bar -->
-        <div id="bulk-action-bar"
-            class="hidden fixed bottom-8 left-1/2 -translate-x-1/2 z-50 animate-in fade-in slide-in-from-bottom-4 duration-300">
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-4 flex items-center space-x-6">
-                <div class="px-4 border-r border-slate-700">
-                    <p class="text-[10px] font-black uppercase tracking-widest text-slate-400">Selected</p>
-                    <p class="text-white font-black text-lg" id="selected-count">0</p>
-                </div>
-                <div class="flex items-center space-x-3">
-                    <button type="submit" form="bulk-actions-form"
-                        class="bulk-approve-btn px-6 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-black uppercase tracking-widest rounded-xl transition-all shadow-lg shadow-emerald-500/20 flex items-center space-x-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-                        </svg>
-                        <span>Approve Selected</span>
-                    </button>
-                    @if($effectiveUser->isSuperAdmin())
-                        <button type="submit" form="bulk-actions-form" formaction="{{ route('users.bulk-print-selection') }}"
-                            formtarget="_blank" style="background-color: #e11d48; color: white; border-color: #be185d;"
-                            class="px-4 py-2.5 text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-lg shadow-rose-600/20 hover:opacity-90 flex items-center justify-center border">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 00-2 2h2m2 4h10a2 2 0 002-2v-4H5v4a2 2 0 002 2zM12 17h.01M9 16h6" />
-                            </svg>
-                            <span class="hidden">PRINT SELECTED</span>
-                        </button>
-                    @endif
-                    <button type="button" onclick="cancelSelection()"
-                        class="px-6 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-black uppercase tracking-widest rounded-xl transition-all">Cancel</button>
-                </div>
+                <x-ui.pagination :paginator="$users" />
             </div>
         </div>
     </div>
+
+    <!-- Bulk action bar -->
+    @if ($canBulkApprove)
+        <div id="bulk-action-bar" class="fixed bottom-7 left-1/2 z-50 hidden -translate-x-1/2">
+            <div class="flex items-center gap-4 rounded-2xl border border-white/10 bg-brand px-4 py-3 text-white shadow-2xl">
+                <div class="border-r border-white/15 pr-4">
+                    <p class="text-[9px] font-bold uppercase tracking-[0.14em] text-white/45">Selected</p>
+                    <p id="selected-count" class="hf-num text-lg font-bold leading-none">0</p>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="submit" form="bulk-actions-form"
+                        class="bulk-approve-btn inline-flex h-9 items-center gap-1.5 rounded-xl bg-ok px-4 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm transition hover:opacity-90">
+                        <x-icon name="check" size="xs" />
+                        Approve
+                    </button>
+
+                    <button type="submit" form="bulk-actions-form"
+                        formaction="{{ route('users.bulk-print-selection') }}" formtarget="_blank"
+                        class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/15 px-3 text-[10px] font-bold uppercase tracking-wider text-white/80 transition hover:bg-white/10">
+                        <x-icon name="printer" size="xs" />
+                        Print
+                    </button>
+
+                    <button type="button" onclick="cancelSelection()"
+                        class="flex h-9 w-9 items-center justify-center rounded-xl text-white/50 transition hover:bg-white/10 hover:text-white"
+                        aria-label="Clear selection">
+                        <x-icon name="x-mark" size="sm" />
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
 @endsection
 
 @section('js')
     <script src="{{ asset('js/locations.js') }}"></script>
     <script>
-        function toggleFilters() {
-            const panel = document.getElementById('filter-panel');
-            panel.classList.toggle('hidden');
-        }
-
-        document.addEventListener('DOMContentLoaded', function () {
-            const selectAll = document.getElementById('user-select-all');
+        (function() {
+            const filterForm = document.getElementById('filterForm');
+            const tableBody = document.getElementById('teamTableBody');
+            const paginationContainer = document.getElementById('paginationContainer');
+            const filterPanel = document.getElementById('filter-panel');
+            const filterBackdrop = document.getElementById('filter-backdrop');
+            const filterToggle = document.getElementById('filterToggle');
             const bulkBar = document.getElementById('bulk-action-bar');
             const selectedCount = document.getElementById('selected-count');
+            const selectAll = document.getElementById('user-select-all');
+            let debounceTimer;
 
-            function initBulkSelection() {
-                const checkboxes = document.querySelectorAll('.user-checkbox');
-                checkboxes.forEach(cb => cb.addEventListener('change', updateBulkBar));
+            // ---------- Filter sheet ----------
+            function openFilters() {
+                filterPanel.classList.add('is-open');
+                filterBackdrop.classList.add('is-open');
+                document.documentElement.classList.add('overflow-hidden', 'lg:overflow-auto');
+                document.querySelector('.hf-shell-bg')?.classList.add('hf-filters-open');
             }
 
-            function updateBulkBar() {
-                const checkedBoxes = document.querySelectorAll('.user-checkbox:checked');
-                const checkedCount = checkedBoxes.length;
-                selectedCount.textContent = checkedCount;
-
-                if (checkedCount > 0) {
-                    bulkBar.classList.remove('hidden');
-                    let hasActive = false;
-                    checkedBoxes.forEach(cb => {
-                        if (cb.getAttribute('data-status') === 'active') hasActive = true;
-                    });
-                    const approveButtons = document.querySelectorAll('.bulk-approve-btn');
-                    approveButtons.forEach(btn => hasActive ? btn.classList.add('hidden') : btn.classList.remove('hidden'));
-                } else {
-                    bulkBar.classList.add('hidden');
-                    const headerBtn = document.getElementById('bulk-approve-header-btn');
-                    if (headerBtn) headerBtn.classList.add('hidden');
-                }
+            function closeFilters() {
+                filterPanel.classList.remove('is-open');
+                filterBackdrop.classList.remove('is-open');
+                document.documentElement.classList.remove('overflow-hidden', 'lg:overflow-auto');
+                document.querySelector('.hf-shell-bg')?.classList.remove('hf-filters-open');
             }
 
-            if (selectAll) {
-                selectAll.addEventListener('change', function () {
-                    document.querySelectorAll('.user-checkbox').forEach(cb => cb.checked = selectAll.checked);
-                    updateBulkBar();
-                });
-            }
+            filterToggle?.addEventListener('click', () => {
+                filterPanel.classList.contains('is-open') ? closeFilters() : openFilters();
+            });
+            document.getElementById('filterClose')?.addEventListener('click', closeFilters);
+            filterBackdrop?.addEventListener('click', closeFilters);
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeFilters();
+            });
 
-            initBulkSelection();
-
-            window.cancelSelection = function () {
-                document.querySelectorAll('.user-checkbox').forEach(cb => cb.checked = false);
-                if (selectAll) selectAll.checked = false;
-                updateBulkBar();
-            }
-
-            // Location Filters
+            // ---------- Location cascade ----------
             const districtSelect = document.getElementById('district-filter');
             const blockSelect = document.getElementById('block-filter');
             const gpSelect = document.getElementById('gp-filter');
-            const state = "West Bengal";
-            const districts = locationData[state];
+            const state = 'West Bengal';
+            const districts = (window.locationData && window.locationData[state]) || {};
 
-            Object.keys(districts).forEach(district => {
-                const option = new Option(district, district);
-                if ("{{ request('district') }}" === district) option.selected = true;
+            Object.keys(districts).forEach((district) => {
+                const option = new Option(district, district, false, district === @json(request('district')));
                 districtSelect.add(option);
             });
 
             function updateBlocks() {
                 const district = districtSelect.value;
-                blockSelect.innerHTML = '<option value="">All Blocks</option>';
+                blockSelect.innerHTML = '<option value="">All blocks</option>';
                 gpSelect.innerHTML = '<option value="">All GPs</option>';
-                if (district && districts[district]) {
-                    Object.keys(districts[district]).forEach(block => {
-                        const option = new Option(block, block);
-                        if ("{{ request('block') }}" === block) option.selected = true;
-                        blockSelect.add(option);
-                    });
-                    if ("{{ request('block') }}") updateGPs();
-                }
+                if (!district || !districts[district]) return;
+
+                Object.keys(districts[district]).forEach((block) => {
+                    blockSelect.add(new Option(block, block, false, block === @json(request('block'))));
+                });
+
+                if (blockSelect.value) updateGPs();
             }
 
             function updateGPs() {
                 const district = districtSelect.value;
                 const block = blockSelect.value;
                 gpSelect.innerHTML = '<option value="">All GPs</option>';
-                if (district && block && districts[district][block]) {
-                    districts[district][block].forEach(gp => {
-                        const option = new Option(gp, gp);
-                        if ("{{ request('gram_panchayat') }}" === gp) option.selected = true;
-                        gpSelect.add(option);
-                    });
-                }
+                if (!district || !block || !districts[district]?.[block]) return;
+
+                districts[district][block].forEach((gp) => {
+                    gpSelect.add(new Option(gp, gp, false, gp === @json(request('gram_panchayat'))));
+                });
             }
 
             districtSelect.addEventListener('change', updateBlocks);
             blockSelect.addEventListener('change', updateGPs);
             if (districtSelect.value) updateBlocks();
 
-            // ── AJAX LIVE FILTERING ──
-            const filterForm = document.getElementById('filterForm');
-            const tableBody = document.getElementById('tableBody');
-            const paginationContainer = document.getElementById('paginationContainer');
-            const totalBadge = document.querySelector('.total-badge');
-            let debounceTimer;
+            // Desktop filters are always visible, so apply select changes instantly.
+            const desktopQuery = window.matchMedia('(min-width: 1024px)');
+            document.querySelectorAll('select[form="filterForm"]').forEach((select) => {
+                select.addEventListener('change', () => {
+                    if (desktopQuery.matches) applyFilters();
+                });
+            });
+
+            // ---------- AJAX filtering ----------
+            function updateStats(stats) {
+                if (!stats) return;
+                const map = {
+                    'stat-total-team': stats.total_downline,
+                    'stat-active-members': stats.active_downline,
+                    'stat-pending-verification': stats.pending_approvals,
+                    'stat-direct-reports': stats.direct_children,
+                };
+                Object.entries(map).forEach(([id, value]) => {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = Number(value).toLocaleString('en-IN');
+                });
+            }
+
+            function updateBadges(total) {
+                document.querySelectorAll('#team-total-badge, #team-total-badge-desktop-value')
+                    .forEach((el) => (el.textContent = Number(total).toLocaleString('en-IN')));
+
+                const header = document.getElementById('team-header-count');
+                if (header) {
+                    const count = Number(total);
+                    header.textContent = `${count.toLocaleString('en-IN')} ${count === 1 ? 'person' : 'people'}`;
+                }
+            }
 
             async function applyFilters() {
                 const params = new URLSearchParams(new FormData(filterForm));
-                // Remove empty params
                 for (const [key, value] of [...params.entries()]) {
                     if (!value) params.delete(key);
                 }
@@ -493,146 +423,225 @@
                 tableBody.style.pointerEvents = 'none';
 
                 try {
-                    const response = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                    const response = await fetch(url, {
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
                     const data = await response.json();
                     tableBody.innerHTML = data.table_html;
-                    paginationContainer.innerHTML = data.pagination_html ? `<div class="p-6 border-t border-slate-100 italic">${data.pagination_html}</div>` : '';
-                    if (totalBadge) totalBadge.textContent = data.total + ' Total';
+                    paginationContainer.innerHTML = data.pagination_html || '';
+                    updateBadges(data.total);
+                    updateStats(data.stats);
                     history.pushState(null, '', url);
 
-                    // Update action buttons with new parameters mapping
                     const viewBtn = document.getElementById('view-action-btn');
                     if (viewBtn) {
-                        const viewUrl = new URL(viewBtn.href);
+                        const viewUrl = new URL(viewBtn.href, window.location.origin);
                         const isViewAll = viewUrl.searchParams.has('view_all');
                         viewUrl.search = params.toString();
-                        if (isViewAll) {
-                            viewUrl.searchParams.set('view_all', '1');
-                        } else {
-                            viewUrl.searchParams.delete('view_all');
-                        }
+                        if (isViewAll) viewUrl.searchParams.set('view_all', '1');
                         viewBtn.href = viewUrl.toString();
                     }
 
                     const exportBtn = document.getElementById('export-action-btn');
                     if (exportBtn) {
-                        const exportParams = new URL(exportBtn.href);
-                        exportParams.search = params.toString();
-                        exportBtn.href = exportParams.toString();
+                        const exportUrl = new URL(exportBtn.href, window.location.origin);
+                        exportUrl.search = params.toString();
+                        exportBtn.href = exportUrl.toString();
                     }
 
-                    initBulkSelection();
-                    bindPaginationLinks();
-                } catch (e) {
-                    console.error('Filter error:', e);
+                    syncBulkBar();
+                    closeFilters();
+                } catch (error) {
+                    console.error('Filter error:', error);
                 } finally {
                     tableBody.style.opacity = '1';
                     tableBody.style.pointerEvents = '';
                 }
             }
 
-            // Intercept form submit
-            filterForm.addEventListener('submit', function (e) {
+            filterForm.addEventListener('submit', (e) => {
                 e.preventDefault();
                 applyFilters();
             });
 
-            // Live filter on select/input changes
-            filterForm.querySelectorAll('select').forEach(sel => {
-                sel.addEventListener('change', () => applyFilters());
+            document.getElementById('team-search')?.addEventListener('input', () => {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(applyFilters, 420);
             });
 
-            // Debounced search
-            const searchInput = filterForm.querySelector('input[name="search"]');
-            if (searchInput) {
-                searchInput.addEventListener('input', () => {
-                    clearTimeout(debounceTimer);
-                    debounceTimer = setTimeout(applyFilters, 400);
-                });
-            }
+            document.getElementById('clearFilters').addEventListener('click', () => {
+                filterForm.reset();
+                districtSelect.value = '';
+                blockSelect.innerHTML = '<option value="">All blocks</option>';
+                gpSelect.innerHTML = '<option value="">All GPs</option>';
+                applyFilters();
+            });
 
-            // AJAX pagination
-            function bindPaginationLinks() {
-                paginationContainer.querySelectorAll('a').forEach(link => {
-                    link.addEventListener('click', async function (e) {
-                        e.preventDefault();
-                        const url = this.href;
-                        tableBody.style.opacity = '0.4';
-                        tableBody.style.pointerEvents = 'none';
-                        try {
-                            const response = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-                            const data = await response.json();
-                            tableBody.innerHTML = data.table_html;
-                            paginationContainer.innerHTML = data.pagination_html ? `<div class="p-6 border-t border-slate-100 italic">${data.pagination_html}</div>` : '';
-                            history.pushState(null, '', url);
-                            initBulkSelection();
-                            bindPaginationLinks();
-                        } catch (e) {
-                            console.error('Pagination error:', e);
-                        } finally {
-                            tableBody.style.opacity = '1';
-                            tableBody.style.pointerEvents = '';
+            // ---------- AJAX pagination ----------
+            paginationContainer.addEventListener('click', async (e) => {
+                const link = e.target.closest('a');
+                if (!link) return;
+                e.preventDefault();
+
+                tableBody.style.opacity = '0.4';
+                tableBody.style.pointerEvents = 'none';
+
+                try {
+                    const response = await fetch(link.href, {
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
                         }
                     });
-                });
+                    const data = await response.json();
+                    tableBody.innerHTML = data.table_html;
+                    paginationContainer.innerHTML = data.pagination_html || '';
+                    updateBadges(data.total);
+                    updateStats(data.stats);
+                    history.pushState(null, '', link.href);
+                    syncBulkBar();
+                    document.querySelector('.hf-card')?.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                } catch (error) {
+                    console.error('Pagination error:', error);
+                } finally {
+                    tableBody.style.opacity = '1';
+                    tableBody.style.pointerEvents = '';
+                }
+            });
+
+            window.addEventListener('popstate', () => window.location.reload());
+
+            // ---------- Bulk selection ----------
+            function checkedBoxes() {
+                return [...document.querySelectorAll('.user-checkbox:checked')];
             }
-            bindPaginationLinks();
 
-            // Handle back/forward
-            window.addEventListener('popstate', () => applyFilters());
-        });
+            function syncBulkBar() {
+                if (!bulkBar) return;
+                const checked = checkedBoxes();
+                selectedCount.textContent = checked.length;
+                bulkBar.classList.toggle('hidden', checked.length === 0);
 
+                let hasActive = false;
+                checked.forEach((cb) => {
+                    if (cb.dataset.status === 'active') hasActive = true;
+                });
+                document.querySelectorAll('.bulk-approve-btn')
+                    .forEach((btn) => btn.classList.toggle('hidden', hasActive));
+
+                if (selectAll) {
+                    const all = [...document.querySelectorAll('.user-checkbox')];
+                    selectAll.checked = all.length > 0 && checked.length === all.length;
+                    selectAll.indeterminate = checked.length > 0 && checked.length < all.length;
+                }
+            }
+
+            window.cancelSelection = function() {
+                document.querySelectorAll('.user-checkbox').forEach((cb) => (cb.checked = false));
+                if (selectAll) selectAll.checked = false;
+                syncBulkBar();
+            };
+
+            selectAll?.addEventListener('change', () => {
+                document.querySelectorAll('.user-checkbox')
+                    .forEach((cb) => (cb.checked = selectAll.checked));
+                syncBulkBar();
+            });
+
+            tableBody.addEventListener('change', (e) => {
+                if (e.target.classList.contains('user-checkbox')) syncBulkBar();
+            });
+
+            syncBulkBar();
+
+            // Re-sync after DOM changes
+            new MutationObserver(syncBulkBar).observe(tableBody, {
+                childList: true
+            });
+        })();
+
+        // ---------- Salary mode ----------
         function toggleSalaryMode(userId, element) {
             const oldMode = element.dataset.mode || 'tab';
             const newMode = oldMode === 'dab' ? 'tab' : 'dab';
-            const originalContent = element.innerHTML;
-            const originalClasses = element.className;
+            const originalHTML = element.innerHTML;
+            const originalClass = element.className;
+
+            const base = 'inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[10px] font-bold uppercase tracking-wider transition ';
+            const styles = {
+                dab: 'border-violet-500/25 bg-violet-500/10 text-violet-600 dark:text-violet-400',
+                tab: 'border-blue-500/25 bg-blue-500/10 text-blue-600 dark:text-blue-400',
+            };
 
             element.dataset.mode = newMode;
-            element.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${newMode === 'dab' ? 'bg-violet-500' : 'bg-blue-500'}"></span><span class="mode-label">${newMode.toUpperCase()}</span>`;
-            element.classList.remove('bg-violet-500/10', 'text-violet-600', 'dark:text-violet-400', 'border-violet-500/20', 'hover:bg-violet-500/20', 'bg-blue-500/10', 'text-blue-600', 'dark:text-blue-400', 'border-blue-500/20', 'hover:bg-blue-500/20');
-            element.classList.add(newMode === 'dab' ? 'bg-violet-500/10' : 'bg-blue-500/10', newMode === 'dab' ? 'text-violet-600' : 'text-blue-600', 'border-' + (newMode === 'dab' ? 'violet' : 'blue') + '-500/20');
+            element.className = base + styles[newMode];
+            element.innerHTML =
+                `<span class="h-1.5 w-1.5 rounded-full ${newMode === 'dab' ? 'bg-violet-500' : 'bg-blue-500'}"></span><span class="mode-label">${newMode.toUpperCase()}</span>`;
 
-            let url = "{{ route('users.toggle-salary-mode', ':id') }}".replace(':id', userId);
-            fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' } })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) Toast.fire({ icon: 'success', title: data.message, timer: 1500, showConfirmButton: false });
-                    else throw new Error(data.message || 'Server Error');
+            const url = "{{ route('users.toggle-salary-mode', ':id') }}".replace(':id', userId);
+
+            fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    }
                 })
-                .catch(error => {
+                .then((response) => response.json())
+                .then((data) => {
+                    if (!data.success) throw new Error(data.message || 'Server error');
+                    if (window.Toast) Toast.fire({
+                        icon: 'success',
+                        title: data.message,
+                        timer: 1600
+                    });
+                })
+                .catch((error) => {
                     element.dataset.mode = oldMode;
-                    element.innerHTML = originalContent;
-                    element.className = originalClasses;
-                    Toast.fire({ icon: 'error', title: 'Action Failed: ' + error.message });
+                    element.innerHTML = originalHTML;
+                    element.className = originalClass;
+                    if (window.Toast) Toast.fire({
+                        icon: 'error',
+                        title: 'Action failed: ' + error.message
+                    });
                 });
         }
 
+        // ---------- Attendance ----------
         function markAttendance(userId, status, element) {
             if (!status) return;
-            fetch('{{ route("attendance.store") }}', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                },
-                body: JSON.stringify({
-                    user_id: userId,
-                    status: status,
-                    date: '{{ date("Y-m-d") }}'
+
+            fetch('{{ route('attendance.store') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        status: status,
+                        date: '{{ date('Y-m-d') }}'
+                    })
                 })
-            })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.attendance) {
-                        Toast.fire({ icon: 'success', title: data.message, timer: 1500, showConfirmButton: false });
-                    } else {
-                        Toast.fire({ icon: 'error', title: data.message || 'Something went wrong' });
-                    }
+                .then((response) => response.json())
+                .then((data) => {
+                    if (!data.attendance) throw new Error(data.message || 'Something went wrong');
+                    if (window.Toast) Toast.fire({
+                        icon: 'success',
+                        title: data.message,
+                        timer: 1600
+                    });
                 })
-                .catch(error => {
-                    console.error('Error:', error);
-                    Toast.fire({ icon: 'error', title: 'System Error' });
+                .catch((error) => {
+                    console.error(error);
+                    if (window.Toast) Toast.fire({
+                        icon: 'error',
+                        title: 'System error'
+                    });
                 });
         }
     </script>

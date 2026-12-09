@@ -90,3 +90,477 @@
 .dial-btn:hover {
     filter: brightness(1.1);
 }
+/* =========================================================
+   HF UI — design system foundation
+   Mobile-first. Desktop gets a dense dashboard shell.
+   ========================================================= */
+
+:root {
+    --hf-canvas: 247 246 242;
+    --hf-surface: 255 255 255;
+    --hf-surface-2: 242 244 247;
+    --hf-line: 228 231 236;
+    --hf-ink: 16 24 40;
+    --hf-muted: 102 112 133;
+    --hf-brand: 16 24 40;
+    --hf-brand-soft: 29 41 57;
+    --hf-gold: 201 162 39;
+    --hf-ok: 6 118 71;
+    --hf-ok-soft: 236 253 243;
+    --hf-warn: 181 71 8;
+    --hf-warn-soft: 255 250 235;
+    --hf-bad: 180 35 24;
+    --hf-bad-soft: 254 242 242;
+    --hf-info: 23 92 211;
+    --hf-info-soft: 239 248 255;
+}
+
+.dark {
+    --hf-canvas: 9 16 28;
+    --hf-surface: 16 26 44;
+    --hf-surface-2: 22 35 58;
+    --hf-line: 34 49 74;
+    --hf-ink: 230 234 242;
+    --hf-muted: 152 162 179;
+    --hf-brand: 8 14 26;
+    --hf-brand-soft: 16 26 44;
+    --hf-gold: 224 184 74;
+    --hf-ok: 117 224 167;
+    --hf-ok-soft: 18 51 38;
+    --hf-warn: 253 176 34;
+    --hf-warn-soft: 66 42 14;
+    --hf-bad: 253 162 155;
+    --hf-bad-soft: 66 24 24;
+    --hf-info: 132 191 255;
+    --hf-info-soft: 20 40 70;
+}
+
+.hf-app {
+    background-color: rgb(var(--hf-canvas));
+    color: rgb(var(--hf-ink));
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+.hf-app ::selection {
+    background: rgb(60 80 224 / 0.18);
+}
+
+.hf-icon {
+    flex: none;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.hf-num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+}
+
+.hf-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--hf-line)) transparent;
+}
+
+.hf-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.hf-scrollbar::-webkit-scrollbar-thumb {
+    background: rgb(var(--hf-line));
+    border-radius: 999px;
+}
+
+/* ---------- Cards & surfaces ---------- */
+.hf-card {
+    background: rgb(var(--hf-surface));
+    border: 1px solid rgb(var(--hf-line));
+    border-radius: 16px;
+    box-shadow: 0 1px 2px 0 rgb(16 24 40 / 0.04), 0 1px 3px 0 rgb(16 24 40 / 0.06);
+}
+
+.dark .hf-card {
+    box-shadow: none;
+}
+
+.hf-card-soft {
+    background: rgb(var(--hf-surface-2));
+    border: 1px solid rgb(var(--hf-line));
+    border-radius: 16px;
+}
+
+/* ---------- Forms ---------- */
+.hf-label {
+    display: block;
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: rgb(var(--hf-muted));
+    margin-bottom: 8px;
+}
+
+.hf-input {
+    width: 100%;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid rgb(var(--hf-line));
+    background: rgb(var(--hf-surface));
+    color: rgb(var(--hf-ink));
+    padding: 0 14px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.hf-input::placeholder {
+    color: rgb(var(--hf-muted));
+}
+
+.hf-input:focus {
+    border-color: rgb(60 80 224);
+    box-shadow: 0 0 0 4px rgb(60 80 224 / 0.12);
+}
+
+.hf-input:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+select.hf-input {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+}
+
+textarea.hf-input {
+    height: auto;
+    min-height: 96px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+/* ---------- Table (desktop) / cards (mobile) ---------- */
+.hf-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.hf-table thead th {
+    background: rgb(var(--hf-surface-2));
+    color: rgb(var(--hf-muted));
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    padding: 12px 14px;
+    border-bottom: 1px solid rgb(var(--hf-line));
+}
+
+.hf-table tbody td {
+    padding: 14px;
+    border-bottom: 1px solid rgb(var(--hf-line));
+    vertical-align: middle;
+    font-size: 13px;
+}
+
+.hf-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.hf-table tbody tr {
+    transition: background-color 140ms ease;
+}
+
+.hf-table tbody tr:hover {
+    background: rgb(var(--hf-surface-2) / 0.55);
+}
+
+.hf-table .cell-actions {
+    white-space: nowrap;
+}
+
+.hf-table .joined-mobile {
+    display: none;
+}
+
+/* Modal-style filter sheet */
+#filter-panel {
+    display: none;
+}
+
+#filter-panel.is-open {
+    display: block;
+}
+
+#filter-backdrop {
+    display: none;
+}
+
+#filter-backdrop.is-open {
+    display: block;
+}
+
+@media (min-width: 1024px) {
+    #filter-backdrop.is-open {
+        display: none;
+    }
+
+    /* On desktop the filters are a permanent inline panel, not a sheet. */
+    #filter-panel {
+        display: block;
+        position: static;
+        max-height: none;
+        overflow: visible;
+        border-radius: 0;
+        background: rgb(var(--hf-surface-2) / 0.4);
+        box-shadow: none;
+        padding: 16px 20px;
+    }
+}
+
+@media (max-width: 1023px) {
+    #filter-panel.is-open {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 70;
+        max-height: 88dvh;
+        overflow-y: auto;
+        border-radius: 24px 24px 0 0;
+        background: rgb(var(--hf-surface));
+        box-shadow: 0 -20px 50px rgb(16 24 40 / 0.18);
+        padding: 20px;
+        padding-bottom: calc(20px + env(safe-area-inset-bottom));
+        animation: hfSheetUp 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #filter-backdrop.is-open {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: rgb(16 24 40 / 0.52);
+        backdrop-filter: blur(2px);
+        animation: hfFadeIn 160ms ease;
+    }
+
+    /* Table rows become app-style cards. */
+    .hf-table thead {
+        display: none;
+    }
+
+    .hf-table,
+    .hf-table tbody,
+    .hf-table tr,
+    .hf-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .hf-table tbody {
+        padding: 12px;
+    }
+
+    .hf-table tbody tr {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px 12px;
+        padding: 16px;
+        margin-bottom: 12px;
+        border: 1px solid rgb(var(--hf-line));
+        border-radius: 16px;
+        background: rgb(var(--hf-surface));
+        box-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
+    }
+
+    .hf-table tbody tr:last-child {
+        margin-bottom: 0;
+    }
+
+    .hf-table tbody tr:hover {
+        background: rgb(var(--hf-surface));
+    }
+
+    .hf-table tbody td {
+        padding: 0;
+        border: 0;
+        font-size: 13px;
+    }
+
+    .hf-table .cell-member {
+        grid-column: 1;
+        grid-row: 1;
+        min-width: 0;
+    }
+
+    .hf-table .cell-status {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+        align-self: start;
+    }
+
+    .hf-table .cell-designation {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .hf-table .cell-salary {
+        grid-column: 2;
+        grid-row: 2;
+        justify-self: end;
+        align-self: center;
+    }
+
+    .hf-table .cell-attendance {
+        grid-column: 1;
+        grid-row: 3;
+        align-self: center;
+    }
+
+    .hf-table .cell-actions {
+        grid-column: 2;
+        grid-row: 3;
+        justify-self: end;
+        align-self: center;
+    }
+
+    .hf-table .cell-joined,
+    .hf-table .cell-select {
+        display: none;
+    }
+
+    .hf-table .joined-mobile {
+        display: inline;
+    }
+
+    .hf-table .cell-empty {
+        grid-column: 1 / -1;
+        text-align: center;
+    }
+}
+
+/* Bottom navigation safe area */
+.hf-bottom-nav {
+    padding-bottom: env(safe-area-inset-bottom);
+    background: rgb(var(--hf-surface) / 0.94);
+    backdrop-filter: blur(14px);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+    .hf-bottom-nav {
+        background: rgb(var(--hf-surface));
+    }
+}
+
+.hf-more-sheet {
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+
+/* Details-based row action menu */
+.hf-menu {
+    position: relative;
+    display: inline-block;
+}
+
+.hf-menu > summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.hf-menu > summary::-webkit-details-marker {
+    display: none;
+}
+
+.hf-menu-panel {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 8px);
+    z-index: 50;
+    min-width: 190px;
+    padding: 6px;
+    border-radius: 14px;
+    border: 1px solid rgb(var(--hf-line));
+    background: rgb(var(--hf-surface));
+    box-shadow: 0 18px 40px rgb(16 24 40 / 0.18);
+}
+
+.hf-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgb(var(--hf-ink));
+    text-align: left;
+    transition: background 120ms ease;
+}
+
+.hf-menu-item:hover {
+    background: rgb(var(--hf-surface-2));
+}
+
+.hf-menu-item.is-danger {
+    color: rgb(var(--hf-bad));
+}
+
+/* Hide the floating assistant while a sheet is open so it never covers actions. */
+.hf-sheet-open #ai-assistant-container,
+.hf-filters-open #ai-assistant-container {
+    display: none !important;
+}
+
+/* AI assistant should sit above the mobile bottom nav. */
+@media (max-width: 1023px) {
+    .hf-app #ai-assistant-container {
+        bottom: 92px !important;
+        right: 20px !important;
+    }
+}
+
+/* ---------- Motion ---------- */
+@keyframes hfSheetUp {
+    from {
+        transform: translateY(24px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes hfFadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .hf-app *,
+    .hf-app *::before,
+    .hf-app *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

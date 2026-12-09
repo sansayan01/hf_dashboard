@@ -142,7 +142,9 @@ class UserController extends Controller
         if ($request->ajax()) {
             return response()->json([
                 'table_html' => view('users.partials.table', compact('users'))->render(),
-                'pagination_html' => $users->hasPages() ? (string) $users->links() : '',
+                'pagination_html' => $users->hasPages()
+                    ? view('components.ui.pagination', ['paginator' => $users])->render()
+                    : '',
                 'total' => $users->total(),
                 'stats' => $stats,
             ]);
