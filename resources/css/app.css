@@ -247,6 +247,60 @@
     filter: brightness(0.97);
 }
 
+/* ---------- V3 premium touches ---------- */
+@keyframes hfRise {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.hf-rise {
+    animation: hfRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Team-health ring (hero) */
+.hf-ring {
+    --p: 0;
+    border-radius: 9999px;
+    background: conic-gradient(from 200deg, #34d399 calc(var(--p) * 1%), rgba(255, 255, 255, 0.14) calc(var(--p) * 1%));
+    box-shadow: 0 12px 28px -10px rgba(52, 211, 153, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+/* Sticky app-style toolbar under the top bars */
+.hf-sticky-bar {
+    position: sticky;
+    top: 62px;
+    z-index: 35;
+}
+
+@media (min-width: 1024px) {
+    .hf-sticky-bar {
+        top: 68px;
+    }
+}
+
+@media (max-width: 1023px) {
+    .hf-table tbody tr {
+        border-radius: 22px;
+    }
+
+    /* Bigger, finger-friendly targets inside member cards */
+    .hf-table .cell-actions a,
+    .hf-table .cell-actions button {
+        height: 40px;
+    }
+
+    .hf-table .cell-attendance select {
+        width: min(176px, 100%) !important;
+    }
+}
+
 /* ---------- Forms ---------- */
 .hf-label {
     display: block;

@@ -54,24 +54,24 @@
 
 @section('content')
     <div class="flex flex-col gap-4 lg:gap-5">
-        <!-- ===== Premium hero ===== -->
-        <section class="hf-hero relative overflow-hidden rounded-[26px] px-5 pb-12 pt-6 sm:px-7 lg:px-8 lg:pb-14 lg:pt-8">
+        <!-- ===== Premium hero (v3) ===== -->
+        <section class="hf-hero hf-rise relative overflow-hidden rounded-[26px] px-5 pb-12 pt-6 sm:px-7 lg:px-8 lg:pb-14 lg:pt-8">
             <span class="pointer-events-none absolute -right-20 -top-28 h-64 w-64 rounded-full bg-gold/25 blur-3xl" aria-hidden="true"></span>
             <span class="pointer-events-none absolute -bottom-32 left-1/3 h-56 w-56 rounded-full bg-indigo-500/30 blur-3xl" aria-hidden="true"></span>
-            <span class="pointer-events-none absolute right-[18%] top-8 hidden h-24 w-24 rounded-full border border-white/10 lg:block" aria-hidden="true"></span>
-            <span class="pointer-events-none absolute right-[13%] top-14 hidden h-24 w-24 rounded-full border border-gold/20 lg:block" aria-hidden="true"></span>
+            <span class="pointer-events-none absolute right-[30%] top-10 hidden h-20 w-20 rounded-full border border-white/10 lg:block" aria-hidden="true"></span>
+            <span class="pointer-events-none absolute right-[26%] top-16 hidden h-20 w-20 rounded-full border border-gold/20 lg:block" aria-hidden="true"></span>
 
-            <div class="relative flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-                <div class="min-w-0 max-w-xl">
+            <div class="relative flex items-start justify-between gap-4">
+                <div class="min-w-0 max-w-xl flex-1">
                     <p class="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.22em] text-gold">
                         <span class="h-1.5 w-1.5 rounded-full bg-gold shadow-[0_0_10px_rgb(201_162_39/0.9)]"></span>
                         Organization · My Team
                     </p>
-                    <h1 class="mt-2.5 font-display text-[30px] font-extrabold leading-[1.05] tracking-tight text-white lg:text-[38px]">
+                    <h1 class="mt-2.5 font-display text-[28px] font-extrabold leading-[1.05] tracking-tight text-white lg:text-[40px]">
                         {{ $greeting }}, {{ $firstName }}
                     </h1>
-                    <p class="mt-2 text-[13px] leading-relaxed text-white/60 lg:text-sm">
-                        Manage your downline, approvals, attendance and documents — everything in one premium workspace.
+                    <p class="mt-2 max-w-md text-[13px] leading-relaxed text-white/60 lg:text-sm">
+                        Your downline at a glance — approvals, attendance and documents in one premium workspace.
                     </p>
                     <div class="mt-4 flex flex-wrap items-center gap-2">
                         <span class="hf-hero-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold text-white/85">
@@ -91,33 +91,45 @@
                             </a>
                         @endif
                     </div>
+
+                    @if ($effectiveUser->hasPermission('team.create_users'))
+                        <div class="mt-5">
+                            <x-ui.button variant="gold" size="lg" icon="user-plus"
+                                :href="route('users.create', ['type' => 'team'])"
+                                class="hf-btn-gold w-full font-bold sm:w-auto">
+                                Add member
+                            </x-ui.button>
+                        </div>
+                    @endif
                 </div>
 
-                @if ($effectiveUser->hasPermission('team.create_users'))
-                    <div class="shrink-0 sm:pt-1">
-                        <x-ui.button variant="gold" size="lg" icon="user-plus"
-                            :href="route('users.create', ['type' => 'team'])"
-                            class="hf-btn-gold w-full font-bold sm:w-auto">
-                            Add member
-                        </x-ui.button>
+                {{-- Team-health ring --}}
+                <div id="hero-active-ring" role="img" aria-label="{{ $activePct }}% of team active"
+                    class="hf-ring h-[92px] w-[92px] shrink-0 p-[7px] lg:h-[128px] lg:w-[128px] lg:p-2"
+                    style="--p: {{ $activePct }}">
+                    <div class="flex h-full w-full flex-col items-center justify-center rounded-full bg-[#0A1424]/90 ring-1 ring-white/10 backdrop-blur">
+                        <span id="hero-active-pct" class="hf-num font-display text-[19px] font-extrabold leading-none text-white lg:text-[26px]">{{ $activePct }}%</span>
+                        <span class="mt-1.5 flex items-center gap-1 text-[8px] font-extrabold uppercase tracking-[0.18em] text-emerald-300 lg:text-[9px]">
+                            <span class="h-1 w-1 rounded-full bg-emerald-300"></span>Active
+                        </span>
                     </div>
-                @endif
+                </div>
             </div>
         </section>
 
         <!-- Stats (overlap hero) -->
         <div class="relative z-10 -mt-[52px] grid grid-cols-2 gap-3 px-1.5 sm:px-2.5 lg:-mt-14 lg:grid-cols-4 lg:gap-4">
             <x-ui.stat-card label="Total team" :value="number_format($stats['total_downline'])" icon="user-group"
-                tone="accent" value-id="stat-total-team" hint="Across your downline" />
+                tone="accent" value-id="stat-total-team" hint="Across your downline" class="hf-rise" style="animation-delay:.08s" />
             <x-ui.stat-card label="Active" :value="number_format($stats['active_downline'])" icon="check-circle"
                 tone="ok" value-id="stat-active-members" hint-id="stat-active-hint"
-                :hint="$activePct . '% of team active'" :bar="$activePct" bar-id="stat-bar-active" />
+                :hint="$activePct . '% of team active'" :bar="$activePct" bar-id="stat-bar-active" class="hf-rise" style="animation-delay:.14s" />
             <x-ui.stat-card label="Pending" :value="number_format($stats['pending_approvals'])" icon="clock"
                 tone="warn" value-id="stat-pending-verification" hint-id="stat-pending-hint"
                 :hint="$pendingTeam > 0 ? 'Action needed' : 'All clear'" :bar="$pendingPct" bar-id="stat-bar-pending"
-                :href="route('users.index', ['status' => 'pending'])" />
+                :href="route('users.index', ['status' => 'pending'])" class="hf-rise" style="animation-delay:.2s" />
             <x-ui.stat-card label="Direct reports" :value="number_format($stats['direct_children'])" icon="users"
-                tone="info" value-id="stat-direct-reports" hint="Report directly to you" />
+                tone="info" value-id="stat-direct-reports" hint="Report directly to you" class="hf-rise" style="animation-delay:.26s" />
         </div>
 
         <!-- Active filter chips -->
@@ -135,23 +147,25 @@
             </div>
         @endif
 
-        <!-- Team table card -->
-        <div id="team-card" class="hf-card scroll-mt-24 overflow-hidden">
+        <!-- Sticky glass toolbar (stays reachable while scrolling) -->
+        <div id="team-toolbar"
+            class="hf-sticky-bar hf-rise rounded-[22px] border border-line/80 bg-surface/90 shadow-hf-md backdrop-blur-xl"
+            style="animation-delay:.18s">
             <!-- Toolbar -->
-            <div class="flex flex-col gap-3 border-b border-line/80 p-3.5 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
+            <div class="flex items-center gap-3 p-3.5 sm:p-4 lg:justify-between">
                 <form id="filterForm" action="{{ route('users.index') }}" method="GET"
                     class="flex min-w-0 flex-1 items-center gap-2">
                     <div class="relative min-w-0 flex-1 lg:max-w-sm">
                         <x-icon name="magnifying-glass" size="sm"
                             class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
                         <input type="text" name="search" id="team-search" value="{{ request('search') }}"
-                            placeholder="Search name, HFID or phone…"
+                            placeholder="Search name or HFID…"
                             class="hf-input !h-11 !rounded-2xl !border-line/70 bg-surface-2/60 pl-10 pr-3 text-[13px] shadow-inner" autocomplete="off">
                     </div>
                 </form>
 
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-[11px] font-semibold text-muted lg:hidden">
+                <div class="flex shrink-0 items-center gap-2">
+                    <span class="hidden text-[11px] font-semibold text-muted">
                         <span id="team-total-badge" class="hf-num font-extrabold text-ink">{{ $users->total() }}</span> members
                     </span>
 
@@ -192,7 +206,7 @@
             </div>
 
             <!-- Quick status segmented control (mobile) -->
-            <div class="border-b border-line/70 px-3.5 pb-3.5 pt-3 lg:hidden">
+            <div class="px-3.5 pb-3.5 pt-1 sm:px-4 lg:hidden">
                 <div class="flex rounded-full bg-surface-2/80 p-1 shadow-inner">
                     <a href="{{ route('users.index', request()->except(['status', 'page'])) }}"
                         class="flex-1 rounded-full py-2 text-center text-[11px] font-extrabold transition {{ !request('status') ? 'bg-brand text-white shadow-md' : 'text-muted' }}">All</a>
@@ -202,7 +216,10 @@
                         class="flex-1 rounded-full py-2 text-center text-[11px] font-extrabold transition {{ request('status') === 'pending' ? 'bg-brand text-white shadow-md' : 'text-muted' }}">Pending</a>
                 </div>
             </div>
+        </div>
 
+        <!-- Team table card -->
+        <div id="team-card" class="hf-card hf-rise scroll-mt-[176px] overflow-hidden lg:scroll-mt-44" style="animation-delay:.24s">
             <!-- Filter sheet / panel -->
             <div id="filter-backdrop"></div>
             <div id="filter-panel" class="border-b border-line/80 bg-surface-2/50 p-4 sm:p-5">
@@ -478,6 +495,14 @@
 
                 const heroPending = document.getElementById('hero-pending-count');
                 if (heroPending) heroPending.textContent = pending.toLocaleString('en-IN');
+
+                const ring = document.getElementById('hero-active-ring');
+                if (ring) {
+                    ring.style.setProperty('--p', activePct);
+                    ring.setAttribute('aria-label', activePct + '% of team active');
+                }
+                const ringPct = document.getElementById('hero-active-pct');
+                if (ringPct) ringPct.textContent = activePct + '%';
             }
 
             function updateBadges(total) {

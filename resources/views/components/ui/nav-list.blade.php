@@ -131,14 +131,14 @@
     if ($theme === 'dark') {
         $groupClass = 'text-slate-500';
         $itemInactive = 'text-slate-400 hover:bg-white/5 hover:text-white';
-        $itemActive = 'bg-white/[0.08] text-white ring-1 ring-white/10 shadow-sm';
+        $itemActive = 'bg-gradient-to-br from-white/[0.13] to-white/[0.04] text-white ring-1 ring-white/10 shadow-sm';
         $iconBoxActive = 'bg-gold/15 text-gold';
         $iconBoxInactive = 'bg-white/5 text-slate-400 group-hover:bg-white/10 group-hover:text-slate-200';
         $dot = 'bg-gold';
     } else {
         $groupClass = 'text-muted';
         $itemInactive = 'text-ink/65 hover:bg-surface-2 hover:text-ink';
-        $itemActive = 'bg-accent/10 text-accent ring-1 ring-accent/10';
+        $itemActive = 'bg-gradient-to-br from-indigo-500/15 to-violet-500/10 text-accent ring-1 ring-accent/15';
         $iconBoxActive = 'bg-accent/15 text-accent';
         $iconBoxInactive = 'bg-surface-2 text-muted group-hover:text-ink';
         $dot = 'bg-accent';

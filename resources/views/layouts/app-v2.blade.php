@@ -284,7 +284,7 @@
                 class="mx-3 grid max-w-[420px] grid-cols-5 gap-1 rounded-[24px] border border-line bg-surface/90 p-1.5 shadow-[0_20px_44px_-14px_rgb(11_18_32/0.38)] backdrop-blur-xl sm:mx-auto">
                 @foreach ($nav as $item)
                     <a href="{{ $item['href'] }}" @if ($item['active']) aria-current="page" @endif
-                        class="flex flex-col items-center justify-center gap-[3px] rounded-[18px] px-1 py-2 transition {{ $item['active'] ? 'bg-accent/10 shadow-[inset_0_0_0_1px_rgb(79_70_229/0.16)]' : 'active:bg-surface-2' }}">
+                        class="flex flex-col items-center justify-center gap-[3px] rounded-[18px] px-1 py-2 transition {{ $item['active'] ? 'bg-gradient-to-br from-indigo-500/15 to-violet-500/10 shadow-[inset_0_0_0_1px_rgb(79_70_229/0.18)]' : 'active:bg-surface-2' }}">
                         <x-icon :name="$item['icon']" size="md"
                             class="{{ $item['active'] ? 'text-accent' : 'text-muted' }}" />
                         <span
