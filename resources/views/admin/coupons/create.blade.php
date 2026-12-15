@@ -98,13 +98,13 @@
                                         id="designation" name="designation" required>
                                         <option value="" disabled selected>— Select Target Designation —</option>
                                         <option value="ro" {{ old('designation') == 'ro' ? 'selected' : '' }}>RO •
-                                            Relationship Officer (₹199 Value)</option>
+                                            Relationship Officer (₹499 Value)</option>
                                         <option value="rm" {{ old('designation') == 'rm' ? 'selected' : '' }}>RM •
                                             Relationship Manager (₹499 Value)</option>
                                         <option value="bm" {{ old('designation') == 'bm' ? 'selected' : '' }}>BM • Block
                                             Manager (₹999 Value)</option>
                                         <option value="dm" {{ old('designation') == 'dm' ? 'selected' : '' }}>DM • District
-                                            Manager (₹999 Value)</option>
+                                            Manager (₹1,999 Value)</option>
                                         <option value="membership" {{ old('designation') == 'membership' ? 'selected' : '' }}>
                                             MEM • Membership Registration (₹200 Value)</option>
                                         <option value="any" {{ old('designation') == 'any' ? 'selected' : '' }}>ANY •
@@ -295,7 +295,7 @@
                                 <span
                                     class="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest">Officer
                                     (RO)</span>
-                                <span class="text-xs font-black text-slate-800 dark:text-white">₹199.00</span>
+                                <span class="text-xs font-black text-slate-800 dark:text-white">₹499.00</span>
                             </div>
                             <div
                                 class="flex justify-between items-center p-3 bg-slate-50 dark:bg-white/5 rounded-xl border border-slate-100 dark:border-white/5">
@@ -307,9 +307,16 @@
                             <div
                                 class="flex justify-between items-center p-3 bg-slate-50 dark:bg-white/5 rounded-xl border border-slate-100 dark:border-white/5">
                                 <span
-                                    class="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest">Block/Dist
-                                    (BM/DM)</span>
+                                    class="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest">Block
+                                    (BM)</span>
                                 <span class="text-xs font-black text-slate-800 dark:text-white">₹999.00</span>
+                            </div>
+                            <div
+                                class="flex justify-between items-center p-3 bg-slate-50 dark:bg-white/5 rounded-xl border border-slate-100 dark:border-white/5">
+                                <span
+                                    class="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest">District
+                                    (DM)</span>
+                                <span class="text-xs font-black text-slate-800 dark:text-white">₹1,999.00</span>
                             </div>
                         </div>
 
