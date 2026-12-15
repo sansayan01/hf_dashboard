@@ -9,12 +9,12 @@
         body { font-family: 'DejaVu Sans', sans-serif; color: #1e293b; }
         .page { padding: 10mm 12mm 8mm 12mm; }
         .highlight { background-color: #e6f4ea; color: #004d21; font-weight: bold; padding: 1px 4px; }
-        p { font-size: 12.5px; line-height: 1.65; margin-bottom: 12px; }
+        p { font-size: 12px; line-height: 1.55; margin-bottom: 10px; }
     </style>
 </head>
 <body>
 @php
-    $logoPath = public_path('img/logo 1.png');
+    $logoPath = file_exists(public_path('img/logo_small.png')) ? public_path('img/logo_small.png') : public_path('img/logo 1.png');
     $sigPath = file_exists(public_path('img/signature_small.png'))
         ? public_path('img/signature_small.png')
         : public_path('img/signature.png');
@@ -213,7 +213,7 @@
     </div>
 
     <!-- Footer -->
-    <table width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e2e8f0; margin-top:26px; padding-top:12px;">
+    <table width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e2e8f0; margin-top:14px; padding-top:10px;">
         <tr>
             <td style="vertical-align:top; font-size:10.5px; color:#475569; line-height:1.7;">
                 <strong style="color:#1e293b;">Contact Us:</strong><br>
