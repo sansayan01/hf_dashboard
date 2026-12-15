@@ -480,7 +480,7 @@
                                 </a>
                             @endif
 
-                            @if($user->payment_status === 'completed' && (float) $user->joining_donation > 0 && auth()->user()->canAccess($user))
+                            @if((float) $user->joining_donation > 0 && auth()->user()->canAccess($user) && ($user->payment_status === 'completed' || auth()->id() === $user->id || auth()->user()->isSuperAdmin()))
                                 <a href="{{ route('users.donation-receipt.download', $user->id) }}"
                                     class="btn-action inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 text-white font-bold rounded-xl text-xs shadow-lg shadow-emerald-600/30 hover:bg-emerald-500">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

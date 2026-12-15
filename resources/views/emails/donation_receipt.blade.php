@@ -27,11 +27,13 @@
         }
     }
     $amountWords = amountInWords((int) round($amount));
-    // Secretary signature: local file for PDF, embedded small image for email
+    // Secretary signature: local file for PDF, CID-embedded image for email (Gmail blocks data URIs)
     if ($is_pdf ?? false) {
         $sigPath = file_exists(public_path('img/signature_small.png')) ? public_path('img/signature_small.png') : public_path('img/signature.png');
+    } elseif (isset($message) && file_exists(public_path('img/signature_small.png'))) {
+        $sigPath = $message->embedData(file_get_contents(public_path('img/signature_small.png')), 'signature.png');
     } elseif (file_exists(public_path('img/signature_small.png'))) {
-        $sigPath = 'data:image/png;base64,' . base64_encode(file_get_contents(public_path('img/signature_small.png')));
+        $sigPath = asset('img/signature_small.png');
     } else {
         $sigPath = asset('img/signature.png');
     }
