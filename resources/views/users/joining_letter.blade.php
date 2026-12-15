@@ -324,7 +324,7 @@
                 .footer { flex-direction: column; align-items: center; gap: 14px; text-align: center; }
                 .footer-left { text-align: center; }
                 .watermark { width: 80%; }
-                .controls { top: 10px; right: 10px; }
+                .controls { top: 10px; left: 10px; right: 10px; justify-content: flex-end; flex-wrap: wrap; }
             }
         @endif
 
