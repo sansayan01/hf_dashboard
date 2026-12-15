@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Mail;
+use App\Mail\DonationReceipt;
 use App\Mail\UserApproved;
 use App\Mail\OfferLetterToUpline;
 use App\Mail\NewbieInvitation;
@@ -1129,6 +1130,12 @@ class UserController extends Controller
 
         $user->update(['status' => 'active']);
 
+        // Approval confirms the donation payment (manual screenshot verification)
+        $isCouponPayment = str_starts_with((string) $user->payment_reference, 'COUPON-');
+        if ((float) $user->joining_donation > 0 && !$isCouponPayment && $user->payment_status !== 'completed') {
+            $user->update(['payment_status' => 'completed']);
+        }
+
         // Log activity
         ActivityLog::logActivity(
             'approved',
@@ -1145,6 +1152,17 @@ class UserController extends Controller
             \App\Jobs\ApprovalNotificationJob::dispatchAfterResponse($user->id, $currentUser->id);
         } catch (\Exception $e) {
             \Log::error('Failed to send approval notifications: ' . $e->getMessage());
+        }
+
+        // Donation receipt email (from donation@hforg.in) - only for paid donations, not coupon-waived
+        if ((float) $user->joining_donation > 0 && !$isCouponPayment) {
+            app()->terminating(function () use ($user, $currentUser) {
+                try {
+                    \Mail::to($user->email)->send(new DonationReceipt($user, $currentUser));
+                } catch (\Exception $e) {
+                    \Log::error('Failed to send donation receipt to user ' . $user->id . ': ' . $e->getMessage());
+                }
+            });
         }
 
         return back()->with('success', 'User approved successfully.');
@@ -1232,6 +1250,19 @@ class UserController extends Controller
                             \Mail::to($user->email)->send(new UserApproved($user, $currentUser));
                         } catch (\Exception $e) {
                             \Log::error('Failed to send bulk approval email for user ' . $user->id . ': ' . $e->getMessage());
+                        }
+
+                        // Donation receipt (from donation@hforg.in) for paid donations only
+                        $isCouponPayment = str_starts_with((string) $user->payment_reference, 'COUPON-');
+                        if ((float) $user->joining_donation > 0 && !$isCouponPayment) {
+                            if ($user->payment_status !== 'completed') {
+                                $user->update(['payment_status' => 'completed']);
+                            }
+                            try {
+                                \Mail::to($user->email)->send(new DonationReceipt($user, $currentUser));
+                            } catch (\Exception $e) {
+                                \Log::error('Failed to send donation receipt to user ' . $user->id . ': ' . $e->getMessage());
+                            }
                         }
                     }
                 });
