@@ -290,6 +290,41 @@
     </style>
     <script src="{{ asset('js/live-filter.js') }}"></script>
     <script>
+        // One-click coupon copy (works on desktop + mobile, with fallback for older browsers)
+        function copyCouponCode(btn, code) {
+            const done = () => {
+                const icon = btn.querySelector('i');
+                const label = btn.querySelector('span');
+                const oldLabel = label ? label.textContent : '';
+                if (icon) { icon.classList.remove('fa-copy'); icon.classList.add('fa-check'); }
+                if (label) label.textContent = 'Copied!';
+                btn.classList.add('!bg-emerald-500', '!text-white', '!border-emerald-500');
+                setTimeout(() => {
+                    if (icon) { icon.classList.add('fa-copy'); icon.classList.remove('fa-check'); }
+                    if (label) label.textContent = oldLabel || 'Copy';
+                    btn.classList.remove('!bg-emerald-500', '!text-white', '!border-emerald-500');
+                }, 1600);
+            };
+            const fallback = () => {
+                const ta = document.createElement('textarea');
+                ta.value = code;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                ta.setSelectionRange(0, ta.value.length);
+                try { document.execCommand('copy') ? done() : null; } catch (e) {}
+                document.body.removeChild(ta);
+            };
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(code).then(done).catch(fallback);
+            } else {
+                fallback();
+            }
+        }
+    </script>
+    <script>
         document.addEventListener('DOMContentLoaded', function () {
             window._liveFilter = new LiveFilter({
                 formId: 'filterForm',

@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\User;
+use App\Mail\DonationReceipt;
 use App\Mail\NewbieInvitation;
 use App\Mail\OfferLetterToUpline;
 use App\Services\WhatsAppService;
@@ -44,6 +45,17 @@ class RegistrationNotificationJob implements ShouldQueue
                 $pdfUrl = route('users.joining-letter', $user->id);
             } catch (\Exception $e) {
                 \Log::error('RegistrationNotificationJob Link Generation failed: ' . $e->getMessage());
+            }
+
+            // 0. Instant Donation Receipt - sent as soon as donation payment is made at registration
+            //    (coupon completed OR screenshot uploaded-for-verification). Account stays under review until admin approval.
+            $isCouponPayment = str_starts_with((string) $user->payment_reference, 'COUPON-');
+            if ((float) $user->joining_donation > 0 && ($isCouponPayment || !empty($user->payment_screenshot))) {
+                try {
+                    Mail::to($user->email)->send(new DonationReceipt($user, null));
+                } catch (\Exception $donationEx) {
+                    Log::error('RegistrationNotificationJob DonationReceipt failed for user ' . $user->id . ': ' . $donationEx->getMessage());
+                }
             }
 
             // 1. Notify Registrar & Upline via WhatsApp

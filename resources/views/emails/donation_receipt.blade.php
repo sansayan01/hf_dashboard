@@ -85,6 +85,17 @@
                         towards <strong>Joining Donation</strong> for <strong>Humanity Foundation</strong>.
                     </td>
                 </tr>
+                @if(($user->payment_status ?? 'completed') !== 'completed')
+                <tr>
+                    <td style="padding:14px 28px 0 28px;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#fffbeb; border:1px solid #fde68a; border-radius:6px;">
+                            <tr><td style="padding:10px 14px; font-size:12.5px; color:#92400e; line-height:1.6;">
+                                <strong>Payment received - under verification.</strong> Your account is currently <strong>under review</strong> and will be activated after approval by the administration. You will receive your Offer Letter by email once approved.
+                            </td></tr>
+                        </table>
+                    </td>
+                </tr>
+                @endif
                 {{-- Details table --}}
                 <tr>
                     <td style="padding:18px 28px 0 28px;">

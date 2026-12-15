@@ -1154,16 +1154,8 @@ class UserController extends Controller
             \Log::error('Failed to send approval notifications: ' . $e->getMessage());
         }
 
-        // Donation receipt email (from donation@hforg.in) - for all donations incl. coupon users
-        if ((float) $user->joining_donation > 0) {
-            app()->terminating(function () use ($user, $currentUser) {
-                try {
-                    \Mail::to($user->email)->send(new DonationReceipt($user, $currentUser));
-                } catch (\Exception $e) {
-                    \Log::error('Failed to send donation receipt to user ' . $user->id . ': ' . $e->getMessage());
-                }
-            });
-        }
+        // NOTE: Donation receipt is sent instantly at registration (see RegistrationNotificationJob).
+        // Offer letter mail goes out now, after approval.
 
         return back()->with('success', 'User approved successfully.');
     }
@@ -1252,16 +1244,9 @@ class UserController extends Controller
                             \Log::error('Failed to send bulk approval email for user ' . $user->id . ': ' . $e->getMessage());
                         }
 
-                        // Donation receipt (from donation@hforg.in) - for all donations incl. coupon users
-                        if ((float) $user->joining_donation > 0) {
-                            if ($user->payment_status !== 'completed') {
-                                $user->update(['payment_status' => 'completed']);
-                            }
-                            try {
-                                \Mail::to($user->email)->send(new DonationReceipt($user, $currentUser));
-                            } catch (\Exception $e) {
-                                \Log::error('Failed to send donation receipt to user ' . $user->id . ': ' . $e->getMessage());
-                            }
+                        // Mark donation payment as verified on approval (receipt already sent instantly at registration)
+                        if ((float) $user->joining_donation > 0 && $user->payment_status !== 'completed') {
+                            $user->update(['payment_status' => 'completed']);
                         }
 
                         // Offer Letter email (with PDF attachment) to the member

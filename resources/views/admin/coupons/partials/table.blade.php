@@ -2,7 +2,13 @@
     <tr class="group/row hover:bg-accent/5 dark:hover:bg-accent/5 transition-colors">
         <td class="px-8 py-6">
             <div class="flex flex-col">
-                <code class="text-sm font-black text-accent tracking-tighter">{{ $coupon->code }}</code>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <code class="text-sm font-black text-accent tracking-tighter">{{ $coupon->code }}</code>
+                    <button type="button" onclick="copyCouponCode(this, '{{ $coupon->code }}')" title="Copy coupon code"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] bg-accent/10 hover:bg-accent text-accent hover:text-white rounded-lg text-[10px] font-black uppercase tracking-wider border border-accent/20 transition-all active:scale-95">
+                        <i class="fas fa-copy text-[11px] pointer-events-none"></i><span class="pointer-events-none">Copy</span>
+                    </button>
+                </div>
                 <span class="text-[9px] font-bold text-slate-400 uppercase tracking-tighter mt-1 items-center flex gap-1">
                     <i class="far fa-calendar-alt text-[8px]"></i>
                     {{ $coupon->created_at->format('M d, Y • h:i A') }}
