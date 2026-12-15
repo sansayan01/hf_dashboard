@@ -58,7 +58,7 @@ class OfferLetter extends Mailable implements ShouldQueue
     public function attachments(): array
     {
         try {
-            $pdf = Pdf::loadView('users.joining_letter', [
+            $pdf = Pdf::loadView('users.joining_letter_pdf', [
                 'user' => $this->user,
                 'is_pdf' => true,
             ]);

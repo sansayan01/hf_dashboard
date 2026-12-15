@@ -57,7 +57,7 @@ class ApprovalNotificationJob implements ShouldQueue
             // 2. Notify via WhatsApp (Including the Letter)
             try {
                 // Generate PDF for WhatsApp link (if needed for the message)
-                $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('users.joining_letter', [
+                $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('users.joining_letter_pdf', [
                     'user' => $user,
                     'is_pdf' => true
                 ]);
