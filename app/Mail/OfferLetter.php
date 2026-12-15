@@ -62,7 +62,7 @@ class OfferLetter extends Mailable implements ShouldQueue
             $fileName = 'Offer_Letter_' . ($this->user->employee_id ?? 'member') . '.pdf';
 
             return [
-                Attachment::fromData($pdf->output(), $fileName)
+                Attachment::fromData(fn () => $pdf->output(), $fileName)
                     ->withMime('application/pdf'),
             ];
         } catch (\Exception $e) {
