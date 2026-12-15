@@ -49,6 +49,19 @@ return [
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
+        // Welcome mailbox (welcome@hforg.in) - used for Offer Letter / welcome mails
+        'welcome_smtp' => [
+            'transport' => 'smtp',
+            'scheme' => env('WELCOME_MAIL_SCHEME', 'smtps'),
+            'url' => env('WELCOME_MAIL_URL'),
+            'host' => env('WELCOME_MAIL_HOST', 'smtp.hostinger.com'),
+            'port' => env('WELCOME_MAIL_PORT', 465),
+            'username' => env('WELCOME_MAIL_USERNAME', 'welcome@hforg.in'),
+            'password' => env('WELCOME_MAIL_PASSWORD'),
+            'timeout' => null,
+            'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+        ],
+
         'ses' => [
             'transport' => 'ses',
         ],

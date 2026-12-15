@@ -49,7 +49,7 @@ class ApprovalNotificationJob implements ShouldQueue
 
             // 1b. Send Offer Letter email with PDF attachment to the member
             try {
-                Mail::to($user->email)->send(new OfferLetter($user));
+                Mail::mailer('welcome_smtp')->to($user->email)->send(new OfferLetter($user));
             } catch (\Exception $offerEx) {
                 Log::error('ApprovalNotificationJob OfferLetter mail failed for user ' . $user->id . ': ' . $offerEx->getMessage());
             }

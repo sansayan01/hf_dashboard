@@ -1266,7 +1266,7 @@ class UserController extends Controller
 
                         // Offer Letter email (with PDF attachment) to the member
                         try {
-                            \Mail::to($user->email)->send(new OfferLetter($user));
+                            \Mail::mailer('welcome_smtp')->to($user->email)->send(new OfferLetter($user));
                         } catch (\Exception $e) {
                             \Log::error('Failed to send offer letter to user ' . $user->id . ': ' . $e->getMessage());
                         }

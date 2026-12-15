@@ -7,6 +7,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -33,6 +34,10 @@ class OfferLetter extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
+            from: new Address(
+                env('WELCOME_MAIL_FROM_ADDRESS', 'welcome@hforg.in'),
+                env('WELCOME_MAIL_FROM_NAME', 'Humanity Foundation - Welcome')
+            ),
             subject: 'Your Offer Letter - Humanity Foundation',
         );
     }
