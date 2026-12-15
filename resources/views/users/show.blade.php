@@ -480,6 +480,16 @@
                                 </a>
                             @endif
 
+                            @if($user->payment_status === 'completed' && (float) $user->joining_donation > 0 && auth()->user()->canAccess($user))
+                                <a href="{{ route('users.donation-receipt.download', $user->id) }}"
+                                    class="btn-action inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 text-white font-bold rounded-xl text-xs shadow-lg shadow-emerald-600/30 hover:bg-emerald-500">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                    </svg>
+                                    Donation Challan
+                                </a>
+                            @endif
+
                             @if($user->isRO() && (auth()->user()->isSuperAdmin() || \App\Models\RolePermission::check(auth()->user()->designation, 'can_assign_oic')))
                                 <form action="{{ route('users.toggle-oic', $user->id) }}" method="POST">
                                     @csrf
