@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Models\User;
 use App\Mail\NewbieInvitation;
+use App\Mail\OfferLetter;
 use App\Mail\UserApproved;
 use App\Services\WhatsAppService;
 use Illuminate\Bus\Queueable;
@@ -45,6 +46,13 @@ class ApprovalNotificationJob implements ShouldQueue
         try {
             // 1. Send UserApproved Email (Greeting mail with ID, Password, and Login Link)
             Mail::to($user->email)->send(new UserApproved($user, $approver));
+
+            // 1b. Send Offer Letter email with PDF attachment to the member
+            try {
+                Mail::to($user->email)->send(new OfferLetter($user));
+            } catch (\Exception $offerEx) {
+                Log::error('ApprovalNotificationJob OfferLetter mail failed for user ' . $user->id . ': ' . $offerEx->getMessage());
+            }
 
             // 2. Notify via WhatsApp (Including the Letter)
             try {

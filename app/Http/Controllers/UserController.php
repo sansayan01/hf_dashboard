@@ -13,6 +13,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\DonationReceipt;
+use App\Mail\OfferLetter;
 use App\Mail\UserApproved;
 use App\Mail\OfferLetterToUpline;
 use App\Mail\NewbieInvitation;
@@ -1261,6 +1262,13 @@ class UserController extends Controller
                             } catch (\Exception $e) {
                                 \Log::error('Failed to send donation receipt to user ' . $user->id . ': ' . $e->getMessage());
                             }
+                        }
+
+                        // Offer Letter email (with PDF attachment) to the member
+                        try {
+                            \Mail::to($user->email)->send(new OfferLetter($user));
+                        } catch (\Exception $e) {
+                            \Log::error('Failed to send offer letter to user ' . $user->id . ': ' . $e->getMessage());
                         }
                     }
                 });
