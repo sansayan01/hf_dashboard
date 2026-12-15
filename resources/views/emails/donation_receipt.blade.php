@@ -27,6 +27,14 @@
         }
     }
     $amountWords = amountInWords((int) round($amount));
+    // Secretary signature: local file for PDF, embedded small image for email
+    if ($is_pdf ?? false) {
+        $sigPath = public_path('img/signature.png');
+    } elseif (file_exists(public_path('img/signature_small.png'))) {
+        $sigPath = 'data:image/png;base64,' . base64_encode(file_get_contents(public_path('img/signature_small.png')));
+    } else {
+        $sigPath = asset('img/signature.png');
+    }
 @endphp
 <!DOCTYPE html>
 <html>
@@ -116,8 +124,9 @@
                                     <em>This is a computer generated receipt and does not require a physical signature.</em>
                                 </td>
                                 <td style="text-align:right; font-size:13px; color:#334155; vertical-align:top;">
-                                    For <strong>Humanity Foundation</strong><br><br><br>
-                                    <span style="border-top:1px solid #94a3b8; padding-top:6px; display:inline-block;">Authorized Signatory</span>
+                                    For <strong>Humanity Foundation</strong><br>
+                                    <img src="{{ $sigPath }}" alt="Secretary Signature" style="height:42px; margin:6px 0 2px 0;"><br>
+                                    <span style="border-top:1px solid #94a3b8; padding-top:6px; display:inline-block;"><strong>Secretary</strong><br><span style="font-size:11px; color:#64748b;">Humanity Foundation</span></span>
                                 </td>
                             </tr>
                         </table>

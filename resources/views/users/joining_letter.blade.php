@@ -62,8 +62,15 @@
 
         /* Page Container */
         .letter-page {
-            width: 210mm;
-            height: 296mm;
+            @if ($is_pdf)
+                width: 210mm;
+                height: 296mm;
+            @else
+                width: 100%;
+                max-width: 210mm;
+                height: auto;
+                min-height: 296mm;
+            @endif
             background: white;
             position: relative;
             overflow: hidden;
@@ -305,6 +312,21 @@
             pointer-events: none;
             z-index: 0;
         }
+
+        /* Responsive (web view only - keeps PDF at A4) */
+        @if (!$is_pdf)
+            @media (max-width: 640px) {
+                body { padding: 0 0 28px 0; }
+                .letter-page { padding: 6mm 5mm; min-height: auto; }
+                .header { flex-direction: column; text-align: center; }
+                .header-text { text-align: center; margin-left: 0; margin-top: 12px; }
+                .brand-name { font-size: 20px; }
+                .footer { flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+                .footer-left { text-align: center; }
+                .watermark { width: 80%; }
+                .controls { top: 10px; right: 10px; }
+            }
+        @endif
 
         /* Screen Controls */
         @if (!$is_pdf && !($hide_controls ?? false))
@@ -620,8 +642,8 @@
             <div class="footer-left">
                 <div><strong>Contact Us:</strong></div>
                 <div>Phone: +91 97355 63157</div>
-                <div>Email: info@hfburdwan.in</div>
-                <div>Web: www.hfburdwan.in</div>
+                <div>Email: info@hforg.in</div>
+                <div>Web: www.hforg.in</div>
             </div>
             <div class="footer-right">
                 <img src="{{ $sigPath }}" alt="Signature" class="signature-img">

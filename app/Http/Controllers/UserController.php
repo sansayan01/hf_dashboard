@@ -1462,6 +1462,26 @@ class UserController extends Controller
 
 
     /**
+     * Download donation receipt challan (PDF) - own receipt or downline/admin access only.
+     */
+    public function downloadDonationReceipt(User $user)
+    {
+        $currentUser = auth()->user();
+
+        if ($currentUser->id !== $user->id && !$currentUser->canAccess($user)) {
+            abort(403, 'Unauthorized access.');
+        }
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('emails.donation_receipt', [
+            'user' => $user,
+            'is_pdf' => true,
+        ]);
+        $pdf->setPaper('a4', 'portrait');
+
+        return $pdf->download('Donation_Receipt_' . ($user->employee_id ?? $user->id) . '.pdf');
+    }
+
+    /**
      * Intermediate selection page for bulk actions (ID Cards vs Offer Letters)
      */
     public function bulkPrintSelection(Request $request)
