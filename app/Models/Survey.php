@@ -66,6 +66,8 @@ class Survey extends Model
         'due_amount',
         'payment_method',
         'payment_screenshot',
+        'razorpay_order_id',
+        'razorpay_payment_id',
         'created_by',
         'recorded_by'
     ];

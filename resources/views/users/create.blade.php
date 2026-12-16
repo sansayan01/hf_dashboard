@@ -364,8 +364,7 @@
                             <select id="payment-mode-select"
                                 class="w-full h-12 pl-4 pr-10 rounded-xl border border-slate-200 bg-white text-sm font-bold focus:ring-2 focus:ring-accent/50 outline-none transition appearance-none">
                                 <option value="" disabled>Choose Payment Mode...</option>
-                                <option value="upi_app">📱 Pay via UPI App</option>
-                                <option value="upi_qr" selected>📷 Scan QR Code</option>
+                                <option value="razorpay" selected>💳 Pay Online via Razorpay (UPI / Card / Netbanking)</option>
                                 <option value="coupon">🎟️ Redeem Coupon Code</option>
                             </select>
                             <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
@@ -376,43 +375,22 @@
                         </div>
                     </div>
 
-                    <!-- UPI Payment Wrapper -->
-                    <div id="upi-payment-wrapper" class="hidden">
-                        
-                        <!-- UPI App Container -->
-                        <div id="upi-app-container" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-8 mb-8">
-                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                                <div>
-                                    <h5 class="font-black text-slate-800 text-sm uppercase tracking-wider">Pay via UPI App</h5>
-                                    <p class="text-xs text-slate-400 mt-1 uppercase tracking-widest font-bold">Click the button below to open your UPI app</p>
-                                </div>
-
-                                <a id="upi-pay-link" href="#"
-                                    class="inline-flex items-center px-10 py-5 bg-accent text-white font-black rounded-2xl shadow-xl shadow-accent/25 hover:shadow-accent/40 hover:-translate-y-1 transition-all group">
-                                    <svg class="w-5 h-5 mr-3 group-hover:scale-110 transition-transform" viewBox="0 0 24 24"
-                                        fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20Z" fill="currentColor" />
-                                        <path d="M11 7H13V13H11V7ZM11 15H13V17H11V15Z" fill="currentColor" />
-                                    </svg>
-                                    Pay using UPI App
-                                </a>
+                                        <!-- Razorpay Payment Wrapper -->
+                    <div id="razorpay-payment-wrapper" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-8 mb-8">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                            <div>
+                                <h5 class="font-black text-slate-800 text-sm uppercase tracking-wider">Pay Online via Razorpay</h5>
+                                <p class="text-xs text-slate-400 mt-1 uppercase tracking-widest font-bold">UPI, Cards & Netbanking — secure payment. Click Pay, complete the payment, then submit.</p>
+                                <p id="razorpay-paid-msg" class="hidden mt-3 text-sm font-bold text-emerald-600"></p>
                             </div>
+                            <button type="button" id="razorpay-pay-btn"
+                                class="inline-flex items-center px-10 py-5 bg-accent text-white font-black rounded-2xl shadow-xl shadow-accent/25 hover:shadow-accent/40 hover:-translate-y-1 transition-all">
+                                Pay via Razorpay
+                            </button>
                         </div>
-                        
-                        <!-- QR Code Container -->
-                        <div id="upi-qr-container" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-8 mb-8">
-                            <div class="p-6 bg-white rounded-xl border-2 border-dashed border-accent/30 max-w-sm mx-auto">
-                                <div class="text-center">
-                                    <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4">Scan QR Code to Pay</p>
-                                    <div id="qr-code" class="inline-block p-4 bg-white rounded-xl shadow-lg"></div>
-                                    <div class="mt-4 space-y-1">
-                                        <p class="text-xs text-slate-500">UPI ID: <span class="font-bold text-slate-700">9735563157-4@ybl</span></p>
-                                        <p class="text-xs text-slate-500">Amount: <span class="font-black text-accent text-lg">₹<span id="qr-amount-display">199.00</span></span></p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
+                        <input type="hidden" name="razorpay_order_id" id="rzp_order_id" value="">
+                        <input type="hidden" name="razorpay_payment_id" id="rzp_payment_id" value="">
+                        <input type="hidden" name="razorpay_signature" id="rzp_signature" value="">
                     </div>
 
                     <!-- Coupon Code Section -->
@@ -445,53 +423,7 @@
                     <input type="hidden" name="payment_method" id="payment_method_input" value="">
 
                     <!-- Verification Section -->
-                    <div id="payment-verification-section"
-                        class="hidden space-y-4 animate-in fade-in duration-300 max-w-3xl mx-auto pt-8 border-t border-slate-100">
-                        <div class="space-y-4">
-                            <label class="block text-xs font-black text-slate-500 uppercase tracking-widest text-center">Upload Payment Evidence <span class="text-danger">*</span></label>
-                            
-                            <div class="relative group w-full">
-                                <input type="file" name="payment_screenshot" id="payment_screenshot_input" accept="image/*"
-                                    class="absolute inset-0 w-full h-32 opacity-0 cursor-pointer z-10">
-                                <div
-                                    class="w-full h-32 flex flex-col items-center justify-center bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl group-hover:border-accent group-hover:bg-accent/5 transition-all">
-                                    <div class="flex flex-col items-center gap-2" id="upload-placeholder">
-                                        <div class="p-3 bg-white rounded-full shadow-sm text-slate-400 group-hover:text-accent transition-colors">
-                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1M16 8l-4-4m0 0L8 8m4-4v12" />
-                                            </svg>
-                                        </div>
-                                        <div class="text-center">
-                                            <span class="block text-xs font-black uppercase tracking-widest text-slate-600">Click to Upload Screenshot</span>
-                                            <span class="block text-[10px] text-slate-400 font-medium mt-0.5">Supports JPG, PNG</span>
-                                        </div>
-                                    </div>
-                                    
-                                    <!-- Selected File State -->
-                                    <div id="file-selected-state" class="hidden flex flex-col items-center gap-2">
-                                        <div class="p-2 bg-emerald-500/10 text-emerald-500 rounded-full">
-                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                                            </svg>
-                                        </div>
-                                        <span class="text-xs font-bold text-slate-700" id="selected-filename">Filename.jpg</span>
-                                        <span class="text-[10px] text-emerald-500 font-black uppercase tracking-widest">Ready to Upload</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Confirmation Check -->
-                        <div id="final-confirmation-section" class="hidden pt-2">
-                            <label
-                                class="flex items-center justify-center space-x-3 p-4 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-100 transition-all select-none">
-                                <input type="checkbox" name="payment_confirmed" id="payment_confirmed"
-                                    class="w-5 h-5 rounded border-slate-300 text-accent focus:ring-accent accent-accent">
-                                <span class="text-xs font-bold text-slate-600 uppercase tracking-wide">I confirm the payment is genuine</span>
-                            </label>
-                        </div>
-                    </div>
+                    
                 </div>
 
                 <!-- Submit -->
@@ -513,7 +445,7 @@
 
 @section('js')
     <script src="{{ asset('js/locations.js') }}"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    @include('partials.razorpay-checkout')
     <script>
         function togglePasswordVisibility(inputId, iconId) {
             const input = document.getElementById(inputId);
@@ -899,46 +831,45 @@
             // Define payment UI elements
             const paymentModeSection = document.getElementById('payment-mode-section');
             const modeSelect = document.getElementById('payment-mode-select');
-            const upiWrapper = document.getElementById('upi-payment-wrapper');
-            const upiAppContainer = document.getElementById('upi-app-container');
-            const upiQrContainer = document.getElementById('upi-qr-container');
+            const razorpayWrapper = document.getElementById('razorpay-payment-wrapper');
+            const razorpayPayBtn = document.getElementById('razorpay-pay-btn');
+            const razorpayPaidMsg = document.getElementById('razorpay-paid-msg');
             const couponSection = document.getElementById('coupon-code-section');
-            const verifySection = document.getElementById('payment-verification-section');
-            const finalConfirm = document.getElementById('final-confirmation-section');
             const methodInput = document.getElementById('payment_method_input');
             const registerButton = document.getElementById('register-button');
             const donationSection = document.getElementById('donation-section');
             const donationAmountDisplay = document.getElementById('donation-amount-display');
-            const screenshotInput = document.getElementById('payment_screenshot_input');
-            const paymentConfirmedCheck = document.getElementById('payment_confirmed');
-            const uploadPlaceholder = document.getElementById('upload-placeholder');
-            const fileSelectedState = document.getElementById('file-selected-state');
-            const selectedFilename = document.getElementById('selected-filename');
+            currentAmount = 0; // (declared above)
+            let currentDesignation = '';
+            let razorpayPaid = false;
 
             function handlePaymentSections(designation) {
                 const amounts = { 'dm': 1999, 'bm': 999, 'rm': 499, 'ro': 499 };
-                registerButton.classList.add('hidden'); 
+                registerButton.classList.add('hidden');
                 resetCouponUI();
+                razorpayPaid = false;
+                if (razorpayPaidMsg) razorpayPaidMsg.classList.add('hidden');
+                ['rzp_order_id', 'rzp_payment_id', 'rzp_signature'].forEach(function (id) {
+                    const el = document.getElementById(id);
+                    if (el) el.value = '';
+                });
+                if (razorpayPayBtn) { razorpayPayBtn.disabled = false; razorpayPayBtn.innerHTML = 'Pay via Razorpay'; }
+                currentDesignation = designation || '';
 
                 if (amounts[designation]) {
                     currentAmount = amounts[designation];
                     if (donationSection) donationSection.classList.remove('hidden');
                     if (donationAmountDisplay) donationAmountDisplay.innerText = currentAmount;
                     if (paymentModeSection) paymentModeSection.classList.remove('hidden');
-                    
-                    if (modeSelect.value) {
-                        toggleSections(modeSelect.value);
-                    } else {
-                        modeSelect.value = 'upi_qr';
-                        toggleSections('upi_qr');
-                    }
+                    if (razorpayPayBtn) razorpayPayBtn.innerHTML = 'Pay ₹' + currentAmount + ' via Razorpay';
+                    modeSelect.value = 'razorpay';
+                    toggleSections('razorpay');
                 } else {
                     currentAmount = 0;
                     if (donationSection) donationSection.classList.add('hidden');
                     if (paymentModeSection) paymentModeSection.classList.add('hidden');
-                    if (upiWrapper) upiWrapper.classList.add('hidden');
+                    if (razorpayWrapper) razorpayWrapper.classList.add('hidden');
                     if (couponSection) couponSection.classList.add('hidden');
-                    if (verifySection) verifySection.classList.add('hidden');
                     registerButton.classList.remove('hidden');
                 }
             }
@@ -952,94 +883,58 @@
             });
 
             function toggleSections(mode) {
-                upiWrapper.classList.add('hidden');
-                upiAppContainer.classList.add('hidden');
-                upiQrContainer.classList.add('hidden');
-                couponSection.classList.add('hidden');
-                verifySection.classList.add('hidden');
-                finalConfirm.classList.add('hidden');
-                
-                if(screenshotInput) screenshotInput.required = false;
-                if(paymentConfirmedCheck) paymentConfirmedCheck.required = false;
-
+                razorpayWrapper.classList.toggle('hidden', mode !== 'razorpay');
+                couponSection.classList.toggle('hidden', mode !== 'coupon');
                 if (currentAmount <= 0) {
-                     registerButton.classList.remove('hidden');
-                     return; 
+                    registerButton.classList.remove('hidden');
+                    return;
                 }
                 registerButton.classList.add('hidden');
-
-                if (mode === 'upi_app') {
-                    upiWrapper.classList.remove('hidden');
-                    upiAppContainer.classList.remove('hidden');
-                    methodInput.value = 'upi_app';
-                    const upiPayLink = document.getElementById('upi-pay-link');
-                    upiPayLink.href = `upi://pay?pa=9735563157-4@ybl&pn=Humanity Foundation&am=${currentAmount}&cu=INR`;
-                    upiPayLink.onclick = function() {
-                         const btn = this;
-                         const original = btn.innerHTML;
-                         btn.classList.add('opacity-50', 'pointer-events-none');
-                         let sec = 30;
-                         const t = setInterval(() => {
-                             sec--;
-                             btn.innerHTML = `Wait ${sec}s...`;
-                             if(sec <= 0){
-                                 clearInterval(t);
-                                 btn.innerHTML = original;
-                                 btn.classList.remove('opacity-50', 'pointer-events-none');
-                                 verifySection.classList.remove('hidden');
-                                 finalConfirm.classList.remove('hidden');
-                                 screenshotInput.required = true;
-                                 if(paymentConfirmedCheck) paymentConfirmedCheck.required = true;
-                             }
-                         }, 1000);
-                    };
-                } else if (mode === 'upi_qr') {
-                    upiWrapper.classList.remove('hidden');
-                    upiQrContainer.classList.remove('hidden');
-                    methodInput.value = 'upi_qr';
-                    verifySection.classList.remove('hidden');
-                    finalConfirm.classList.remove('hidden');
-                    screenshotInput.required = true;
-                    if(paymentConfirmedCheck) paymentConfirmedCheck.required = true;
-                    setTimeout(() => generateUPIQR(currentAmount), 100);
-                } else if (mode === 'coupon') {
-                    couponSection.classList.remove('hidden');
+                if (mode === 'coupon') {
                     methodInput.value = 'coupon';
+                } else {
+                    methodInput.value = razorpayPaid ? 'Razorpay' : '';
+                    if (razorpayPaid) registerButton.classList.remove('hidden');
                 }
             }
 
-            function generateUPIQR(amount) {
-                const qrContainer = document.getElementById('qr-code');
-                const qrAmountDisplay = document.getElementById('qr-amount-display');
-                if(qrAmountDisplay) qrAmountDisplay.innerText = amount.toFixed(2);
-                qrContainer.innerHTML = '';
-                const upiUrl = `upi://pay?pa=9735563157-4@ybl&pn=Humanity Foundation&am=${amount.toFixed(2)}&cu=INR`;
-                if (typeof QRCode !== 'undefined') {
-                    new QRCode(qrContainer, {
-                        text: upiUrl, width: 180, height: 180,
-                        colorDark : "#000000", colorLight : "#ffffff",
-                        correctLevel : QRCode.CorrectLevel.H
-                    });
-                }
-            }
-
-            if (screenshotInput) {
-                screenshotInput.addEventListener('change', function() {
-                    if (this.files && this.files.length > 0) {
-                        const file = this.files[0];
-                        if (selectedFilename) selectedFilename.textContent = file.name;
-                        if (uploadPlaceholder) uploadPlaceholder.classList.add('hidden');
-                        if (fileSelectedState) fileSelectedState.classList.remove('hidden');
+            if (razorpayPayBtn) {
+                razorpayPayBtn.addEventListener('click', async function() {
+                    const nameInput = document.querySelector('input[name="full_name"]');
+                    const phoneInput = document.querySelector('input[name="phone_number"]');
+                    const originalText = razorpayPayBtn.innerHTML;
+                    razorpayPayBtn.disabled = true;
+                    razorpayPayBtn.innerHTML = 'Processing...';
+                    try {
+                        const result = await window.HFPayWithRazorpay({
+                            purpose: 'joining',
+                            designation: currentDesignation,
+                            amount: currentAmount,
+                            name: nameInput ? nameInput.value : '',
+                            phone: phoneInput ? phoneInput.value : '',
+                            description: 'Joining Donation - Humanity Foundation'
+                        });
+                        document.getElementById('rzp_order_id').value = result.razorpay_order_id;
+                        document.getElementById('rzp_payment_id').value = result.razorpay_payment_id;
+                        document.getElementById('rzp_signature').value = result.razorpay_signature;
+                        razorpayPaid = true;
+                        methodInput.value = 'Razorpay';
+                        if (razorpayPaidMsg) {
+                            razorpayPaidMsg.textContent = 'Payment received ✓ (' + result.razorpay_payment_id + '). You can now submit the form.';
+                            razorpayPaidMsg.classList.remove('hidden');
+                        }
+                        razorpayPayBtn.innerHTML = 'Paid ✓';
                         registerButton.classList.remove('hidden');
-                    } else {
-                        if (uploadPlaceholder) uploadPlaceholder.classList.remove('hidden');
-                        if (fileSelectedState) fileSelectedState.classList.add('hidden');
-                        registerButton.classList.add('hidden');
+                    } catch (err) {
+                        razorpayPayBtn.disabled = false;
+                        razorpayPayBtn.innerHTML = originalText;
+                        alert(err.message || 'Payment could not be completed.');
                     }
                 });
             }
-            
+
             function resetCouponUI() {
+                window.__hfCouponApplied = false;
                 const ci = document.getElementById('coupon_code_input');
                 const btn = document.getElementById('apply-coupon-btn');
                 const sMsg = document.getElementById('coupon-success-message');
@@ -1067,6 +962,11 @@
             const form = document.querySelector('form');
             form.addEventListener('submit', function(e) {
                 // Pre-submission checks
+                if (currentAmount > 0 && !razorpayPaid && !window.__hfCouponApplied) {
+                    e.preventDefault();
+                    alert('Please complete the Razorpay payment or apply a coupon code first.');
+                    return false;
+                }
                 const panInput = document.querySelector('input[name="pan_number"]');
                 const panPattern = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
                 if (panInput && panInput.value && !panPattern.test(panInput.value)) {
@@ -1118,8 +1018,8 @@
             const errorText = document.getElementById('coupon-error-text');
             const registerButton = document.getElementById('register-button');
             const paymentModeSection = document.getElementById('payment-mode-section');
-            const upiWrapper = document.getElementById('upi-payment-wrapper');
-            const verifySection = document.getElementById('payment-verification-section');
+            const upiWrapper = document.getElementById('razorpay-payment-wrapper');
+            const verifySection = document.getElementById('razorpay-payment-wrapper');
 
             // Designation logic for determining validity
             let designation;
@@ -1173,10 +1073,11 @@
                     if(verifySection) verifySection.classList.add('hidden');
                     
                     // Show Submit
+                    window.__hfCouponApplied = true;
                     registerButton.classList.remove('hidden');
                     
                     // Disable requirements
-                    const screenInput = document.getElementById('payment_screenshot_input');
+                    const screenInput = document.getElementById('rzp_order_id');
                     const confirmCheck = document.getElementById('payment_confirmed');
                     if(screenInput) screenInput.required = false;
                     if(confirmCheck) confirmCheck.required = false;

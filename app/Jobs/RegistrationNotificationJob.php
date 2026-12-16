@@ -48,9 +48,11 @@ class RegistrationNotificationJob implements ShouldQueue
             }
 
             // 0. Instant Donation Receipt - sent as soon as donation payment is made at registration
-            //    (coupon completed OR screenshot uploaded-for-verification). Account stays under review until admin approval.
+            //    (coupon completed OR Razorpay verified OR screenshot uploaded-for-verification).
+            //    Account stays under review until admin approval.
             $isCouponPayment = str_starts_with((string) $user->payment_reference, 'COUPON-');
-            if ((float) $user->joining_donation > 0 && ($isCouponPayment || !empty($user->payment_screenshot))) {
+            $isRazorpayPayment = str_starts_with((string) $user->payment_reference, 'Razorpay');
+            if ((float) $user->joining_donation > 0 && ($isCouponPayment || $isRazorpayPayment || !empty($user->payment_screenshot))) {
                 try {
                     Mail::to($user->email)->send(new DonationReceipt($user, null));
                 } catch (\Exception $donationEx) {

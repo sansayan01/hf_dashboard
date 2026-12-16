@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\Route;
 // Public Member Verification
 Route::get('/verify/member/{id}', [App\Http\Controllers\MemberVerificationController::class, 'show'])->name('verify.member');
 
+// Razorpay Webhook (public, signature-verified, CSRF-exempt)
+Route::post('/webhooks/razorpay', [App\Http\Controllers\RazorpayPaymentController::class, 'webhook'])->name('razorpay.webhook');
+
 // Authentication Routes
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -142,6 +145,9 @@ Route::middleware(['auth', 'hierarchy.access'])->group(function () {
     Route::get('/membership', [App\Http\Controllers\MembershipController::class, 'index'])->name('membership.index');
     Route::get('/membership/{patient}/card', [App\Http\Controllers\MembershipCardController::class, 'download'])->name('membership.card.download');
     Route::get('/membership/{patient}/card/preview', [App\Http\Controllers\MembershipCardController::class, 'stream'])->name('membership.card.preview');
+
+    // Razorpay Payments (authenticated dashboard flows)
+    Route::post('/payments/order', [App\Http\Controllers\RazorpayPaymentController::class, 'createOrder'])->middleware('throttle:10,1')->name('payments.order');
 
     // Global Appointments (Accessible from Sidebar)
     Route::get('/appointments/export', [AppointmentController::class, 'export'])->name('appointments.export');

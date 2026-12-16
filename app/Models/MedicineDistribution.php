@@ -29,7 +29,9 @@ class MedicineDistribution extends Model
         'final_amount',
         'payment_method',
         'amount_paid',
-        'due_amount'
+        'due_amount',
+        'razorpay_order_id',
+        'razorpay_payment_id'
     ];
 
     public function patient()

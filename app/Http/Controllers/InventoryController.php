@@ -1337,6 +1337,14 @@ class InventoryController extends Controller
 
         $distribution = MedicineDistribution::findOrFail($id);
 
+        // If the Razorpay webhook already credited this exact payment, the
+        // form submit that follows must not credit it a second time.
+        if ($request->input('payment_method') === 'razorpay'
+            && $distribution->razorpay_payment_id
+            && $distribution->razorpay_payment_id === $request->input('razorpay_payment_id')) {
+            return back()->with('success', 'Due amount updated successfully.');
+        }
+
         // Ensure due amount is greater than 0
         if ($distribution->due_amount <= 0) {
             return back()->with('error', 'No due amount to clear.');
@@ -1344,14 +1352,47 @@ class InventoryController extends Controller
 
         $validated = $request->validate([
             'amount' => 'required|numeric|min:1|max:' . $distribution->due_amount,
-            'payment_method' => 'required|string|in:cash,upi,card',
+            'payment_method' => 'required|string|in:cash,upi,card,razorpay',
+            'razorpay_order_id' => 'required_if:payment_method,razorpay|nullable|string',
+            'razorpay_payment_id' => 'required_if:payment_method,razorpay|nullable|string',
+            'razorpay_signature' => 'required_if:payment_method,razorpay|nullable|string',
             'notes' => 'nullable|string'
         ]);
 
         $amount = $validated['amount'];
 
+        // Razorpay: verify, and never double-credit if the webhook already did.
+        $razorpayTransaction = null;
+        if ($validated['payment_method'] === 'razorpay') {
+            if ($distribution->razorpay_payment_id
+                && $distribution->razorpay_payment_id === $request->razorpay_payment_id) {
+                return back()->with('success', 'Due amount updated successfully.');
+            }
+
+            try {
+                $razorpayTransaction = app(\App\Services\RazorpayService::class)->assertTransactionPaid(
+                    (string) $request->razorpay_order_id,
+                    (string) $request->razorpay_payment_id,
+                    (string) $request->razorpay_signature,
+                    (float) $amount,
+                    'medicine_due'
+                );
+            } catch (\Throwable $e) {
+                return back()->with('error', $e->getMessage());
+            }
+
+            if ((int) $razorpayTransaction->subject_id !== (int) $distribution->id) {
+                return back()->with('error', 'This payment is for a different record. Please pay again.');
+            }
+        }
+
         $distribution->amount_paid += $amount;
         $distribution->due_amount = max(0, $distribution->due_amount - $amount);
+
+        if ($razorpayTransaction) {
+            $distribution->razorpay_order_id = $razorpayTransaction->order_id;
+            $distribution->razorpay_payment_id = $razorpayTransaction->payment_id;
+        }
 
         $distribution->save();
 

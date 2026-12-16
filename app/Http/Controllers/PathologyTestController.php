@@ -53,7 +53,10 @@ class PathologyTestController extends Controller
             'test_name' => 'required|string|max:255',
             'amount' => 'required|numeric|min:0',
             'discount_percentage' => 'nullable|numeric|min:0|max:100',
-            'payment_method' => 'nullable|in:cash,upi',
+            'payment_method' => 'nullable|in:cash,upi,razorpay',
+            'razorpay_order_id' => 'required_if:payment_method,razorpay|nullable|string',
+            'razorpay_payment_id' => 'required_if:payment_method,razorpay|nullable|string',
+            'razorpay_signature' => 'required_if:payment_method,razorpay|nullable|string',
             'date' => 'required|date',
         ]);
 
@@ -62,6 +65,30 @@ class PathologyTestController extends Controller
 
         // The incentive goes to the person who registered the patient (RO)
         $ro = $patient->creator;
+
+        // Razorpay: verify before saving the test record.
+        $razorpayTransaction = null;
+        if (($validated['payment_method'] ?? null) === 'razorpay') {
+            $checkAmount = (float) $validated['amount'];
+            $checkDiscount = isset($validated['discount_percentage']) ? (float) $validated['discount_percentage'] : 0;
+            $expectedPaid = ($request->has('amount_paid') && $request->amount_paid !== null && $request->amount_paid !== '')
+                ? (float) $request->amount_paid
+                : $checkAmount - ($checkAmount * $checkDiscount / 100);
+            if ($expectedPaid <= 0) {
+                return response()->json(['success' => false, 'message' => 'Amount paid must be greater than ₹0 for Razorpay payment.'], 422);
+            }
+            try {
+                $razorpayTransaction = app(\App\Services\RazorpayService::class)->assertTransactionPaid(
+                    (string) $request->razorpay_order_id,
+                    (string) $request->razorpay_payment_id,
+                    (string) $request->razorpay_signature,
+                    $expectedPaid,
+                    'pathology'
+                );
+            } catch (\Throwable $e) {
+                return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+            }
+        }
 
         try {
             DB::beginTransaction();
@@ -85,6 +112,10 @@ class PathologyTestController extends Controller
             $pathologyTest->payment_method = $validated['payment_method'] ?? 'cash';
             $pathologyTest->amount_paid = $amountPaid;
             $pathologyTest->due_amount = $dueAmount > 0 ? $dueAmount : 0;
+            if ($razorpayTransaction) {
+                $pathologyTest->razorpay_order_id = $razorpayTransaction->order_id;
+                $pathologyTest->razorpay_payment_id = $razorpayTransaction->payment_id;
+            }
             $pathologyTest->created_by = $user->id;
             $pathologyTest->ro_id = $ro->id;
             $pathologyTest->date = $validated['date'];

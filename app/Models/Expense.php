@@ -25,6 +25,7 @@ class Expense extends Model
     public const PAYMENT_METHODS = [
         'cash' => 'Cash',
         'upi' => 'UPI',
+        'razorpay' => 'Razorpay',
         'bank_transfer' => 'Bank Transfer',
         'cheque' => 'Cheque',
         'other' => 'Other',

@@ -210,7 +210,7 @@
                         <select name="payment_method" id="payment_method"
                             class="w-full h-12 pl-4 pr-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-bold focus:ring-2 focus:ring-accent/50 outline-none transition appearance-none">
                             <option value="cash" selected>💵 Cash</option>
-                            <option value="upi">📱 UPI</option>
+                            <option value="razorpay">💳 Razorpay (UPI / Card / Netbanking)</option>
                         </select>
                         <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -219,23 +219,24 @@
                         </div>
                     </div>
 
-                    <!-- UPI QR Code Container -->
-                    <div id="upi-qr-container"
+                                        <!-- Razorpay Payment Container -->
+                    <div id="razorpay-payment-container"
                         class="hidden mt-6 p-6 bg-white dark:bg-slate-800 rounded-xl border-2 border-dashed border-accent/30">
-                        <div class="text-center">
-                            <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4">Scan to Pay via
-                                UPI</p>
-                            <div id="qr-code" class="inline-block p-4 bg-white rounded-xl shadow-lg"></div>
-                            <div class="mt-4 space-y-1">
-                                <p class="text-xs text-slate-500">UPI ID: <span
-                                        class="font-bold text-slate-700 dark:text-slate-300">9735563157-4@ybl</span></p>
-                                <p class="text-xs text-slate-500">Amount: <span
-                                        class="font-black text-accent text-lg">₹<span id="qr-amount">0.00</span></span></p>
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div>
+                                <p class="text-[10px] font-black uppercase tracking-widest text-slate-400">Pay online via Razorpay</p>
+                                <p class="text-xs text-slate-500 mt-1">UPI, Cards & Netbanking. The amount paid will be charged securely.</p>
+                                <p id="razorpay-paid-msg" class="hidden mt-2 text-sm font-bold text-emerald-600"></p>
                             </div>
+                            <button type="button" id="razorpay-pay-btn"
+                                class="inline-flex items-center px-8 py-4 bg-accent text-white font-black rounded-2xl shadow-xl shadow-accent/25 hover:-translate-y-1 transition-all">Pay via Razorpay</button>
                         </div>
+                        <input type="hidden" name="razorpay_order_id" id="rzp_order_id" value="">
+                        <input type="hidden" name="razorpay_payment_id" id="rzp_payment_id" value="">
+                        <input type="hidden" name="razorpay_signature" id="rzp_signature" value="">
                     </div>
                 </div>
-
+                
                 <div class="flex items-center justify-end gap-4">
                     <a href="{{ route('patients.index') }}"
                         class="px-6 py-3 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-500 font-bold hover:bg-slate-200 transition">Cancel</a>
@@ -249,7 +250,7 @@
     </div>
 
     <!-- QRCode.js Library -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    @include('partials.razorpay-checkout')
 
     <script>
         let addedItems = {}; // { medId: {price: x, qty: y, name: 'z'} }
@@ -492,11 +493,78 @@
             }
         }
 
+        // Razorpay payment (medicine)
+        let razorpayPaidForAmount = null;
+
+        async function hfPayMedicineRazorpay() {
+            const amountPaidInput = document.getElementById('amountPaidInput');
+            let amount = parseFloat(amountPaidInput.value) || 0;
+            if (amount <= 0) amount = parseFloat(document.getElementById('grandTotal').innerText) || 0;
+            if (amount <= 0) throw new Error('Enter the amount to pay first (or add medicines).');
+            const result = await window.HFPayWithRazorpay({
+                purpose: 'medicine',
+                subjectId: {{ $patient->id }},
+                amount: amount,
+                name: '{{ addslashes($patient->full_name) }}',
+                phone: '{{ $patient->phone_number }}',
+                description: 'Medicine payment - Humanity Foundation'
+            });
+            document.getElementById('rzp_order_id').value = result.razorpay_order_id;
+            document.getElementById('rzp_payment_id').value = result.razorpay_payment_id;
+            document.getElementById('rzp_signature').value = result.razorpay_signature;
+            amountPaidInput.value = amount.toFixed(2);
+            razorpayPaidForAmount = amount;
+            const msg = document.getElementById('razorpay-paid-msg');
+            msg.textContent = 'Payment received ✓ (' + result.razorpay_payment_id + ')';
+            msg.classList.remove('hidden');
+            const payBtn = document.getElementById('razorpay-pay-btn');
+            payBtn.innerHTML = 'Paid ✓';
+            payBtn.disabled = true;
+            return result;
+        }
+
+        function hfResetRazorpayMedicine() {
+            razorpayPaidForAmount = null;
+            ['rzp_order_id', 'rzp_payment_id', 'rzp_signature'].forEach(function (id) { document.getElementById(id).value = ''; });
+            const msg = document.getElementById('razorpay-paid-msg');
+            if (msg) msg.classList.add('hidden');
+            const payBtn = document.getElementById('razorpay-pay-btn');
+            if (payBtn) { payBtn.disabled = false; payBtn.innerHTML = 'Pay via Razorpay'; }
+        }
+
+        document.getElementById('razorpay-pay-btn').addEventListener('click', async function () {
+            try { await hfPayMedicineRazorpay(); }
+            catch (err) { alert(err.message || 'Payment could not be completed.'); }
+        });
+
+        document.getElementById('payment_method').addEventListener('change', function () {
+            document.getElementById('razorpay-payment-container').classList.toggle('hidden', this.value !== 'razorpay');
+        });
+
+        document.getElementById('amountPaidInput').addEventListener('input', function () {
+            if (razorpayPaidForAmount !== null && parseFloat(this.value) !== razorpayPaidForAmount) hfResetRazorpayMedicine();
+        });
+
         // Handle form submission via AJAX to manage potential errors better
-        document.getElementById('dispenseForm').addEventListener('submit', function (e) {
+        document.getElementById('dispenseForm').addEventListener('submit', async function (e) {
             e.preventDefault();
             const btn = document.getElementById('submitBtn');
             const form = this;
+
+            if (document.getElementById('payment_method').value === 'razorpay') {
+                const amt = parseFloat(document.getElementById('amountPaidInput').value) || 0;
+                if (razorpayPaidForAmount !== amt) {
+                    btn.disabled = true;
+                    btn.innerText = 'Opening payment...';
+                    try { await hfPayMedicineRazorpay(); }
+                    catch (err) {
+                        alert(err.message || 'Payment could not be completed.');
+                        btn.disabled = false;
+                        btn.innerText = 'Complete Dispense';
+                        return;
+                    }
+                }
+            }
 
             btn.disabled = true;
             btn.innerText = 'Processing...';
@@ -527,70 +595,5 @@
                 });
         });
 
-        // UPI QR Code Generation
-        const UPI_ID = '9735563157-4@ybl';
-        const PAYEE_NAME = 'Humanity Foundation';
-        let qrCodeInstance = null;
-
-        function generateUPIQR(amount) {
-            const qrContainer = document.getElementById('qr-code');
-            const qrAmountEl = document.getElementById('qr-amount');
-
-            // Update displayed amount
-            qrAmountEl.innerText = amount.toFixed(2);
-
-            // Generate UPI deep link
-            const upiLink = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${amount.toFixed(2)}&cu=INR`;
-
-            // Clear previous QR code
-            qrContainer.innerHTML = '';
-
-            // Generate new QR code
-            if (typeof QRCode !== 'undefined') {
-                qrCodeInstance = new QRCode(qrContainer, {
-                    text: upiLink,
-                    width: 180,
-                    height: 180,
-                    colorDark: '#1e293b',
-                    colorLight: '#ffffff',
-                    correctLevel: QRCode.CorrectLevel.H
-                });
-            }
-        }
-
-        function toggleUPIQR() {
-            const paymentMethod = document.getElementById('payment_method').value;
-            const qrContainer = document.getElementById('upi-qr-container');
-
-            if (paymentMethod === 'upi') {
-                qrContainer.classList.remove('hidden');
-                const amountPaid = parseFloat(document.getElementById('amountPaidInput').value) || 0;
-                generateUPIQR(amountPaid);
-            } else {
-                qrContainer.classList.add('hidden');
-            }
-        }
-
-        // Listen for payment method change
-        document.getElementById('payment_method').addEventListener('change', toggleUPIQR);
-
-        // Override updateTotals to also update QR code
-        const originalUpdateTotals = updateTotals;
-        updateTotals = function () {
-            originalUpdateTotals();
-            // Update QR if UPI is selected
-            if (document.getElementById('payment_method').value === 'upi') {
-                const amountPaid = parseFloat(document.getElementById('amountPaidInput').value) || 0;
-                generateUPIQR(amountPaid);
-            }
-        };
-
-        // Also update QR when amount paid is manually changed
-        document.getElementById('amountPaidInput').addEventListener('input', function () {
-            if (document.getElementById('payment_method').value === 'upi') {
-                const amountPaid = parseFloat(this.value) || 0;
-                generateUPIQR(amountPaid);
-            }
-        });
     </script>
 @endsection

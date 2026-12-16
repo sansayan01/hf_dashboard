@@ -489,13 +489,16 @@ class UserController extends Controller
             $designation = $currentUser->getAllowedChildDesignation();
         }
 
-        // Only require payment screenshot for paid roles (DM, BM, RM, RO)
+        // Paid roles (DM, BM, RM, RO) must pay the joining donation via
+        // Razorpay or a coupon (legacy screenshot upload still accepted).
         $isPaidRole = in_array($designation, ['dm', 'bm', 'rm', 'ro']);
-        if ($isPaidRole) {
-            $rules['payment_screenshot'] = 'required_without:coupon_code|nullable|image|max:10000';
-        } else {
-            $rules['payment_screenshot'] = 'nullable|image|max:10000';
-        }
+        $rules['payment_screenshot'] = 'nullable|image|max:10000';
+        $razorpayRule = $isPaidRole
+            ? 'required_without_all:coupon_code,payment_screenshot|nullable|string'
+            : 'nullable|string';
+        $rules['razorpay_order_id'] = $razorpayRule;
+        $rules['razorpay_payment_id'] = $razorpayRule;
+        $rules['razorpay_signature'] = $razorpayRule;
         $rules['coupon_code'] = 'nullable|string|max:50';
 
         $validated = $request->validate(array_merge($rules, [
@@ -644,13 +647,37 @@ class UserController extends Controller
                 $userData['payment_status'] = 'completed';
                 $couponUsed = true;
 
+            } elseif ($request->filled('razorpay_order_id')) {
+                // Razorpay joining donation — verified server-side, amount is
+                // fixed per designation (DM 1999 / BM 999 / RM-RO 499).
+                try {
+                    $transaction = app(\App\Services\RazorpayService::class)->assertTransactionPaid(
+                        (string) $request->razorpay_order_id,
+                        (string) $request->razorpay_payment_id,
+                        (string) $request->razorpay_signature,
+                        (float) User::getJoiningDonationAmount($designation),
+                        'joining'
+                    );
+                } catch (\Throwable $e) {
+                    DB::rollBack();
+                    return back()->withInput()->with('error', $e->getMessage());
+                }
+
+                if (($transaction->meta['designation'] ?? null) !== $designation) {
+                    DB::rollBack();
+                    return back()->withInput()->with('error', 'This payment does not match the selected role. Please pay again for the correct amount.');
+                }
+
+                $userData['payment_reference'] = 'Razorpay (Ref: ' . $transaction->payment_id . ')';
+                $userData['payment_status'] = 'completed';
+                $userData['razorpay_order_id'] = $transaction->order_id;
+                $userData['razorpay_payment_id'] = $transaction->payment_id;
+
             } elseif ($request->hasFile('payment_screenshot')) {
-                // Handle payment screenshot
+                // Legacy path: screenshot kept for manual admin verification.
+                // Since the user status defaults to 'pending', the admin will manually verify the uploaded screenshot.
                 $screenshotPath = $request->file('payment_screenshot')->store('payment_screenshots', 'public');
                 $userData['payment_screenshot'] = $screenshotPath;
-
-                // AI Verification Removed for speed. 
-                // Since the user status defaults to 'pending', the admin will manually verify the uploaded screenshot.
                 $userData['payment_status'] = 'pending';
                 $userData['payment_reference'] = 'Manual Verification Required';
             }

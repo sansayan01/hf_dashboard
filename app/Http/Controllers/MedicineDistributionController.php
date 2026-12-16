@@ -110,7 +110,10 @@ class MedicineDistributionController extends Controller
             'patient_id' => 'required|exists:surveys,id',
             'camp_id' => 'required|exists:inventory_warehouses,id',
             'discount_percentage' => 'nullable|numeric|min:0|max:100',
-            'payment_method' => 'nullable|in:cash,upi',
+            'payment_method' => 'nullable|in:cash,upi,razorpay',
+            'razorpay_order_id' => 'required_if:payment_method,razorpay|nullable|string',
+            'razorpay_payment_id' => 'required_if:payment_method,razorpay|nullable|string',
+            'razorpay_signature' => 'required_if:payment_method,razorpay|nullable|string',
             'medicines' => 'required|array|min:1',
             'medicines.*.id' => 'required|exists:medicines,id',
             'medicines.*.quantity' => 'required|integer|min:1',
@@ -118,6 +121,28 @@ class MedicineDistributionController extends Controller
 
         $user = Auth::user();
         $campId = $validated['camp_id'];
+
+        // Razorpay: verify the payment before dispensing anything.
+        $razorpayTransaction = null;
+        if (($validated['payment_method'] ?? null) === 'razorpay') {
+            $expectedPaid = ($request->has('amount_paid') && $request->amount_paid !== null && $request->amount_paid !== '')
+                ? (float) $request->amount_paid
+                : 0;
+            if ($expectedPaid <= 0) {
+                return response()->json(['success' => false, 'message' => 'Amount paid must be greater than ₹0 for Razorpay payment.'], 422);
+            }
+            try {
+                $razorpayTransaction = app(\App\Services\RazorpayService::class)->assertTransactionPaid(
+                    (string) $request->razorpay_order_id,
+                    (string) $request->razorpay_payment_id,
+                    (string) $request->razorpay_signature,
+                    $expectedPaid,
+                    'medicine'
+                );
+            } catch (\Throwable $e) {
+                return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+            }
+        }
 
         try {
             DB::beginTransaction();
@@ -232,6 +257,10 @@ class MedicineDistributionController extends Controller
             // Safely add payment_method only if column exists
             if (Schema::hasColumn('medicine_distributions', 'payment_method')) {
                 $distribution->payment_method = $request->input('payment_method', 'cash');
+            }
+            if ($razorpayTransaction && Schema::hasColumn('medicine_distributions', 'razorpay_order_id')) {
+                $distribution->razorpay_order_id = $razorpayTransaction->order_id;
+                $distribution->razorpay_payment_id = $razorpayTransaction->payment_id;
             }
             $distribution->save();
 

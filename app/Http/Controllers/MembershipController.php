@@ -126,7 +126,9 @@ class MembershipController extends Controller
             'amount_paid' => 'nullable|numeric|min:0',
             'due_amount' => 'nullable|numeric|min:0',
             'payment_method' => 'required|string|max:255',
-            'payment_screenshot' => 'required_without:coupon_code|nullable|image|max:5120',
+            'razorpay_order_id' => 'required_without:coupon_code|nullable|string',
+            'razorpay_payment_id' => 'required_without:coupon_code|nullable|string',
+            'razorpay_signature' => 'required_without:coupon_code|nullable|string',
             'coupon_code' => 'nullable|string|exists:coupon_codes,code',
         ]);
 
@@ -155,30 +157,32 @@ class MembershipController extends Controller
             }
         }
 
-        // Handle Screenshot Upload (if not coupon)
-        if (!$couponUsed && $request->hasFile('payment_screenshot')) {
-            $path = $request->file('payment_screenshot')->store('payments', 'public');
-
-            // AI Verification for UPI Payments
-            if ($request->payment_method === 'UPI' || $request->payment_method === 'UPI (QR)') {
-                $aiService = app(\App\Services\AIService::class);
-                $expectedAmount = (float) ($request->amount_paid ?? $request->final_amount ?? $request->membership_fee);
-
-                $verification = $aiService->verifyPaymentScreenshot(storage_path('app/public/' . $path), $expectedAmount);
-
-                if (!$verification['success']) {
-                    // Delete the screenshot if verification fails
-                    \Illuminate\Support\Facades\Storage::disk('public')->delete($path);
-                    return back()->withInput()->with('error', 'AI Payment Verification Failed: ' . $verification['message'] . '. Please ensure you uploaded a clear success screenshot of the ₹' . $expectedAmount . ' payment.');
-                }
-
-                // Store transaction ID if available
-                if (!empty($verification['transaction_id'])) {
-                    $patient->payment_method = $request->payment_method . ' (Ref: ' . $verification['transaction_id'] . ')';
-                }
+        // Razorpay verification (if not coupon). Amount is fixed server-side —
+        // client-sent fee/amount fields are overridden after verification.
+        $wasMember = $patient->is_member;
+        if (!$couponUsed) {
+            try {
+                $transaction = app(\App\Services\RazorpayService::class)->assertTransactionPaid(
+                    (string) $request->razorpay_order_id,
+                    (string) $request->razorpay_payment_id,
+                    (string) $request->razorpay_signature,
+                    \App\Services\RazorpayService::MEMBERSHIP_FEE,
+                    'membership'
+                );
+            } catch (\Throwable $e) {
+                return back()->withInput()->with('error', $e->getMessage());
             }
 
-            $patient->payment_screenshot = $path;
+            $fee = \App\Services\RazorpayService::MEMBERSHIP_FEE;
+            $patient->payment_method = 'Razorpay (Ref: ' . $transaction->payment_id . ')';
+            $patient->membership_fee = $fee;
+            $patient->discount_percentage = 0;
+            $patient->discount_amount = 0;
+            $patient->final_amount = $fee;
+            $patient->amount_paid = $fee;
+            $patient->due_amount = 0;
+            $patient->razorpay_order_id = $transaction->order_id;
+            $patient->razorpay_payment_id = $transaction->payment_id;
         }
 
         // Upgrade to member
@@ -187,14 +191,19 @@ class MembershipController extends Controller
         }
         $patient->is_member = true;
 
-        // Generate and assign new Membership ID
-        $patient->patient_id = Survey::generateMembershipId();
+        // Generate and assign new Membership ID (unless the Razorpay webhook
+        // already upgraded this patient — then keep its ID and don't re-incentivize)
+        if (!$wasMember) {
+            $patient->patient_id = Survey::generateMembershipId();
+        }
 
         $patient->save();
 
-        // Automate Incentive and Attendance
-        // Like medicine and pathology, the incentive goes to the RO (patient creator)
-        app(IncentiveService::class)->applyIncentive($patient->creator, 'membership', $patient->final_amount);
+        if (!$wasMember) {
+            // Automate Incentive and Attendance
+            // Like medicine and pathology, the incentive goes to the RO (patient creator)
+            app(IncentiveService::class)->applyIncentive($patient->creator, 'membership', $patient->final_amount);
+        }
 
         \App\Models\ActivityLog::logActivity(
             action: 'member_registered',

@@ -23,6 +23,8 @@ class PathologyTest extends Model
         'ro_id',
         'camp_id',
         'date',
+        'razorpay_order_id',
+        'razorpay_payment_id',
     ];
 
     protected $casts = [

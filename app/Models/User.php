@@ -90,6 +90,8 @@ class User extends Authenticatable
         'joining_donation',
         'payment_status',
         'payment_reference',
+        'razorpay_order_id',
+        'razorpay_payment_id',
         'camp_id',
         'password_plain',
         'offer_letter_signed',

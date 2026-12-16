@@ -511,12 +511,21 @@
 
                             <div>
                                 <label class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5">Payment Method</label>
-                                <select name="payment_method" required
+                                <select name="payment_method" id="pd-method" required
                                     class="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-accent/20 outline-none transition">
                                     <option value="cash">Cash</option>
-                                    <option value="upi">UPI</option>
+                                    <option value="razorpay">Razorpay (UPI / Card / Netbanking)</option>
                                     <option value="card">Card</option>
                                 </select>
+                            </div>
+
+                            <div id="pd-razorpay-row" class="hidden">
+                                <button type="button" id="pd-razorpay-btn"
+                                    class="w-full inline-flex justify-center px-6 py-3 bg-accent text-white font-black rounded-xl shadow-lg shadow-accent/20 hover:opacity-90 transition">Pay via Razorpay</button>
+                                <p id="pd-razorpay-msg" class="hidden mt-2 text-sm font-bold text-emerald-600"></p>
+                                <input type="hidden" name="razorpay_order_id" id="pd_rzp_order_id" value="">
+                                <input type="hidden" name="razorpay_payment_id" id="pd_rzp_payment_id" value="">
+                                <input type="hidden" name="razorpay_signature" id="pd_rzp_signature" value="">
                             </div>
 
                             <div>
@@ -541,6 +550,7 @@
         </div>
     </div>
 
+    @include('partials.razorpay-checkout')
     <script>
         function toggleFilters() {
             const section = document.getElementById('filterSection');
@@ -583,6 +593,10 @@
             // Route: Route::post('/transactions/pay/{id}', ...) -> 'dispense.pay' inside 'inventory' prefix
             // URL structure: /inventory/transactions/pay/{id}
             form.action = `/inventory/transactions/pay/${id}`;
+            form.dataset.distributionId = id;
+            pdResetRazorpay();
+            document.getElementById('pd-method').value = 'cash';
+            document.getElementById('pd-razorpay-row').classList.add('hidden');
 
             modal.classList.remove('hidden');
             document.body.style.overflow = 'hidden';
@@ -593,5 +607,76 @@
             modal.classList.add('hidden');
             document.body.style.overflow = 'auto';
         }
+        // Razorpay due payment
+        let pdRazorpayPaidForAmount = null;
+        let pdRazorpayPaidForId = null;
+
+        function pdResetRazorpay() {
+            pdRazorpayPaidForAmount = null;
+            pdRazorpayPaidForId = null;
+            ['pd_rzp_order_id', 'pd_rzp_payment_id', 'pd_rzp_signature'].forEach(function (id) {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            const msg = document.getElementById('pd-razorpay-msg');
+            if (msg) msg.classList.add('hidden');
+            const btn = document.getElementById('pd-razorpay-btn');
+            if (btn) { btn.disabled = false; btn.innerHTML = 'Pay via Razorpay'; }
+        }
+
+        async function pdPayRazorpay() {
+            const form = document.getElementById('pay-due-form');
+            const distId = form.dataset.distributionId;
+            const amount = parseFloat(document.getElementById('pd-amount').value) || 0;
+            if (!distId || amount <= 0) throw new Error('Enter the amount to pay first.');
+            const result = await window.HFPayWithRazorpay({
+                purpose: 'medicine_due',
+                subjectId: distId,
+                amount: amount,
+                description: 'Medicine due payment - Humanity Foundation'
+            });
+            document.getElementById('pd_rzp_order_id').value = result.razorpay_order_id;
+            document.getElementById('pd_rzp_payment_id').value = result.razorpay_payment_id;
+            document.getElementById('pd_rzp_signature').value = result.razorpay_signature;
+            pdRazorpayPaidForAmount = amount;
+            pdRazorpayPaidForId = String(distId);
+            const msg = document.getElementById('pd-razorpay-msg');
+            msg.textContent = 'Payment received \u2713 (' + result.razorpay_payment_id + '). Click Confirm Payment to apply.';
+            msg.classList.remove('hidden');
+            const btn = document.getElementById('pd-razorpay-btn');
+            btn.innerHTML = 'Paid \u2713';
+            btn.disabled = true;
+            return result;
+        }
+
+        document.getElementById('pd-razorpay-btn').addEventListener('click', async function () {
+            try { await pdPayRazorpay(); }
+            catch (err) { alert(err.message || 'Payment could not be completed.'); }
+        });
+
+        document.getElementById('pd-method').addEventListener('change', function () {
+            document.getElementById('pd-razorpay-row').classList.toggle('hidden', this.value !== 'razorpay');
+        });
+
+        document.getElementById('pd-amount').addEventListener('input', function () {
+            if (pdRazorpayPaidForAmount !== null && parseFloat(this.value) !== pdRazorpayPaidForAmount) pdResetRazorpay();
+        });
+
+        const pdDueForm = document.getElementById('pay-due-form');
+        async function pdDueSubmitHandler(e) {
+            if (document.getElementById('pd-method').value !== 'razorpay') return;
+            const amount = parseFloat(document.getElementById('pd-amount').value) || 0;
+            if (pdRazorpayPaidForAmount === amount && pdRazorpayPaidForId === String(pdDueForm.dataset.distributionId)) return;
+            e.preventDefault();
+            try {
+                await pdPayRazorpay();
+                pdDueForm.removeEventListener('submit', pdDueSubmitHandler);
+                HTMLFormElement.prototype.submit.call(pdDueForm);
+            } catch (err) {
+                alert(err.message || 'Payment could not be completed.');
+            }
+        }
+        pdDueForm.addEventListener('submit', pdDueSubmitHandler);
+
     </script>
 @endsection
