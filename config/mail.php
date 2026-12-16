@@ -62,6 +62,19 @@ return [
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
+        // Donation mailbox (donation@hforg.in) - used for donation challan/receipt mails
+        'donation_smtp' => [
+            'transport' => 'smtp',
+            'scheme' => env('DONATION_MAIL_SCHEME', 'smtps'),
+            'url' => env('DONATION_MAIL_URL'),
+            'host' => env('DONATION_MAIL_HOST', 'smtp.hostinger.com'),
+            'port' => env('DONATION_MAIL_PORT', 465),
+            'username' => env('DONATION_MAIL_USERNAME', 'donation@hforg.in'),
+            'password' => env('DONATION_MAIL_PASSWORD'),
+            'timeout' => null,
+            'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+        ],
+
         'ses' => [
             'transport' => 'ses',
         ],

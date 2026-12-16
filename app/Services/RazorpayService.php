@@ -189,6 +189,10 @@ class RazorpayService
             'status' => 'paid',
             'payment_id' => $paymentId,
             'payment_method' => $method ?: $transaction->payment_method,
+            // Capture payer email/phone from Razorpay when the form didn't provide them
+            // (used for sending the donation challan by email).
+            'payer_email' => $transaction->payer_email ?: ($payment['email'] ?? null),
+            'payer_phone' => $transaction->payer_phone ?: ($payment['contact'] ?? null),
             'paid_at' => $transaction->paid_at ?: now(),
         ]);
 

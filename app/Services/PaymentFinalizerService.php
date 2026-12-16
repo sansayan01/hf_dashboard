@@ -2,11 +2,14 @@
 
 namespace App\Services;
 
+use App\Mail\PublicDonationReceipt;
 use App\Models\ActivityLog;
 use App\Models\Donation;
 use App\Models\MedicineDistribution;
 use App\Models\RazorpayTransaction;
 use App\Models\Survey;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 /**
  * Applies the business effect of a paid Razorpay transaction when the record
@@ -104,5 +107,33 @@ class PaymentFinalizerService
             'payment_method' => $transaction->payment_method,
             'paid_at' => $transaction->paid_at ?: now(),
         ]);
+
+        $this->sendDonationChallan($donation->fresh(), $transaction);
+    }
+
+    /**
+     * Email the donation challan (receipt) to the donor from donation@hforg.in.
+     * Runs exactly once — only on the pending -> paid transition above.
+     * Failures are logged, never allowed to break the payment flow.
+     */
+    private function sendDonationChallan(Donation $donation, RazorpayTransaction $transaction): void
+    {
+        $recipient = $donation->email ?: $transaction->payer_email;
+        if (!$recipient) {
+            Log::warning('Donation challan skipped: no donor email available', ['donation_id' => $donation->id]);
+            return;
+        }
+
+        try {
+            Mail::mailer('donation_smtp')
+                ->to($recipient)
+                ->send(new PublicDonationReceipt($donation));
+        } catch (\Throwable $e) {
+            Log::warning('Donation challan mail failed', [
+                'donation_id' => $donation->id,
+                'recipient' => $recipient,
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 }
