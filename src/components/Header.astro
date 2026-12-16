@@ -1,0 +1,509 @@
+---
+import Icon from './Icon.astro';
+import { districts } from '../data/districts';
+import { site } from '../data/site';
+
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isActive = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'));
+
+const aboutLinks = [
+  { href: '/about', label: 'About Us' },
+  { href: '/certifications', label: 'Certifications' },
+  { href: '/partners', label: 'Our Partners' },
+];
+---
+
+<header class="site-header" id="siteHeader">
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <span class="topbar-item">
+        <Icon name="pin" size={14} />
+        {site.address.line1}, {site.address.line2}
+      </span>
+      <span class="topbar-links">
+        <a href={`mailto:${site.email}`}><Icon name="mail" size={14} /> {site.email}</a>
+        <a href={`tel:${site.phoneLinks[0]}`}><Icon name="phone" size={14} /> {site.phones[0]}</a>
+        <a href={site.webmail} target="_blank" rel="noopener">Webmail Login</a>
+      </span>
+    </div>
+  </div>
+
+  <div class="container nav-row">
+    <a href="/" class="brand" aria-label="Humanity Foundation — Home">
+      <img src="/images/logo-h.png" alt="" width="262" height="127" class="brand-logo" />
+      <span class="brand-text">
+        <strong>Humanity Foundation</strong>
+        <small>{site.tagline}</small>
+      </span>
+    </a>
+
+    <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Toggle navigation menu">
+      <span class="nav-toggle-open"><Icon name="menu" size={26} /></span>
+      <span class="nav-toggle-close"><Icon name="close" size={26} /></span>
+    </button>
+
+    <nav class="nav-menu" id="navMenu" aria-label="Main navigation">
+      <ul class="nav-list">
+        <li><a href="/" class:list={['nav-link', { active: isActive('/') }]}>Home</a></li>
+        <li>
+          <details class="nav-drop">
+            <summary class:list={['nav-link', { active: isActive('/about') || isActive('/certifications') || isActive('/partners') }]}>
+              About <Icon name="chevron-down" size={15} />
+            </summary>
+            <div class="drop-panel">
+              {aboutLinks.map((l) => <a href={l.href} class:list={[{ active: isActive(l.href) }]}>{l.label}</a>)}
+            </div>
+          </details>
+        </li>
+        <li><a href="/programs" class:list={['nav-link', { active: isActive('/programs') }]}>Programs</a></li>
+        <li><a href="/services" class:list={['nav-link', { active: isActive('/services') }]}>Services</a></li>
+        <li>
+          <details class="nav-drop">
+            <summary class:list={['nav-link', { active: isActive('/district-info') }]}>
+              Districts <Icon name="chevron-down" size={15} />
+            </summary>
+            <div class="drop-panel drop-panel--districts">
+              <a href="/district-info" class="drop-all">All Districts <Icon name="arrow-right" size={14} /></a>
+              {districts.map((d) => (
+                <a href={`/district-info/${d.slug}`} class:list={[{ active: path === `/district-info/${d.slug}` }]}>{d.short}</a>
+              ))}
+            </div>
+          </details>
+        </li>
+        <li><a href="/gallery" class:list={['nav-link', { active: isActive('/gallery') }]}>Gallery</a></li>
+        <li><a href="/contact" class:list={['nav-link', { active: isActive('/contact') }]}>Contact</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href={site.dashboard} class="nav-login" target="_blank" rel="noopener">
+          <Icon name="users" size={17} /> Login
+        </a>
+        <a href="/donate" class="btn btn-gold btn-sm">Donate Now <Icon name="heart" size={16} /></a>
+      </div>
+
+      <div class="mobile-actions">
+        <a href={site.dashboard} class="btn btn-outline btn-sm" target="_blank" rel="noopener"><Icon name="users" size={16} /> Member Login</a>
+        <a href="/donate" class="btn btn-gold btn-sm">Donate Now <Icon name="heart" size={16} /></a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const header = document.getElementById('siteHeader');
+  const toggle = document.getElementById('navToggle');
+  const menu = document.getElementById('navMenu');
+
+  toggle?.addEventListener('click', () => {
+    const open = header?.classList.toggle('nav-open');
+    toggle.setAttribute('aria-expanded', String(!!open));
+  });
+
+  menu?.querySelectorAll('a').forEach((a) => {
+    a.addEventListener('click', () => {
+      header?.classList.remove('nav-open');
+      toggle?.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  // close dropdowns when clicking outside
+  document.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    document.querySelectorAll('details.nav-drop[open]').forEach((d) => {
+      if (!d.contains(target)) d.removeAttribute('open');
+    });
+  });
+
+  const onScroll = () => header?.classList.toggle('scrolled', window.scrollY > 30);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--line);
+    transition: box-shadow 0.3s ease;
+  }
+
+  .site-header.scrolled {
+    box-shadow: 0 10px 34px -18px rgba(10, 18, 56, 0.35);
+  }
+
+  /* Topbar */
+  .topbar {
+    background: var(--navy-950);
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.78rem;
+    max-height: 44px;
+    overflow: hidden;
+    transition: max-height 0.35s var(--ease);
+  }
+
+  .site-header.scrolled .topbar {
+    max-height: 0;
+  }
+
+  .topbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 38px;
+    padding-block: 6px;
+  }
+
+  .topbar-item,
+  .topbar-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .topbar-item :global(.icon),
+  .topbar-links :global(.icon) {
+    color: var(--gold-400);
+  }
+
+  .topbar-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .topbar-links a {
+    transition: color 0.25s;
+  }
+
+  .topbar-links a:hover {
+    color: var(--gold-400);
+  }
+
+  /* Nav row */
+  .nav-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    min-height: 74px;
+    position: relative;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .brand-logo {
+    height: 46px;
+    width: auto;
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.08;
+  }
+
+  .brand-text strong {
+    font-family: var(--font-display);
+    font-size: 1.16rem;
+    font-weight: 700;
+    color: var(--navy-900);
+    letter-spacing: -0.01em;
+  }
+
+  .brand-text small {
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--emerald-700);
+    margin-top: 4px;
+  }
+
+  .nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .nav-list {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    list-style: none;
+    padding: 0;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: color 0.25s, background 0.25s;
+    white-space: nowrap;
+    list-style: none;
+  }
+
+  .nav-link::-webkit-details-marker {
+    display: none;
+  }
+
+  .nav-link:hover {
+    color: var(--navy-800);
+    background: rgba(16, 28, 92, 0.05);
+  }
+
+  .nav-link.active {
+    color: var(--navy-800);
+    font-weight: 600;
+  }
+
+  .nav-drop {
+    position: relative;
+  }
+
+  .nav-drop[open] > .nav-link {
+    color: var(--navy-800);
+    background: rgba(16, 28, 92, 0.06);
+  }
+
+  .nav-drop[open] > .nav-link :global(.icon) {
+    transform: rotate(180deg);
+  }
+
+  .nav-drop :global(.icon) {
+    transition: transform 0.25s;
+  }
+
+  .drop-panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    min-width: 220px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow-md);
+    padding: 8px;
+    display: grid;
+    gap: 2px;
+    z-index: 20;
+  }
+
+  .drop-panel--districts {
+    min-width: 240px;
+  }
+
+  .drop-panel a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .drop-panel a:hover,
+  .drop-panel a.active {
+    background: var(--cream);
+    color: var(--navy-800);
+  }
+
+  .drop-panel .drop-all {
+    color: var(--emerald-700);
+    font-weight: 600;
+    border-bottom: 1px solid var(--line);
+    border-radius: 10px 10px 0 0;
+    margin-bottom: 4px;
+    padding-bottom: 11px;
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .nav-login {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 0.94rem;
+    color: var(--navy-800);
+    padding: 8px 6px;
+    transition: color 0.25s;
+  }
+
+  .nav-login:hover {
+    color: var(--emerald-700);
+  }
+
+  .mobile-actions {
+    display: none;
+  }
+
+  .nav-toggle {
+    display: none;
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    width: 46px;
+    height: 46px;
+    align-items: center;
+    justify-content: center;
+    color: var(--navy-900);
+    cursor: pointer;
+  }
+
+  .nav-toggle-close {
+    display: none;
+  }
+
+  .nav-open .nav-toggle-open {
+    display: none;
+  }
+
+  .nav-open .nav-toggle-close {
+    display: flex;
+  }
+
+  @media (max-width: 1120px) {
+    .nav-menu {
+      gap: 14px;
+    }
+
+    .nav-link {
+      padding: 9px 9px;
+      font-size: 0.92rem;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .nav-toggle {
+      display: inline-flex;
+    }
+
+    .nav-menu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      display: none;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      background: #fff;
+      border-top: 1px solid var(--line);
+      box-shadow: 0 30px 50px -20px rgba(6, 11, 38, 0.35);
+      padding: 14px clamp(20px, 4vw, 40px) 26px;
+      max-height: calc(100vh - 80px);
+      overflow-y: auto;
+    }
+
+    .nav-open .nav-menu {
+      display: flex;
+    }
+
+    .nav-list {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 2px;
+    }
+
+    .nav-link {
+      width: 100%;
+      justify-content: space-between;
+      padding: 13px 6px;
+      font-size: 1.02rem;
+      border-radius: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav-drop[open] > .nav-link {
+      background: transparent;
+    }
+
+    .drop-panel,
+    .drop-panel--districts {
+      position: static;
+      box-shadow: none;
+      border: none;
+      border-left: 2px solid var(--gold-400);
+      border-radius: 0;
+      padding: 4px 0 6px 10px;
+      margin: 4px 0 8px 6px;
+      min-width: 0;
+    }
+
+    .nav-actions {
+      display: none;
+    }
+
+    .mobile-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 18px;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .topbar-item {
+      display: none;
+    }
+
+    .topbar-inner {
+      justify-content: center;
+    }
+
+    .topbar-links {
+      gap: 14px;
+      font-size: 0.72rem;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .topbar-links a:nth-child(2) {
+      display: none;
+    }
+
+    .brand-logo {
+      height: 38px;
+    }
+
+    .brand-text strong {
+      font-size: 1rem;
+    }
+
+    .brand-text small {
+      font-size: 0.58rem;
+      letter-spacing: 0.1em;
+    }
+
+    .nav-row {
+      min-height: 66px;
+    }
+  }
+</style>

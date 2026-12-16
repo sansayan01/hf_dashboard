@@ -1,0 +1,553 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { districts, type District } from '../../data/districts';
+import { programs } from '../../data/programs';
+
+export function getStaticPaths() {
+  return districts.map((district) => ({
+    params: { slug: district.slug },
+    props: { district },
+  }));
+}
+
+interface Props {
+  district: District;
+}
+
+const { district: d } = Astro.props;
+
+const initials = (name: string) =>
+  name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join('');
+
+const teamCount = (d.managers?.length ?? 0) + (d.blockManagers?.length ?? 0) + (d.relationshipManagers?.length ?? 0);
+const hasTeam = teamCount > 0;
+const isUpcoming = d.status === 'upcoming';
+const hasLists = (d.hospitals?.length ?? 0) > 0 || (d.labs?.length ?? 0) > 0;
+---
+
+<BaseLayout
+  title={`${d.short} — District Info`}
+  description={d.summary}
+>
+  <PageHero
+    eyebrow="District Info"
+    title={d.name}
+    lead={d.summary}
+    crumbs={[{ label: 'District Info', href: '/district-info' }, { label: d.short }]}
+  />
+
+  <section class="section">
+    <div class="container">
+      {isUpcoming ? (
+        <div class="upcoming-panel" data-reveal>
+          <span class="up-icon"><Icon name="sparkle" size={30} /></span>
+          <h2>We're expanding to <em>{d.short}</em> soon.</h2>
+          <p>
+            Our team is preparing to bring health awareness camps, patient care and welfare services to
+            {d.short}. Want to partner with us or volunteer when we launch? We would love to hear from you.
+          </p>
+          <div class="up-actions">
+            <a href="/contact" class="btn btn-navy">Contact Us <Icon name="arrow-right" size={17} /></a>
+            <a href="/donate" class="btn btn-outline">Support Our Mission</a>
+          </div>
+        </div>
+      ) : (
+        <>
+          <!-- Overview tiles -->
+          <div class="overview" data-reveal>
+            {d.blocks && (
+              <div class="ov-tile">
+                <span class="ov-icon"><Icon name="building" size={22} /></span>
+                <strong>{d.blocks}</strong>
+                <span>Blocks covered</span>
+              </div>
+            )}
+            {hasTeam && (
+              <div class="ov-tile">
+                <span class="ov-icon"><Icon name="users" size={22} /></span>
+                <strong>{teamCount}</strong>
+                <span>Team members on the ground</span>
+              </div>
+            )}
+            {(d.hospitals?.length ?? 0) > 0 && (
+              <div class="ov-tile">
+                <span class="ov-icon"><Icon name="heart" size={22} /></span>
+                <strong>{d.hospitals!.length}</strong>
+                <span>Partner hospitals</span>
+              </div>
+            )}
+            {(d.labs?.length ?? 0) > 0 && (
+              <div class="ov-tile">
+                <span class="ov-icon"><Icon name="stethoscope" size={22} /></span>
+                <strong>{d.labs!.length}</strong>
+                <span>Diagnostic lab partner</span>
+              </div>
+            )}
+            <div class="ov-tile">
+              <span class="ov-icon"><Icon name="shield" size={22} /></span>
+              <strong class="ov-text">Active</strong>
+              <span>Programmes running in this district</span>
+            </div>
+          </div>
+
+          {hasTeam ? (
+            <>
+              {d.managers && d.managers.length > 0 && (
+                <div class="team-block" data-reveal>
+                  <div class="block-head">
+                    <span class="eyebrow">Leadership</span>
+                    <h2>District Manager{d.managers.length > 1 ? 's' : ''}</h2>
+                  </div>
+                  <div class="member-grid member-grid--lead">
+                    {d.managers.map((m) => (
+                      <div class="member-card member-card--lead">
+                        <span class="member-avatar">{initials(m.name)}</span>
+                        <div>
+                          <strong>{m.name}</strong>
+                          <span>District Manager · {d.short}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {d.blockManagers && d.blockManagers.length > 0 && (
+                <div class="team-block" data-reveal>
+                  <div class="block-head">
+                    <span class="eyebrow">Block Level</span>
+                    <h2>Block Managers</h2>
+                  </div>
+                  <div class="member-grid">
+                    {d.blockManagers.map((m) => (
+                      <div class="member-card">
+                        <span class="member-avatar member-avatar--sm">{initials(m.name)}</span>
+                        <div>
+                          <strong>{m.name}</strong>
+                          <span>Block Manager</span>
+                          {m.block && <em><Icon name="pin" size={13} /> {m.block}</em>}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {d.relationshipManagers && d.relationshipManagers.length > 0 && (
+                <div class="team-block" data-reveal>
+                  <div class="block-head">
+                    <span class="eyebrow">On the Ground</span>
+                    <h2>Relationship Managers</h2>
+                  </div>
+                  <div class="member-grid">
+                    {d.relationshipManagers.map((m) => (
+                      <div class="member-card">
+                        <span class="member-avatar member-avatar--sm member-avatar--gold">{initials(m.name)}</span>
+                        <div>
+                          <strong>{m.name}</strong>
+                          <span>Relationship Manager</span>
+                          {m.block && <em><Icon name="pin" size={13} /> {m.block}</em>}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
+          ) : (
+            <div class="reach-note" data-reveal>
+              <div>
+                <span class="eyebrow">What We Do Here</span>
+                <h2>Taking care to every block of <em>{d.short}.</em></h2>
+                <p>
+                  Our teams run health awareness camps, patient follow-up, financial inclusion drives and welfare
+                  support across the district. Want to volunteer or partner with us in {d.short}? Get in touch.
+                </p>
+                <a href="/contact" class="link-arrow">Contact our team <Icon name="arrow-right" size={16} /></a>
+              </div>
+              <div class="chip-cloud">
+                {programs.map((p) => (
+                  <span class="prog-chip"><Icon name={p.icon} size={15} /> {p.title}</span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {hasLists && (
+            <div class="partners-block" data-reveal>
+              <div class="block-head">
+                <span class="eyebrow">Care Network</span>
+                <h2>Partner hospitals &amp; diagnostic labs</h2>
+              </div>
+              <div class="lists-grid">
+                {(d.hospitals?.length ?? 0) > 0 && (
+                  <div class="list-card">
+                    <h3><Icon name="building" size={19} /> Partner Hospitals</h3>
+                    <ul>
+                      {d.hospitals!.map((h) => (
+                        <li><span class="list-check"><Icon name="check" size={13} /></span> {h}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {(d.labs?.length ?? 0) > 0 && (
+                  <div class="list-card">
+                    <h3><Icon name="stethoscope" size={19} /> Diagnostic Labs</h3>
+                    <ul>
+                      {d.labs!.map((l) => (
+                        <li><span class="list-check"><Icon name="check" size={13} /></span> {l}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  </section>
+
+  <CtaBand
+    eyebrow="Support Our Mission"
+    title="Help us do more in"
+    accent={`${d.short}.`}
+    text="Every contribution — a health camp, a medicine kit, a follow-up call — creates a lasting smile."
+  />
+</BaseLayout>
+
+<style>
+  /* Upcoming */
+  .upcoming-panel {
+    text-align: center;
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    padding: clamp(36px, 6vw, 76px) clamp(22px, 5vw, 60px);
+  }
+
+  .up-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 22px;
+    background: var(--gold-100);
+    color: var(--gold-600);
+    display: grid;
+    place-items: center;
+    margin: 0 auto 22px;
+  }
+
+  .upcoming-panel h2 {
+    font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+  }
+
+  .upcoming-panel h2 em {
+    font-style: normal;
+    color: var(--gold-500);
+  }
+
+  .upcoming-panel p {
+    max-width: 560px;
+    margin: 16px auto 0;
+    color: var(--muted);
+    font-size: 1.02rem;
+  }
+
+  .up-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 30px;
+  }
+
+  /* Overview tiles */
+  .overview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: clamp(40px, 5vw, 64px);
+  }
+
+  .ov-tile {
+    flex: 1 1 180px;
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 22px 24px;
+  }
+
+  .ov-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: #fff;
+    color: var(--gold-600);
+    display: grid;
+    place-items: center;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .ov-tile strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 2.1rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--navy-900);
+    letter-spacing: -0.02em;
+  }
+
+  .ov-tile strong.ov-text {
+    font-size: 1.55rem;
+  }
+
+  .ov-tile > span:last-child {
+    display: block;
+    margin-top: 8px;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  /* Team */
+  .team-block {
+    margin-bottom: clamp(40px, 5vw, 60px);
+  }
+
+  .block-head {
+    margin-bottom: 24px;
+  }
+
+  .block-head h2 {
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    margin-top: 10px;
+  }
+
+  .member-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .member-grid--lead {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .member-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px;
+    transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), border-color 0.3s;
+  }
+
+  .member-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+    border-color: rgba(212, 164, 55, 0.45);
+  }
+
+  .member-card--lead {
+    background: var(--cream);
+    padding: 22px;
+  }
+
+  .member-avatar {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    background: linear-gradient(150deg, var(--navy-900), var(--navy-700));
+    color: var(--gold-400);
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: 0.03em;
+    flex-shrink: 0;
+  }
+
+  .member-avatar--sm {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    font-size: 0.92rem;
+  }
+
+  .member-avatar--gold {
+    background: linear-gradient(150deg, var(--gold-400), var(--gold-500));
+    color: var(--navy-950);
+  }
+
+  .member-card strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--navy-900);
+    line-height: 1.3;
+  }
+
+  .member-card span:not(.member-avatar) {
+    display: block;
+    margin-top: 3px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .member-card em {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--cream);
+    border: 1px solid var(--line);
+    font-style: normal;
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+
+  .member-card em :global(.icon) {
+    color: var(--gold-600);
+  }
+
+  /* Reach note for districts without team data */
+  .reach-note {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: clamp(32px, 5vw, 64px);
+    align-items: center;
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    padding: clamp(28px, 4vw, 48px);
+    margin-bottom: clamp(40px, 5vw, 60px);
+  }
+
+  .reach-note h2 {
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    margin-top: 12px;
+  }
+
+  .reach-note h2 em {
+    font-style: normal;
+    color: var(--gold-500);
+  }
+
+  .reach-note p {
+    margin: 14px 0 20px;
+    font-size: 0.98rem;
+    line-height: 1.78;
+    color: var(--muted);
+  }
+
+  .chip-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .prog-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid var(--line);
+    font-family: var(--font-display);
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--navy-900);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .prog-chip :global(.icon) {
+    color: var(--gold-600);
+  }
+
+  /* Lists */
+  .lists-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .list-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 28px 26px;
+  }
+
+  .list-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.15rem;
+    margin-bottom: 18px;
+  }
+
+  .list-card h3 :global(.icon) {
+    color: var(--gold-600);
+  }
+
+  .list-card ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+  }
+
+  .list-card li {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+
+  .list-check {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--emerald-100);
+    color: var(--emerald-700);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 960px) {
+    .member-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .reach-note {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .member-grid,
+    .member-grid--lead,
+    .lists-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

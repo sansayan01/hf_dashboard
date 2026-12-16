@@ -1,0 +1,234 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { programs } from '../data/programs';
+
+const steps = [
+  { num: '01', title: 'Identify', text: 'We map villages and wards where health care and awareness are out of reach.' },
+  { num: '02', title: 'Mobilise', text: 'Our district teams and volunteers bring communities together with local partners.' },
+  { num: '03', title: 'Serve', text: 'Health camps, patient care, financial guidance and welfare support reach the doorstep.' },
+  { num: '04', title: 'Follow Up', text: 'The Patient Care Unit stays connected until every patient recovers fully.' },
+];
+---
+
+<BaseLayout
+  title="Programs"
+  description="Explore Humanity Foundation's programmes — Medical Services, Patient Care, Healthy Society, Financial Services, Government Projects and Legal Services."
+>
+  <PageHero
+    eyebrow="Programs"
+    title="Care that reaches the"
+    accent="last mile."
+    lead="Six focused programmes, one shared mission — healthy people and strong communities across West Bengal."
+    crumbs={[{ label: 'Programs' }]}
+  />
+
+  <section class="section">
+    <div class="container">
+      <div class="programs-list">
+        {programs.map((p, i) => (
+          <article class="program-row" id={p.id} data-reveal>
+            <div class="pr-left">
+              <span class="pr-num">{p.num}</span>
+              <span class="pr-icon"><Icon name={p.icon} size={30} /></span>
+              <h2>{p.title}</h2>
+              <p>{p.summary}</p>
+            </div>
+            <div class="pr-right">
+              <p class="pr-detail">{p.detail}</p>
+              <ul class="pr-points">
+                {p.points.map((pt) => (
+                  <li><span class="pr-check"><Icon name="check" size={14} /></span> {pt}</li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- How we work -->
+  <section class="section section--navy">
+    <div class="container">
+      <div class="section-head section-head--center" data-reveal>
+        <span class="eyebrow eyebrow--light eyebrow--center">How We Work</span>
+        <h2 class="section-title">From first contact to <em>full recovery.</em></h2>
+      </div>
+      <div class="steps-grid">
+        {steps.map((s, i) => (
+          <div class="step-card" data-reveal style={`--d:${i * 90}ms`}>
+            <span class="step-num">{s.num}</span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    eyebrow="Support A Programme"
+    title="Help a programme reach"
+    accent="your district."
+    text="Want to volunteer, partner or sponsor a health camp? Reach out to our team — we would love to work with you."
+    primaryLabel="Donate Now"
+    secondaryLabel="Talk to Us"
+  />
+</BaseLayout>
+
+<style>
+  .programs-list {
+    display: grid;
+    gap: 0;
+  }
+
+  .program-row {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: clamp(28px, 5vw, 72px);
+    padding-block: clamp(36px, 5vw, 58px);
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 110px;
+  }
+
+  .program-row:first-child {
+    border-top: none;
+    padding-top: 0;
+  }
+
+  .program-row:last-child {
+    padding-bottom: 0;
+  }
+
+  .pr-left {
+    position: relative;
+    padding-left: 0;
+  }
+
+  .pr-num {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    color: var(--gold-600);
+  }
+
+  .pr-icon {
+    width: 62px;
+    height: 62px;
+    border-radius: 18px;
+    background: var(--cream);
+    color: var(--navy-800);
+    display: grid;
+    place-items: center;
+    margin: 14px 0 20px;
+  }
+
+  .pr-left h2 {
+    font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+  }
+
+  .pr-left p {
+    margin-top: 14px;
+    font-size: 0.98rem;
+    line-height: 1.78;
+    color: var(--muted);
+  }
+
+  .pr-detail {
+    font-size: 1.02rem;
+    line-height: 1.85;
+    color: var(--ink-soft);
+  }
+
+  .pr-points {
+    list-style: none;
+    padding: 0;
+    margin-top: 22px;
+    display: grid;
+    gap: 12px;
+  }
+
+  .pr-points li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+
+  .pr-check {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--emerald-100);
+    color: var(--emerald-700);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* Steps */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+
+  .step-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    padding: 28px 24px 26px;
+    transition: transform 0.35s var(--ease), border-color 0.3s, background 0.3s;
+  }
+
+  .step-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(230, 188, 85, 0.4);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .step-num {
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--gold-400);
+    letter-spacing: -0.02em;
+  }
+
+  .step-card h3 {
+    font-size: 1.2rem;
+    margin-top: 16px;
+  }
+
+  .step-card p {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.68);
+  }
+
+  @media (max-width: 900px) {
+    .program-row {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .steps-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .steps-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

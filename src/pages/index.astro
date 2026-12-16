@@ -1,0 +1,1141 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+import { programs } from '../data/programs';
+import { districts, totalBlocks } from '../data/districts';
+import { partners } from '../data/partners';
+
+const stats = [
+  { count: 8, suffix: '', label: 'Districts in our network', icon: 'map-pin', animate: true },
+  { count: totalBlocks, suffix: '+', label: 'Blocks reached across districts', icon: 'building', animate: true },
+  { count: '2024', suffix: '', label: 'Registered on 24 Sep 2024', icon: 'calendar', animate: false },
+  { count: '80G', suffix: '', label: 'Tax-exempt certified', icon: 'shield', animate: false },
+];
+
+const previewGallery = [
+  { src: '/images/gallery-37.webp', alt: 'Humanity Foundation team and volunteers at a community gathering' },
+  { src: '/images/gallery-29.webp', alt: 'Doctors and volunteers at a Humanity Foundation health camp' },
+  { src: '/images/gallery-41.webp', alt: 'Women receiving certificates at a Humanity Foundation outreach programme' },
+  { src: '/images/gallery-01.webp', alt: 'Community members attending a Humanity Foundation awareness camp' },
+  { src: '/images/gallery-12.webp', alt: 'Volunteers and team members at a Humanity Foundation event' },
+];
+---
+
+<BaseLayout
+  title="Humanity Foundation — Registered NGO in Bardhaman, West Bengal"
+  noSuffix
+  description={site.description}
+>
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="hero-dots" aria-hidden="true"></div>
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="pill"><i class="pill-dot"></i> Registered NGO · Purba Bardhaman, West Bengal</span>
+        <h1 class="hero-title">Bringing <em>Smile</em><br />to Mankind.</h1>
+        <p class="hero-lead">
+          Humanity Foundation is committed to building a healthy society — reaching rural and semi-urban
+          communities with healthcare, awareness, financial inclusion and opportunity for all.
+        </p>
+        <div class="hero-actions">
+          <a href="/donate" class="btn btn-gold">Donate Now <Icon name="heart" size={18} /></a>
+          <a href="/programs" class="btn btn-ghost">Explore Our Work <Icon name="arrow-right" size={18} /></a>
+        </div>
+        <ul class="hero-trust">
+          <li><Icon name="check" size={15} /> 80G Certified</li>
+          <li><Icon name="check" size={15} /> 12A Registered</li>
+          <li><Icon name="check" size={15} /> Darpan Registered</li>
+          <li><Icon name="check" size={15} /> Reg. {site.regNo}</li>
+        </ul>
+      </div>
+
+      <div class="hero-visual">
+        <figure class="hv-main">
+          <img src="/images/hero-main.webp" alt="Humanity Foundation team and community members at an outreach programme" width="1200" height="900" fetchpriority="high" />
+        </figure>
+        <figure class="hv-small hv-a">
+          <img src="/images/hero-2.webp" alt="Women receiving certificates at a community programme" width="900" height="600" loading="lazy" />
+        </figure>
+        <figure class="hv-small hv-b">
+          <img src="/images/hero-3.webp" alt="Community members at a Humanity Foundation awareness camp" width="900" height="600" loading="lazy" />
+        </figure>
+        <div class="hv-card">
+          <span class="hv-card-icon"><Icon name="shield" size={22} /></span>
+          <div>
+            <strong>80G Certified</strong>
+            <small>Donations are tax-exempt</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STATS ================= -->
+  <div class="stats-strip">
+    <div class="container">
+      <div class="stats-card" data-reveal>
+        {stats.map((s) => (
+          <div class="stat">
+            <span class="stat-icon"><Icon name={s.icon} size={20} /></span>
+            <div>
+              <strong data-count={s.animate ? s.count : undefined} data-suffix={s.suffix}>{s.count}{s.animate ? s.suffix : ''}</strong>
+              <span>{s.label}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= WHO WE ARE ================= -->
+  <section class="section">
+    <div class="container who-grid">
+      <div class="who-visual" data-reveal>
+        <figure class="who-main">
+          <img src="/images/about-main.webp" alt="Community members gathered at a Humanity Foundation awareness programme" width="1100" height="820" loading="lazy" />
+        </figure>
+        <figure class="who-side">
+          <img src="/images/about-side.webp" alt="Humanity Foundation volunteers with families in a village" width="900" height="560" loading="lazy" />
+        </figure>
+        <div class="who-chip">
+          <span class="who-chip-icon"><Icon name="sparkle" size={20} /></span>
+          <div>
+            <strong>Estd. 2024</strong>
+            <small>Registered NGO</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="who-copy">
+        <span class="eyebrow">Who We Are</span>
+        <h2 class="section-title">Partnering to build a world where <em>all stay healthy.</em></h2>
+        <p>
+          Humanity Foundation is a non-government organisation registered on 24 September 2024 at Kendriyanagar,
+          Keshabganj Chati, Purba Bardhaman. Our endeavour is to reach every remote rural and semi-urban locality
+          where people cannot get their basic health care needs.
+        </p>
+        <p>
+          From medical camps and patient care to financial inclusion and government welfare projects, anyone can
+          join us and enjoy all kinds of services.
+        </p>
+
+        <div class="mv-grid">
+          <div class="mv-card">
+            <span class="mv-title"><Icon name="target" size={19} /> Our Mission</span>
+            <p>Empowering communities to build a healthier, more compassionate world — championing human rights and sustainable development for all.</p>
+          </div>
+          <div class="mv-card">
+            <span class="mv-title"><Icon name="eye" size={19} /> Our Vision</span>
+            <p>A world where every human has the opportunity to lead a healthy, dignified and productive life.</p>
+          </div>
+        </div>
+
+        <a href="/about" class="btn btn-navy">More About Us <Icon name="arrow-right" size={18} /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PROGRAMS ================= -->
+  <section class="section section--cream">
+    <div class="container">
+      <div class="section-head section-head--center" data-reveal>
+        <span class="eyebrow eyebrow--center">What We Do</span>
+        <h2 class="section-title">Care that reaches the <em>last mile.</em></h2>
+        <p>Six focused programmes — one shared mission: healthy people, strong communities.</p>
+      </div>
+
+      <div class="prog-grid">
+        {programs.map((p, i) => (
+          <article class="prog-card" data-reveal style={`--d:${i * 70}ms`}>
+            <span class="prog-num" aria-hidden="true">{p.num}</span>
+            <span class="prog-icon"><Icon name={p.icon} size={26} /></span>
+            <h3>{p.title}</h3>
+            <p>{p.summary}</p>
+            <a href={`/services#${p.id}`} class="link-arrow">Learn more <Icon name="arrow-right" size={16} /></a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DISTRICTS ================= -->
+  <section class="section">
+    <div class="container">
+      <div class="head-row" data-reveal>
+        <div class="section-head" style="margin-bottom:0">
+          <span class="eyebrow">Where We Work</span>
+          <h2 class="section-title">Rooted in the districts of <em>West Bengal.</em></h2>
+        </div>
+        <a href="/district-info" class="btn btn-outline">All District Info <Icon name="arrow-right" size={17} /></a>
+      </div>
+
+      <div class="dist-grid">
+        {districts.map((d, i) => (
+          <a href={`/district-info/${d.slug}`} class="dist-card" data-reveal style={`--d:${i * 50}ms`}>
+            <span class="dist-index">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{d.short}</h3>
+            {d.blocks ? (
+              <span class="dist-meta"><Icon name="building" size={14} /> {d.blocks} blocks</span>
+            ) : d.status === 'upcoming' ? (
+              <span class="dist-meta dist-meta--soon"><Icon name="sparkle" size={14} /> Expanding soon</span>
+            ) : (
+              <span class="dist-meta"><Icon name="check" size={14} /> Active</span>
+            )}
+            <span class="dist-arrow"><Icon name="arrow-up-right" size={17} /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= IMPACT STORIES ================= -->
+  <section class="section section--navy">
+    <div class="container">
+      <div class="section-head section-head--center" data-reveal>
+        <span class="eyebrow eyebrow--light eyebrow--center">Impact Stories</span>
+        <h2 class="section-title">Real change, <em>real smiles.</em></h2>
+        <p>Behind every camp and every certificate is a family that can look forward to a healthier tomorrow.</p>
+      </div>
+
+      <div class="stories-grid">
+        <article class="story-card" data-reveal>
+          <figure>
+            <img src="/images/story-1.webp" alt="Doctors and volunteers examining patients at a Humanity Foundation health camp" width="1000" height="700" loading="lazy" />
+          </figure>
+          <div class="story-body">
+            <span class="story-tag">Healthcare for All</span>
+            <h3>Care that comes to the doorstep</h3>
+            <p>
+              In regions with limited access to medical services, the foundation established mobile health camps.
+              Hundreds of people now receive regular health check-ups, medicines and treatment — drastically
+              improving their quality of life.
+            </p>
+          </div>
+        </article>
+
+        <article class="story-card" data-reveal style="--d:120ms">
+          <figure>
+            <img src="/images/story-2.webp" alt="A Humanity Foundation representative handing over a certificate to a community member" width="1000" height="700" loading="lazy" />
+          </figure>
+          <div class="story-body">
+            <span class="story-tag">Microfinance Success</span>
+            <h3>Small loans, life-changing futures</h3>
+            <p>
+              The foundation provided micro-loans to women in rural communities. One recipient used the funds to
+              start a small tailoring business — lifting her family out of poverty and creating jobs for other
+              women in her village.
+            </p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GALLERY PREVIEW ================= -->
+  <section class="section section--cream">
+    <div class="container">
+      <div class="head-row" data-reveal>
+        <div class="section-head" style="margin-bottom:0">
+          <span class="eyebrow">Moments</span>
+          <h2 class="section-title">Smiles we've <em>shared.</em></h2>
+        </div>
+        <a href="/gallery" class="btn btn-outline">View Full Gallery <Icon name="arrow-right" size={17} /></a>
+      </div>
+
+      <div class="gal-preview" data-reveal>
+        {previewGallery.map((img, i) => (
+          <a href="/gallery" class:list={['gp-item', { 'gp-main': i === 0 }]} aria-label="Open gallery">
+            <img src={img.src} alt={img.alt} width="900" height="700" loading="lazy" />
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PARTNERS ================= -->
+  <section class="section section--tight">
+    <div class="container">
+      <div class="section-head section-head--center" data-reveal>
+        <span class="eyebrow eyebrow--center">Our Partners</span>
+        <h2 class="section-title">Heroes with the passion to <em>transform communities.</em></h2>
+      </div>
+      <div class="partners-row" data-reveal>
+        {partners.map((p) => (
+          <div class="partner-tile">
+            <div class="partner-logo">
+              <img src={p.logo} alt={`${p.name} logo`} width="200" height="90" loading="lazy" />
+            </div>
+            <strong>{p.name}</strong>
+            <span>{p.category}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DONATE BAND ================= -->
+  <section class="donate-wrap">
+    <div class="container">
+      <div class="donate-band" data-reveal>
+        <div class="donate-inner">
+          <span class="eyebrow eyebrow--light eyebrow--center">Support Our Mission</span>
+          <h2>“You may forget this donation, but <em>someone will remember it forever.</em>”</h2>
+          <p>Every minute matters. Every donation counts. Help us reach one more village, one more family, one more smile.</p>
+          <div class="donate-actions">
+            <a href="/donate" class="btn btn-gold">Donate Now <Icon name="heart" size={18} /></a>
+            <a href="/contact" class="btn btn-ghost">Talk to Us <Icon name="arrow-right" size={18} /></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* ---------------- HERO ---------------- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(52px, 6vw, 88px) 150px;
+    background:
+      radial-gradient(900px 520px at 92% 8%, rgba(47, 75, 208, 0.42), transparent 62%),
+      radial-gradient(680px 420px at 4% 96%, rgba(14, 138, 104, 0.34), transparent 62%),
+      linear-gradient(152deg, var(--navy-950) 0%, var(--navy-800) 58%, #17276f 100%);
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .hero-dots {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(ellipse at 75% 25%, #000, transparent 68%);
+    pointer-events: none;
+  }
+
+  .hero-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.04fr 0.96fr;
+    align-items: center;
+    gap: clamp(40px, 5vw, 72px);
+  }
+
+  .hero-title {
+    color: #fff;
+    font-size: clamp(2.7rem, 5.4vw, 4.4rem);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    margin-top: 22px;
+  }
+
+  .hero-title em {
+    background: linear-gradient(120deg, var(--gold-400), #f3d489);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hero-lead {
+    margin-top: 24px;
+    max-width: 540px;
+    font-size: 1.08rem;
+    line-height: 1.8;
+    color: rgba(255, 255, 255, 0.74);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 34px;
+  }
+
+  .hero-trust {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 10px 26px;
+    margin-top: 34px;
+    font-size: 0.86rem;
+    color: rgba(255, 255, 255, 0.68);
+  }
+
+  .hero-trust li {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .hero-trust :global(.icon) {
+    color: var(--gold-400);
+  }
+
+  /* Hero visual collage */
+  .hero-visual {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    aspect-ratio: 1 / 0.92;
+    margin-inline: auto;
+  }
+
+  .hero-visual figure {
+    position: absolute;
+    overflow: hidden;
+    margin: 0;
+  }
+
+  .hero-visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hv-main {
+    top: 0;
+    right: 0;
+    width: 76%;
+    height: 82%;
+    border-radius: 30px;
+    box-shadow: 0 34px 70px -22px rgba(0, 0, 0, 0.6);
+  }
+
+  .hv-main::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 30px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  }
+
+  .hv-small {
+    z-index: 2;
+    border-radius: 20px;
+    border: 5px solid var(--navy-900);
+    box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.65);
+  }
+
+  .hv-small img {
+    border-radius: 15px;
+  }
+
+  .hv-a {
+    left: 0;
+    bottom: 6%;
+    width: 46%;
+    height: 37%;
+  }
+
+  .hv-b {
+    right: 1%;
+    bottom: 0;
+    width: 36%;
+    height: 29%;
+  }
+
+  .hv-card {
+    position: absolute;
+    left: 1%;
+    top: 5%;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    background: #fff;
+    color: var(--navy-900);
+    padding: 12px 15px;
+    border-radius: 16px;
+    box-shadow: 0 22px 44px -16px rgba(0, 0, 0, 0.5);
+    animation: floaty 5.5s ease-in-out infinite alternate;
+  }
+
+  .hv-card-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--gold-100);
+    color: var(--gold-600);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .hv-card strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    line-height: 1.15;
+  }
+
+  .hv-card small {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  @keyframes floaty {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-9px);
+    }
+  }
+
+  /* ---------------- STATS ---------------- */
+  .stats-strip {
+    position: relative;
+    z-index: 5;
+    margin-top: -76px;
+  }
+
+  .stats-card {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: var(--shadow-lg);
+    padding: clamp(20px, 2.6vw, 30px) clamp(18px, 3vw, 36px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+  }
+
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-inline: clamp(8px, 1.6vw, 22px);
+  }
+
+  .stat + .stat {
+    border-left: 1px solid var(--line);
+  }
+
+  .stat-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: var(--cream);
+    color: var(--gold-600);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .stat strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 2.4vw, 2.15rem);
+    font-weight: 800;
+    line-height: 1.05;
+    color: var(--navy-900);
+    letter-spacing: -0.02em;
+  }
+
+  .stat span:not(.stat-icon) {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+
+  /* ---------------- WHO WE ARE ---------------- */
+  .who-grid {
+    display: grid;
+    grid-template-columns: 0.95fr 1.05fr;
+    gap: clamp(40px, 6vw, 84px);
+    align-items: center;
+  }
+
+  .who-visual {
+    position: relative;
+    aspect-ratio: 1 / 0.94;
+    max-width: 540px;
+  }
+
+  .who-visual figure {
+    position: absolute;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 26px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .who-visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .who-main {
+    top: 0;
+    left: 0;
+    width: 82%;
+    height: 78%;
+  }
+
+  .who-side {
+    right: 0;
+    bottom: 0;
+    width: 52%;
+    height: 42%;
+    border: 6px solid #fff;
+  }
+
+  .who-chip {
+    position: absolute;
+    left: 2%;
+    bottom: 7%;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    background: var(--navy-900);
+    color: #fff;
+    border-radius: 16px;
+    padding: 13px 17px;
+    box-shadow: 0 22px 48px -18px rgba(6, 11, 38, 0.65);
+  }
+
+  .who-chip-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: rgba(230, 188, 85, 0.16);
+    color: var(--gold-400);
+    display: grid;
+    place-items: center;
+  }
+
+  .who-chip strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    line-height: 1.15;
+  }
+
+  .who-chip small {
+    display: block;
+    font-size: 0.74rem;
+    color: rgba(255, 255, 255, 0.64);
+    margin-top: 2px;
+  }
+
+  .who-copy p {
+    margin-top: 18px;
+    font-size: 1.01rem;
+    line-height: 1.8;
+  }
+
+  .mv-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 28px 0 30px;
+  }
+
+  .mv-card {
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px 18px 16px;
+  }
+
+  .mv-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.98rem;
+    color: var(--navy-800);
+    margin-bottom: 8px;
+  }
+
+  .mv-title :global(.icon) {
+    color: var(--gold-600);
+  }
+
+  .mv-card p {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  /* ---------------- PROGRAMS ---------------- */
+  .prog-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+
+  .prog-card {
+    position: relative;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 30px 26px 26px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease), border-color 0.3s;
+  }
+
+  .prog-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-md);
+    border-color: rgba(212, 164, 55, 0.5);
+  }
+
+  .prog-num {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    font-family: var(--font-display);
+    font-size: 2.3rem;
+    font-weight: 800;
+    line-height: 1;
+    color: rgba(16, 28, 92, 0.07);
+    letter-spacing: -0.03em;
+  }
+
+  .prog-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: var(--cream);
+    color: var(--navy-800);
+    display: grid;
+    place-items: center;
+    transition: background 0.35s, color 0.35s, transform 0.35s var(--ease);
+  }
+
+  .prog-card:hover .prog-icon {
+    background: var(--navy-800);
+    color: var(--gold-400);
+    transform: rotate(-6deg);
+  }
+
+  .prog-card h3 {
+    font-size: 1.28rem;
+    margin-top: 20px;
+  }
+
+  .prog-card p {
+    margin: 12px 0 22px;
+    font-size: 0.93rem;
+    line-height: 1.7;
+    color: var(--muted);
+    flex-grow: 1;
+  }
+
+  .prog-card .link-arrow {
+    color: var(--navy-700);
+  }
+
+  .prog-card:hover .link-arrow {
+    color: var(--gold-600);
+  }
+
+  /* ---------------- DISTRICTS ---------------- */
+  .head-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: clamp(32px, 4vw, 48px);
+  }
+
+  .dist-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  .dist-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 22px 20px 20px;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background: #fff;
+    transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), border-color 0.3s;
+    overflow: hidden;
+  }
+
+  .dist-card::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold-400), var(--emerald-500));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s var(--ease);
+  }
+
+  .dist-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+    border-color: rgba(16, 28, 92, 0.18);
+  }
+
+  .dist-card:hover::before {
+    transform: scaleX(1);
+  }
+
+  .dist-index {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--gold-600);
+  }
+
+  .dist-card h3 {
+    font-size: 1.12rem;
+    margin-top: 2px;
+  }
+
+  .dist-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .dist-meta :global(.icon) {
+    color: var(--emerald-600);
+  }
+
+  .dist-meta--soon :global(.icon) {
+    color: var(--gold-500);
+  }
+
+  .dist-arrow {
+    position: absolute;
+    right: 16px;
+    top: 16px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--cream);
+    color: var(--navy-800);
+    display: grid;
+    place-items: center;
+    transition: background 0.3s, color 0.3s, transform 0.35s var(--ease);
+  }
+
+  .dist-card:hover .dist-arrow {
+    background: var(--navy-800);
+    color: var(--gold-400);
+    transform: rotate(45deg);
+  }
+
+  /* ---------------- STORIES ---------------- */
+  .stories-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+
+  .story-card {
+    border-radius: 26px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition: transform 0.4s var(--ease), border-color 0.3s, background 0.3s;
+  }
+
+  .story-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(230, 188, 85, 0.4);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .story-card figure {
+    margin: 0;
+    aspect-ratio: 16 / 9.4;
+    overflow: hidden;
+  }
+
+  .story-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.7s var(--ease);
+  }
+
+  .story-card:hover img {
+    transform: scale(1.05);
+  }
+
+  .story-body {
+    padding: 26px 28px 30px;
+  }
+
+  .story-tag {
+    display: inline-flex;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold-400);
+    background: rgba(230, 188, 85, 0.12);
+    border: 1px solid rgba(230, 188, 85, 0.28);
+  }
+
+  .story-body h3 {
+    font-size: 1.45rem;
+    margin-top: 14px;
+  }
+
+  .story-body p {
+    margin-top: 12px;
+    font-size: 0.96rem;
+    line-height: 1.78;
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  /* ---------------- GALLERY PREVIEW ---------------- */
+  .gal-preview {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: repeat(2, 220px);
+    gap: 14px;
+  }
+
+  .gp-item {
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    background: var(--navy-900);
+  }
+
+  .gp-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.7s var(--ease), opacity 0.4s;
+  }
+
+  .gp-item::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(6, 11, 38, 0.4), transparent 55%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .gp-item:hover img {
+    transform: scale(1.06);
+  }
+
+  .gp-item:hover::after {
+    opacity: 1;
+  }
+
+  .gp-main {
+    grid-row: span 2;
+  }
+
+  /* ---------------- PARTNERS ---------------- */
+  .partners-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+
+  .partner-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 26px 22px 24px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: #fff;
+    transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+  }
+
+  .partner-tile:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .partner-logo {
+    width: 100%;
+    height: 84px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 12px;
+  }
+
+  .partner-logo img {
+    width: auto;
+    max-height: 72px;
+    max-width: min(190px, 100%);
+    object-fit: contain;
+  }
+
+  .partner-tile strong {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    color: var(--navy-900);
+  }
+
+  .partner-tile span {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  /* ---------------- DONATE BAND ---------------- */
+  .donate-wrap {
+    padding-bottom: clamp(56px, 7vw, 96px);
+    background: var(--cream);
+  }
+
+  .donate-band {
+    position: relative;
+    border-radius: 32px;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    background:
+      linear-gradient(115deg, rgba(6, 11, 38, 0.95) 12%, rgba(10, 18, 56, 0.82) 48%, rgba(7, 82, 64, 0.72) 100%),
+      url('/images/cta.webp') center / cover no-repeat;
+    color: #fff;
+  }
+
+  .donate-inner {
+    text-align: center;
+    padding: clamp(40px, 6vw, 82px) clamp(22px, 5vw, 64px);
+  }
+
+  .donate-inner h2 {
+    color: #fff;
+    font-size: clamp(1.6rem, 3vw, 2.5rem);
+    max-width: 780px;
+    margin: 18px auto 0;
+    line-height: 1.2;
+  }
+
+  .donate-inner h2 em {
+    font-style: normal;
+    color: var(--gold-400);
+  }
+
+  .donate-inner p {
+    max-width: 580px;
+    margin: 18px auto 0;
+    color: rgba(255, 255, 255, 0.76);
+    font-size: 1.02rem;
+  }
+
+  .donate-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 32px;
+  }
+
+  /* ---------------- RESPONSIVE ---------------- */
+  @media (max-width: 1024px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+      gap: 48px;
+    }
+
+    .hero-visual {
+      max-width: 520px;
+    }
+
+    .stats-card {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px 0;
+    }
+
+    .stat:nth-child(3) {
+      border-left: none;
+    }
+
+    .who-grid {
+      grid-template-columns: 1fr;
+      gap: 44px;
+    }
+
+    .who-visual {
+      max-width: 500px;
+    }
+
+    .prog-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .dist-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .stories-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .gal-preview {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: repeat(3, 180px);
+    }
+
+    .gp-main {
+      grid-row: span 2;
+      grid-column: span 1;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .stats-strip {
+      margin-top: -60px;
+    }
+
+    .stat {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .prog-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .mv-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .partners-row {
+      grid-template-columns: 1fr;
+    }
+
+    .dist-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .gal-preview {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: repeat(3, 150px);
+    }
+  }
+</style>

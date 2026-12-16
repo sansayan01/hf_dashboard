@@ -1,0 +1,50 @@
+# Humanity Foundation — static site configuration for Apache (Hostinger)
+
+ErrorDocument 404 /404.html
+DirectoryIndex index.html
+
+# Redirects from the old WordPress URLs (most specific first)
+Redirect 301 /about-us/our-partners /partners
+Redirect 301 /about-us/certifications /certifications
+Redirect 301 /about-us /about
+Redirect 301 /our-services /services
+Redirect 301 /gallary /gallery
+Redirect 301 /contact-us /contact
+Redirect 301 /districts /district-info
+
+# Clean URLs (serves /about/ from /about/index.html)
+Options -MultiViews
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Force HTTPS
+  RewriteCond %{HTTPS} off
+  RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
+  # Add trailing slash to directory-like paths when the directory exists
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}/index.html -f
+  RewriteRule ^(.*)$ /$1/ [R=301,L]
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/javascript application/json image/svg+xml
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 1 hour"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType application/pdf "access plus 1 month"
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set X-Frame-Options "SAMEORIGIN"
+</IfModule>

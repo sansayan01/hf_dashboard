@@ -1,0 +1,87 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  eyebrow?: string;
+  title?: string;
+  accent?: string;
+  text?: string;
+  primaryLabel?: string;
+  primaryHref?: string;
+  secondaryLabel?: string;
+  secondaryHref?: string;
+}
+
+const {
+  eyebrow = 'Be Part of the Change',
+  title = 'Together we can reach',
+  accent = 'one more family.',
+  text = 'Every minute matters. Every donation counts. Support our mission or join us as a volunteer — the smiles you help create will last a lifetime.',
+  primaryLabel = 'Donate Now',
+  primaryHref = '/donate',
+  secondaryLabel = 'Contact Us',
+  secondaryHref = '/contact',
+} = Astro.props;
+---
+
+<section class="cta-wrap">
+  <div class="container">
+    <div class="cta-band" data-reveal>
+      <span class="eyebrow eyebrow--light eyebrow--center">{eyebrow}</span>
+      <h2>{title} <em>{accent}</em></h2>
+      <p>{text}</p>
+      <div class="cta-actions">
+        <a href={primaryHref} class="btn btn-gold">{primaryLabel} <Icon name="heart" size={18} /></a>
+        <a href={secondaryHref} class="btn btn-ghost">{secondaryLabel} <Icon name="arrow-right" size={18} /></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-wrap {
+    padding-block: clamp(48px, 6vw, 84px);
+    background: var(--cream);
+  }
+
+  .cta-band {
+    position: relative;
+    border-radius: 32px;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+    padding: clamp(40px, 6vw, 76px) clamp(22px, 5vw, 64px);
+    background:
+      linear-gradient(115deg, rgba(6, 11, 38, 0.95) 12%, rgba(10, 18, 56, 0.82) 48%, rgba(7, 82, 64, 0.72) 100%),
+      url('/images/cta.webp') center / cover no-repeat;
+    color: #fff;
+  }
+
+  .cta-band h2 {
+    color: #fff;
+    font-size: clamp(1.6rem, 3vw, 2.5rem);
+    max-width: 760px;
+    margin: 18px auto 0;
+    line-height: 1.2;
+  }
+
+  .cta-band h2 em {
+    font-style: normal;
+    color: var(--gold-400);
+  }
+
+  .cta-band p {
+    max-width: 580px;
+    margin: 18px auto 0;
+    color: rgba(255, 255, 255, 0.76);
+    font-size: 1.02rem;
+  }
+
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 32px;
+  }
+</style>

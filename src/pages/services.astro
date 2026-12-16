@@ -1,0 +1,267 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { programs } from '../data/programs';
+
+const highlights = [
+  { icon: 'stethoscope', label: 'Affordable medicine & pathology' },
+  { icon: 'wallet', label: 'Banking & loan facilities' },
+  { icon: 'landmark', label: 'Government welfare schemes' },
+  { icon: 'scale', label: 'Legal guidance & protection' },
+];
+---
+
+<BaseLayout
+  title="Our Services"
+  description="Humanity Foundation's services — medical services, financial services, government projects, legal services and community support for villages and cities across West Bengal."
+>
+  <PageHero
+    eyebrow="Our Services"
+    title="Supporting people to reach their"
+    accent="full potential."
+    lead="Our project services are developed to cater to the needs of various individuals — health, finance, legal guidance and more, all under one roof."
+    crumbs={[{ label: 'Services' }]}
+  />
+
+  <!-- Intro -->
+  <section class="section">
+    <div class="container intro-grid">
+      <div data-reveal>
+        <span class="eyebrow">Our Services</span>
+        <h2 class="section-title">A complete ecosystem of <em>care and opportunity.</em></h2>
+        <p class="intro-text">
+          With our services, people can now earn money from the comfort of their own homes, avail affordable
+          medication without leaving their homes, or participate in legal cases. By joining our organisation, you
+          can establish yourself, improve your financial stability and also assist others.
+        </p>
+        <p class="intro-text">
+          We aim to provide our financial and health services to every village and every city — enabling people to
+          access banking facilities, loan facilities, affordable medicine and pathology services, different
+          business methods and solutions to various legal complications.
+        </p>
+        <p class="ecosystem">
+          <Icon name="sparkle" size={18} /> Let's work together to create this ecosystem.
+        </p>
+      </div>
+
+      <ul class="highlight-list" data-reveal style="--d:120ms">
+        {highlights.map((h) => (
+          <li>
+            <span class="hl-icon"><Icon name={h.icon} size={22} /></span>
+            <span>{h.label}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Service details -->
+  <section class="section section--cream">
+    <div class="container">
+      <div class="section-head section-head--center" data-reveal>
+        <span class="eyebrow eyebrow--center">What We Offer</span>
+        <h2 class="section-title">Six ways we <em>serve.</em></h2>
+      </div>
+
+      <div class="services-grid">
+        {programs.map((p, i) => (
+          <article class="service-card" id={p.id} data-reveal style={`--d:${(i % 2) * 100}ms`}>
+            <div class="sc-head">
+              <span class="sc-icon"><Icon name={p.icon} size={26} /></span>
+              <span class="sc-num">{p.num}</span>
+            </div>
+            <h3>{p.title}</h3>
+            <p>{p.detail}</p>
+            <ul class="sc-points">
+              {p.points.map((pt) => (
+                <li><Icon name="check" size={15} /> {pt}</li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    eyebrow="Join Our Organisation"
+    title="Establish yourself while"
+    accent="helping others."
+    text="Join Humanity Foundation and enjoy all kinds of services — grow with us while making a real difference in your community."
+  />
+</BaseLayout>
+
+<style>
+  .intro-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: clamp(36px, 5vw, 72px);
+    align-items: center;
+  }
+
+  .intro-text {
+    margin-top: 18px;
+    font-size: 1.02rem;
+    line-height: 1.84;
+  }
+
+  .ecosystem {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 24px;
+    padding: 12px 18px;
+    border-radius: 14px;
+    background: var(--cream);
+    border: 1px solid var(--line);
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--navy-800);
+  }
+
+  .ecosystem :global(.icon) {
+    color: var(--gold-500);
+  }
+
+  .highlight-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+  }
+
+  .highlight-list li {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 20px;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.02rem;
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+  }
+
+  .highlight-list li:hover {
+    transform: translateX(5px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .hl-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--navy-800);
+    color: var(--gold-400);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+  }
+
+  .service-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 30px 28px 28px;
+    transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease), border-color 0.3s;
+    scroll-margin-top: 110px;
+  }
+
+  .service-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-md);
+    border-color: rgba(212, 164, 55, 0.5);
+  }
+
+  .sc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .sc-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: var(--cream);
+    color: var(--navy-800);
+    display: grid;
+    place-items: center;
+    transition: background 0.35s, color 0.35s;
+  }
+
+  .service-card:hover .sc-icon {
+    background: var(--navy-800);
+    color: var(--gold-400);
+  }
+
+  .sc-num {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--gold-600);
+  }
+
+  .service-card h3 {
+    font-size: 1.35rem;
+  }
+
+  .service-card > p {
+    margin-top: 12px;
+    font-size: 0.95rem;
+    line-height: 1.78;
+    color: var(--muted);
+  }
+
+  .sc-points {
+    list-style: none;
+    padding: 0;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px dashed var(--line-strong);
+    display: grid;
+    gap: 10px;
+  }
+
+  .sc-points li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+
+  .sc-points :global(.icon) {
+    color: var(--emerald-600);
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+
+  @media (max-width: 960px) {
+    .intro-grid {
+      grid-template-columns: 1fr;
+      gap: 36px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .services-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
