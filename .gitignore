@@ -15,3 +15,7 @@ node_modules/
 .idea/
 .DS_Store
 Thumbs.db
+
+# certificate PDFs - served from server only, web uses /docs/preview images
+public/docs/*.pdf
+

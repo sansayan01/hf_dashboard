@@ -7,8 +7,8 @@ export const site = {
   regNo: 'IV-190100489',
   registeredOn: '24 September 2024',
   email: 'info@hforg.in',
-  phones: ['+91 93331 43157', '+91 97355 63157', '033 4640 6586'],
-  phoneLinks: ['+919333143157', '+919735563157', '+913346406586'],
+  phones: ['+91 97355 63157', '033 4640 6586'],
+  phoneLinks: ['+919735563157', '+913346406586'],
   address: {
     line1: 'Kendriyanagar, Keshabganj Chati',
     line2: 'Purba Bardhaman, 713104, West Bengal, India',

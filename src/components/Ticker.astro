@@ -1,0 +1,118 @@
+---
+interface Props {
+  items: string[];
+  variant?: 'gold' | 'dark' | 'light';
+  reverse?: boolean;
+  duration?: number;
+}
+
+const { items, variant = 'gold', reverse = false, duration = 38 } = Astro.props;
+const group = [...items, ...items, ...items];
+---
+
+<div class:list={['ticker', `ticker--${variant}`]} aria-hidden="true">
+  <div class="ticker-track" style={`--dur:${duration}s;${reverse ? 'animation-direction:reverse;' : ''}`}>
+    {[0, 1].map(() => (
+      <div class="ticker-group">
+        {group.map((t) => (
+          <span class="ticker-item">{t}<i class="ticker-star">✦</i></span>
+        ))}
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .ticker {
+    position: relative;
+    overflow: hidden;
+    border-block: 1px solid var(--line);
+    padding-block: 15px;
+    user-select: none;
+  }
+
+  .ticker--gold {
+    background: var(--gold-500);
+    border-color: transparent;
+    color: var(--ink);
+  }
+
+  .ticker--dark {
+    background: var(--navy-950);
+    border-color: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.86);
+  }
+
+  .ticker--light {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .ticker-track {
+    display: flex;
+    width: max-content;
+    animation: tickerMove var(--dur, 38s) linear infinite;
+    will-change: transform;
+  }
+
+  .ticker:hover .ticker-track {
+    animation-play-state: paused;
+  }
+
+  .ticker-group {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 26px;
+    padding-right: 26px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .ticker-star {
+    font-style: normal;
+    font-size: 0.82em;
+    opacity: 0.55;
+    display: inline-block;
+    animation: tickerStar 6s linear infinite;
+  }
+
+  .ticker--dark .ticker-star {
+    color: var(--gold-400);
+    opacity: 0.9;
+  }
+
+  .ticker--light .ticker-star {
+    color: var(--gold-600);
+  }
+
+  @keyframes tickerMove {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  @keyframes tickerStar {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-track {
+      animation: none;
+    }
+  }
+</style>

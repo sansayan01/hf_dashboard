@@ -1,0 +1,282 @@
+---
+import Icon from './Icon.astro';
+import { partners } from '../data/partners';
+---
+
+<section class="phome">
+  <div class="container">
+    <div class="ph-head">
+      <div data-reveal>
+        <span class="idx"><b>06</b> Our partners</span>
+        <h2 class="ph-title">Heroes with the passion to <em>transform communities.</em></h2>
+      </div>
+      <div class="ph-side" data-reveal="fade" style="--d:120ms">
+        <p>
+          We work alongside organisations that share our belief — that good health and opportunity
+          should reach every doorstep.
+        </p>
+        <a href="/partners" class="link-arrow">Meet our partners <Icon name="arrow-right" size={16} /></a>
+      </div>
+    </div>
+
+    <div class="ph-grid">
+      {partners.map((p, i) => (
+        <article class="ph-card" data-tilt="9" data-reveal style={`--d:${i * 90}ms`}>
+          <span class="ph-glow" aria-hidden="true"></span>
+          <div class="ph-top">
+            <span class="ph-num">0{i + 1}</span>
+            <span class="ph-logo">
+              <img src={p.logo} alt={`${p.name} logo`} width="200" height="90" loading="lazy" />
+            </span>
+          </div>
+          <div class="ph-body">
+            <span class="ph-cat">{p.category}</span>
+            <h3>{p.name}</h3>
+          </div>
+          <span class="ph-arrow"><Icon name="arrow-up-right" size={18} /></span>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .phome {
+    position: relative;
+    background: var(--cream);
+    padding-block: clamp(72px, 9vw, 128px);
+    overflow: clip;
+  }
+
+  .ph-head {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    align-items: end;
+    gap: 22px 48px;
+    margin-bottom: clamp(34px, 4.4vw, 56px);
+  }
+
+  .ph-title {
+    margin-top: 14px;
+    font-size: clamp(2rem, 4.4vw, 4rem);
+    line-height: 0.98;
+    letter-spacing: -0.05em;
+    max-width: 720px;
+  }
+
+  .ph-title em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    color: var(--gold-600);
+    font-size: 1.07em;
+    line-height: 0.9;
+  }
+
+  .ph-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding-bottom: 8px;
+  }
+
+  .ph-side p {
+    font-size: 0.95rem;
+    line-height: 1.72;
+    color: var(--muted);
+    max-width: 340px;
+  }
+
+  .ph-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(14px, 1.6vw, 22px);
+  }
+
+  .ph-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 250px;
+    padding: clamp(22px, 2.4vw, 30px);
+    border-radius: 24px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    isolation: isolate;
+    transform-style: preserve-3d;
+  }
+
+  .ph-glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), rgba(240, 190, 88, 0.24), transparent 62%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+  }
+
+  .ph-card:hover .ph-glow {
+    opacity: 1;
+  }
+
+  .ph-card:hover {
+    box-shadow: 0 36px 64px -30px rgba(11, 14, 26, 0.34);
+  }
+
+  .ph-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    transform: translateZ(26px);
+  }
+
+  .ph-num {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--gold-600);
+  }
+
+  .ph-logo {
+    width: 132px;
+    height: 62px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid var(--line);
+    padding: 8px 12px;
+  }
+
+  .ph-logo img {
+    max-width: 100%;
+    max-height: 42px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .ph-body {
+    margin-top: auto;
+    padding-top: 32px;
+    transform: translateZ(36px);
+  }
+
+  .ph-cat {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--emerald-700);
+  }
+
+  .ph-body h3 {
+    margin-top: 8px;
+    font-size: clamp(1.35rem, 1.9vw, 1.75rem);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+  }
+
+  .ph-arrow {
+    position: absolute;
+    right: 20px;
+    bottom: 20px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--ink);
+    color: #fff;
+    opacity: 0;
+    transform: translate3d(-6px, 6px, 30px) scale(0.85);
+    transition: opacity 0.35s ease, transform 0.45s var(--ease-out), background 0.3s;
+    pointer-events: none;
+  }
+
+  .ph-card:hover .ph-arrow {
+    opacity: 1;
+    transform: translate3d(0, 0, 30px) scale(1);
+    background: var(--gold-500);
+    color: var(--ink);
+  }
+
+  @media (max-width: 900px) {
+    .ph-head {
+      grid-template-columns: 1fr;
+    }
+
+    .ph-side p {
+      max-width: 520px;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .ph-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .ph-card {
+      min-height: 196px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .phome {
+      padding-block: clamp(56px, 12vw, 84px);
+    }
+
+    .ph-head {
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .ph-title {
+      font-size: clamp(1.8rem, 8.6vw, 2.5rem);
+    }
+
+    .ph-side p {
+      font-size: 0.92rem;
+    }
+
+    .ph-grid {
+      gap: 12px;
+    }
+
+    .ph-card {
+      min-height: 170px;
+      padding: 20px 18px;
+      border-radius: 20px;
+    }
+
+    .ph-logo {
+      width: 112px;
+      height: 52px;
+      padding: 6px 10px;
+      border-radius: 12px;
+    }
+
+    .ph-logo img {
+      max-height: 34px;
+    }
+
+    .ph-body {
+      padding-top: 22px;
+    }
+
+    .ph-body h3 {
+      font-size: 1.3rem;
+    }
+
+    .ph-arrow {
+      display: none;
+    }
+  }
+</style>

@@ -17,13 +17,13 @@ const aboutLinks = [
   <div class="topbar">
     <div class="container topbar-inner">
       <span class="topbar-item">
-        <Icon name="pin" size={14} />
+        <Icon name="pin" size={13} />
         {site.address.line1}, {site.address.line2}
       </span>
       <span class="topbar-links">
-        <a href={`mailto:${site.email}`}><Icon name="mail" size={14} /> {site.email}</a>
-        <a href={`tel:${site.phoneLinks[0]}`}><Icon name="phone" size={14} /> {site.phones[0]}</a>
-        <a href={site.webmail} target="_blank" rel="noopener">Webmail Login</a>
+        <a href={`mailto:${site.email}`}><Icon name="mail" size={13} /> {site.email}</a>
+        <a href={`tel:${site.phoneLinks[0]}`}><Icon name="phone" size={13} /> {site.phones[0]}</a>
+        <a href={site.webmail} target="_blank" rel="noopener">Webmail</a>
       </span>
     </div>
   </div>
@@ -37,9 +37,16 @@ const aboutLinks = [
       </span>
     </a>
 
-    <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Toggle navigation menu">
-      <span class="nav-toggle-open"><Icon name="menu" size={26} /></span>
-      <span class="nav-toggle-close"><Icon name="close" size={26} /></span>
+    <button
+      class="nav-toggle"
+      id="navToggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="navMenu"
+      aria-label="Toggle navigation menu"
+    >
+      <span class="nav-toggle-open"><Icon name="menu" size={24} /></span>
+      <span class="nav-toggle-close"><Icon name="close" size={24} /></span>
     </button>
 
     <nav class="nav-menu" id="navMenu" aria-label="Main navigation">
@@ -47,8 +54,13 @@ const aboutLinks = [
         <li><a href="/" class:list={['nav-link', { active: isActive('/') }]}>Home</a></li>
         <li>
           <details class="nav-drop">
-            <summary class:list={['nav-link', { active: isActive('/about') || isActive('/certifications') || isActive('/partners') }]}>
-              About <Icon name="chevron-down" size={15} />
+            <summary
+              class:list={[
+                'nav-link',
+                { active: isActive('/about') || isActive('/certifications') || isActive('/partners') },
+              ]}
+            >
+              About <Icon name="chevron-down" size={14} />
             </summary>
             <div class="drop-panel">
               {aboutLinks.map((l) => <a href={l.href} class:list={[{ active: isActive(l.href) }]}>{l.label}</a>)}
@@ -60,12 +72,14 @@ const aboutLinks = [
         <li>
           <details class="nav-drop">
             <summary class:list={['nav-link', { active: isActive('/district-info') }]}>
-              Districts <Icon name="chevron-down" size={15} />
+              Districts <Icon name="chevron-down" size={14} />
             </summary>
             <div class="drop-panel drop-panel--districts">
               <a href="/district-info" class="drop-all">All Districts <Icon name="arrow-right" size={14} /></a>
               {districts.map((d) => (
-                <a href={`/district-info/${d.slug}`} class:list={[{ active: path === `/district-info/${d.slug}` }]}>{d.short}</a>
+                <a href={`/district-info/${d.slug}`} class:list={[{ active: path === `/district-info/${d.slug}` }]}>
+                  {d.short}
+                </a>
               ))}
             </div>
           </details>
@@ -76,13 +90,15 @@ const aboutLinks = [
 
       <div class="nav-actions">
         <a href={site.dashboard} class="nav-login" target="_blank" rel="noopener">
-          <Icon name="users" size={17} /> Login
+          <Icon name="users" size={16} /> Login
         </a>
-        <a href="/donate" class="btn btn-gold btn-sm">Donate Now <Icon name="heart" size={16} /></a>
+        <a href="/donate" class="btn btn-gold btn-sm">Donate Now <Icon name="heart" size={15} /></a>
       </div>
 
       <div class="mobile-actions">
-        <a href={site.dashboard} class="btn btn-outline btn-sm" target="_blank" rel="noopener"><Icon name="users" size={16} /> Member Login</a>
+        <a href={site.dashboard} class="btn btn-outline btn-sm" target="_blank" rel="noopener"
+          ><Icon name="users" size={16} /> Member Login</a
+        >
         <a href="/donate" class="btn btn-gold btn-sm">Donate Now <Icon name="heart" size={16} /></a>
       </div>
     </nav>
@@ -106,7 +122,6 @@ const aboutLinks = [
     });
   });
 
-  // close dropdowns when clicking outside
   document.addEventListener('click', (e) => {
     const target = e.target as HTMLElement;
     document.querySelectorAll('details.nav-drop[open]').forEach((d) => {
@@ -114,7 +129,7 @@ const aboutLinks = [
     });
   });
 
-  const onScroll = () => header?.classList.toggle('scrolled', window.scrollY > 30);
+  const onScroll = () => header?.classList.toggle('scrolled', window.scrollY > 24);
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
 </script>
@@ -124,25 +139,28 @@ const aboutLinks = [
     position: sticky;
     top: 0;
     z-index: 100;
-    background: rgba(255, 255, 255, 0.94);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: rgba(251, 250, 246, 0.88);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
     border-bottom: 1px solid var(--line);
-    transition: box-shadow 0.3s ease;
+    transition: background 0.3s ease, box-shadow 0.3s ease;
   }
 
   .site-header.scrolled {
-    box-shadow: 0 10px 34px -18px rgba(10, 18, 56, 0.35);
+    background: rgba(251, 250, 246, 0.94);
+    box-shadow: 0 18px 40px -30px rgba(11, 14, 26, 0.5);
   }
 
   /* Topbar */
   .topbar {
     background: var(--navy-950);
-    color: rgba(255, 255, 255, 0.72);
-    font-size: 0.78rem;
-    max-height: 44px;
+    color: rgba(255, 255, 255, 0.62);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    max-height: 40px;
     overflow: hidden;
-    transition: max-height 0.35s var(--ease);
+    transition: max-height 0.4s var(--ease);
   }
 
   .site-header.scrolled .topbar {
@@ -154,7 +172,7 @@ const aboutLinks = [
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    min-height: 38px;
+    min-height: 36px;
     padding-block: 6px;
   }
 
@@ -162,7 +180,7 @@ const aboutLinks = [
   .topbar-links a {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     white-space: nowrap;
   }
 
@@ -174,7 +192,7 @@ const aboutLinks = [
   .topbar-links {
     display: inline-flex;
     align-items: center;
-    gap: 20px;
+    gap: 22px;
   }
 
   .topbar-links a {
@@ -191,7 +209,7 @@ const aboutLinks = [
     align-items: center;
     justify-content: space-between;
     gap: 18px;
-    min-height: 74px;
+    min-height: 78px;
     position: relative;
   }
 
@@ -203,59 +221,61 @@ const aboutLinks = [
   }
 
   .brand-logo {
-    height: 46px;
+    height: 44px;
     width: auto;
   }
 
   .brand-text {
     display: flex;
     flex-direction: column;
-    line-height: 1.08;
+    line-height: 1.05;
   }
 
   .brand-text strong {
     font-family: var(--font-display);
-    font-size: 1.16rem;
+    font-size: 1.2rem;
     font-weight: 700;
-    color: var(--navy-900);
-    letter-spacing: -0.01em;
+    color: var(--ink);
+    letter-spacing: -0.025em;
   }
 
   .brand-text small {
-    font-size: 0.66rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    font-weight: 500;
+    letter-spacing: 0.17em;
     text-transform: uppercase;
     color: var(--emerald-700);
-    margin-top: 4px;
+    margin-top: 5px;
   }
 
   .nav-menu {
     display: flex;
     align-items: center;
-    gap: 24px;
+    gap: 26px;
   }
 
   .nav-list {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
     list-style: none;
     padding: 0;
   }
 
   .nav-link {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 9px 12px;
-    border-radius: 10px;
-    font-family: var(--font-display);
-    font-size: 0.95rem;
-    font-weight: 500;
+    padding: 10px 13px;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
     color: var(--ink-soft);
     cursor: pointer;
-    transition: color 0.25s, background 0.25s;
+    transition: color 0.25s;
     white-space: nowrap;
     list-style: none;
   }
@@ -264,14 +284,35 @@ const aboutLinks = [
     display: none;
   }
 
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 13px;
+    right: 13px;
+    bottom: 2px;
+    height: 1.5px;
+    background: var(--gold-500);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.4s var(--ease-out);
+  }
+
   .nav-link:hover {
-    color: var(--navy-800);
-    background: rgba(16, 28, 92, 0.05);
+    color: var(--ink);
+  }
+
+  .nav-link:hover::after,
+  .nav-link.active::after {
+    transform: scaleX(1);
+    transform-origin: left;
   }
 
   .nav-link.active {
-    color: var(--navy-800);
-    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .nav-link.active::after {
+    background: var(--gold-500);
   }
 
   .nav-drop {
@@ -279,8 +320,7 @@ const aboutLinks = [
   }
 
   .nav-drop[open] > .nav-link {
-    color: var(--navy-800);
-    background: rgba(16, 28, 92, 0.06);
+    color: var(--ink);
   }
 
   .nav-drop[open] > .nav-link :global(.icon) {
@@ -288,15 +328,16 @@ const aboutLinks = [
   }
 
   .nav-drop :global(.icon) {
-    transition: transform 0.25s;
+    transition: transform 0.3s var(--ease);
+    opacity: 0.6;
   }
 
   .drop-panel {
     position: absolute;
-    top: calc(100% + 10px);
+    top: calc(100% + 12px);
     left: 0;
-    min-width: 220px;
-    background: #fff;
+    min-width: 230px;
+    background: var(--paper);
     border: 1px solid var(--line);
     border-radius: 16px;
     box-shadow: var(--shadow-md);
@@ -304,10 +345,22 @@ const aboutLinks = [
     display: grid;
     gap: 2px;
     z-index: 20;
+    animation: dropIn 0.28s var(--ease-out);
+  }
+
+  @keyframes dropIn {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 
   .drop-panel--districts {
-    min-width: 240px;
+    min-width: 250px;
   }
 
   .drop-panel a {
@@ -315,49 +368,50 @@ const aboutLinks = [
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 9px 12px;
+    padding: 10px 12px;
     border-radius: 10px;
-    font-size: 0.92rem;
-    font-weight: 500;
+    font-size: 0.9rem;
+    font-weight: 600;
     color: var(--ink-soft);
-    transition: background 0.2s, color 0.2s;
+    transition: background 0.2s, color 0.2s, padding-left 0.25s var(--ease);
   }
 
   .drop-panel a:hover,
   .drop-panel a.active {
     background: var(--cream);
-    color: var(--navy-800);
+    color: var(--ink);
+    padding-left: 16px;
   }
 
   .drop-panel .drop-all {
     color: var(--emerald-700);
-    font-weight: 600;
+    font-weight: 700;
     border-bottom: 1px solid var(--line);
     border-radius: 10px 10px 0 0;
     margin-bottom: 4px;
-    padding-bottom: 11px;
+    padding-bottom: 12px;
   }
 
   .nav-actions {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
   }
 
   .nav-login {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    font-family: var(--font-display);
-    font-weight: 500;
-    font-size: 0.94rem;
-    color: var(--navy-800);
-    padding: 8px 6px;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--ink);
+    padding: 8px 4px;
     transition: color 0.25s;
   }
 
   .nav-login:hover {
-    color: var(--emerald-700);
+    color: var(--gold-600);
   }
 
   .mobile-actions {
@@ -366,14 +420,14 @@ const aboutLinks = [
 
   .nav-toggle {
     display: none;
-    background: var(--cream);
-    border: 1px solid var(--line);
+    background: transparent;
+    border: 1.5px solid var(--line-strong);
     border-radius: 12px;
     width: 46px;
     height: 46px;
     align-items: center;
     justify-content: center;
-    color: var(--navy-900);
+    color: var(--ink);
     cursor: pointer;
   }
 
@@ -389,18 +443,23 @@ const aboutLinks = [
     display: flex;
   }
 
-  @media (max-width: 1120px) {
+  @media (max-width: 1180px) {
     .nav-menu {
       gap: 14px;
     }
 
     .nav-link {
-      padding: 9px 9px;
-      font-size: 0.92rem;
+      padding: 10px 10px;
+      font-size: 0.86rem;
+    }
+
+    .nav-link::after {
+      left: 10px;
+      right: 10px;
     }
   }
 
-  @media (max-width: 1024px) {
+  @media (max-width: 1080px) {
     .nav-toggle {
       display: inline-flex;
     }
@@ -414,10 +473,10 @@ const aboutLinks = [
       flex-direction: column;
       align-items: stretch;
       gap: 0;
-      background: #fff;
+      background: var(--paper);
       border-top: 1px solid var(--line);
-      box-shadow: 0 30px 50px -20px rgba(6, 11, 38, 0.35);
-      padding: 14px clamp(20px, 4vw, 40px) 26px;
+      box-shadow: 0 40px 60px -24px rgba(6, 9, 23, 0.4);
+      padding: 10px clamp(20px, 4vw, 44px) 28px;
       max-height: calc(100vh - 80px);
       overflow-y: auto;
     }
@@ -429,20 +488,28 @@ const aboutLinks = [
     .nav-list {
       flex-direction: column;
       align-items: stretch;
-      gap: 2px;
+      gap: 0;
     }
 
     .nav-link {
       width: 100%;
       justify-content: space-between;
-      padding: 13px 6px;
-      font-size: 1.02rem;
-      border-radius: 8px;
+      padding: 16px 4px;
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      border-radius: 0;
       border-bottom: 1px solid var(--line);
+      color: var(--ink);
     }
 
-    .nav-drop[open] > .nav-link {
-      background: transparent;
+    .nav-link::after {
+      display: none;
+    }
+
+    .nav-drop[open] > .nav-link :global(.icon) {
+      color: var(--gold-600);
     }
 
     .drop-panel,
@@ -452,9 +519,15 @@ const aboutLinks = [
       border: none;
       border-left: 2px solid var(--gold-400);
       border-radius: 0;
-      padding: 4px 0 6px 10px;
-      margin: 4px 0 8px 6px;
+      padding: 4px 0 8px 12px;
+      margin: 6px 0 10px 4px;
       min-width: 0;
+      animation: none;
+    }
+
+    .drop-panel a {
+      font-size: 0.98rem;
+      padding: 10px 10px;
     }
 
     .nav-actions {
@@ -465,7 +538,7 @@ const aboutLinks = [
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-top: 18px;
+      margin-top: 22px;
     }
   }
 
@@ -479,8 +552,8 @@ const aboutLinks = [
     }
 
     .topbar-links {
-      gap: 14px;
-      font-size: 0.72rem;
+      gap: 16px;
+      font-size: 0.66rem;
     }
   }
 
@@ -494,16 +567,16 @@ const aboutLinks = [
     }
 
     .brand-text strong {
-      font-size: 1rem;
+      font-size: 1.02rem;
     }
 
     .brand-text small {
-      font-size: 0.58rem;
-      letter-spacing: 0.1em;
+      font-size: 0.52rem;
+      letter-spacing: 0.12em;
     }
 
     .nav-row {
-      min-height: 66px;
+      min-height: 68px;
     }
   }
 </style>
