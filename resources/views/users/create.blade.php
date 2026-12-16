@@ -844,7 +844,7 @@
             let razorpayPaid = false;
 
             function handlePaymentSections(designation) {
-                const amounts = { 'dm': 999, 'bm': 999, 'rm': 499, 'ro': 199 };
+                const amounts = { 'dm': 1999, 'bm': 999, 'rm': 499, 'ro': 499 };
                 registerButton.classList.add('hidden');
                 resetCouponUI();
                 razorpayPaid = false;
