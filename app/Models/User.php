@@ -880,10 +880,10 @@ class User extends Authenticatable
     public static function getJoiningDonationAmount($designation)
     {
         $amounts = [
-            'dm' => 1999,
+            'dm' => 999,
             'bm' => 999,
             'rm' => 499,
-            'ro' => 499,
+            'ro' => 199,
             'staff' => 0,
         ];
 
