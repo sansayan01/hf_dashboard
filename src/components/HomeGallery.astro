@@ -28,7 +28,7 @@ const rowB = [13, 32, 2, 17, 30, 8, 34, 22, 39, 6].map((i) => gallery[i]);
           <div class="gm-group" aria-hidden={g === 1 ? 'true' : undefined}>
             {rowA.map((img) => (
               <a href="/gallery" class="gm-item" tabindex={g === 1 ? -1 : undefined}>
-                <img src={img.src} alt={g === 0 ? img.alt : ''} width="600" height="430" loading="lazy" />
+                <img src={`/images/mq/${img.src.replace('/images/', '')}`} alt={g === 0 ? img.alt : ''} width="520" height="372" loading="lazy" decoding="async" fetchpriority="low" />
                 <span class="gm-cap" aria-hidden="true">View gallery</span>
               </a>
             ))}
@@ -43,7 +43,7 @@ const rowB = [13, 32, 2, 17, 30, 8, 34, 22, 39, 6].map((i) => gallery[i]);
           <div class="gm-group" aria-hidden={g === 1 ? 'true' : undefined}>
             {rowB.map((img) => (
               <a href="/gallery" class="gm-item" tabindex={g === 1 ? -1 : undefined}>
-                <img src={img.src} alt={g === 0 ? img.alt : ''} width="600" height="430" loading="lazy" />
+                <img src={`/images/mq/${img.src.replace('/images/', '')}`} alt={g === 0 ? img.alt : ''} width="520" height="372" loading="lazy" decoding="async" fetchpriority="low" />
                 <span class="gm-cap" aria-hidden="true">View gallery</span>
               </a>
             ))}
@@ -63,55 +63,43 @@ const rowB = [13, 32, 2, 17, 30, 8, 34, 22, 39, 6].map((i) => gallery[i]);
   const section = document.querySelector<HTMLElement>('.ghome');
   if (section) {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const rows = Array.from(section.querySelectorAll<HTMLElement>('[data-gm-row]'));
 
-    // Pause marquee on hover/touch + pointer parallax on individual tiles
-    rows.forEach((row) => {
-      const track = row.querySelector<HTMLElement>('[data-gm-track]');
-      if (!track || reduce) return;
-
-      let hovering = false;
-      row.addEventListener('pointerenter', () => {
-        hovering = true;
-        track.style.animationPlayState = 'paused';
-      });
-      row.addEventListener('pointerleave', () => {
-        hovering = false;
-        track.style.animationPlayState = '';
-      });
-
-      row.addEventListener('pointermove', (e) => {
-        if (!hovering) return;
-        const r = row.getBoundingClientRect();
-        const rel = ((e.clientX - r.left) / r.width - 0.5) * 2;
-        track.style.setProperty('--gm-skew', `${(rel * 1.1).toFixed(2)}deg`);
-      });
-    });
-
-    // Subtle scroll-driven velocity: faster scroll = faster marquee feels alive
+    /* Perf: only animate while the section is near the viewport.
+       Offscreen the tracks are paused and get no will-change layer. */
     if (!reduce) {
-      let lastY = window.scrollY;
-      let vel = 0;
-      let raf = 0;
-      const tracks = Array.from(section.querySelectorAll<HTMLElement>('[data-gm-track]'));
-      const tick = () => {
-        raf = 0;
-        vel *= 0.92;
-        const rate = 1 + Math.min(1.5, Math.abs(vel) * 0.06);
-        tracks.forEach((t) => t.style.setProperty('--gm-rate', rate.toFixed(2)));
-        if (Math.abs(vel) > 0.05) raf = requestAnimationFrame(tick);
+      let ticking = false;
+      const update = () => {
+        ticking = false;
+        const r = section.getBoundingClientRect();
+        const inView = r.bottom > -240 && r.top < window.innerHeight + 240;
+        section.classList.toggle('is-inview', inView);
       };
-      window.addEventListener(
-        'scroll',
-        () => {
-          const dy = window.scrollY - lastY;
-          lastY = window.scrollY;
-          vel += dy * 0.018;
-          if (!raf) raf = requestAnimationFrame(tick);
-        },
-        { passive: true }
-      );
+      const request = () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(update); }
+      };
+      update();
+      window.addEventListener('scroll', request, { passive: true });
+      window.addEventListener('resize', request);
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => entries.forEach((en) => section.classList.toggle('is-inview', en.isIntersecting)),
+          { rootMargin: '240px 0px' }
+        );
+        io.observe(section);
+      }
     }
+
+    /* Pause while a finger/mouse is pressing on a row (touch friendly) */
+    section.querySelectorAll<HTMLElement>('[data-gm-row]').forEach((row) => {
+      const track = row.querySelector<HTMLElement>('[data-gm-track]');
+      if (!track) return;
+      const pause = () => { track.style.animationPlayState = 'paused'; };
+      const resume = () => { track.style.animationPlayState = ''; };
+      row.addEventListener('pointerdown', pause);
+      row.addEventListener('pointerup', resume);
+      row.addEventListener('pointercancel', resume);
+      row.addEventListener('pointerleave', resume);
+    });
   }
 </script>
 
@@ -179,9 +167,13 @@ const rowB = [13, 32, 2, 17, 30, 8, 34, 22, 39, 6].map((i) => gallery[i]);
   .gm-track {
     display: flex;
     width: max-content;
-    animation: gmMove calc(var(--dur, 64s) / var(--gm-rate, 1)) linear infinite;
+    animation: gmMove var(--dur, 64s) linear infinite;
+    animation-play-state: paused;
+  }
+
+  .ghome.is-inview .gm-track {
     will-change: transform;
-    transform: rotateX(var(--gm-skew, 0deg));
+    animation-play-state: running;
   }
 
   .gm-track--rev {
@@ -266,10 +258,10 @@ const rowB = [13, 32, 2, 17, 30, 8, 34, 22, 39, 6].map((i) => gallery[i]);
 
   @keyframes gmMove {
     from {
-      transform: translate3d(0, 0, 0) rotateX(var(--gm-skew, 0deg));
+      transform: translate3d(0, 0, 0);
     }
     to {
-      transform: translate3d(-50%, 0, 0) rotateX(var(--gm-skew, 0deg));
+      transform: translate3d(-50%, 0, 0);
     }
   }
 
@@ -312,6 +304,11 @@ const rowB = [13, 32, 2, 17, 30, 8, 34, 22, 39, 6].map((i) => gallery[i]);
     .gm-item {
       border-radius: 14px;
     }
+
+    /* Phones: single lightweight row */
+    .gh-marquee .gm-row:nth-child(2) {
+      display: none;
+    }
   }
 
   @media (max-width: 640px) {
@@ -337,7 +334,7 @@ const rowB = [13, 32, 2, 17, 30, 8, 34, 22, 39, 6].map((i) => gallery[i]);
       font-size: 0.92rem;
     }
 
-    .gm-marquee {
+    .gh-marquee {
       gap: 8px;
     }
 
@@ -363,6 +360,21 @@ const rowB = [13, 32, 2, 17, 30, 8, 34, 22, 39, 6].map((i) => gallery[i]);
     .gh-tip {
       font-size: 0.58rem;
       letter-spacing: 0.1em;
+    }
+  }
+
+  @media (hover: none) {
+    .gm-item:hover {
+      transform: none;
+    }
+
+    .gm-item:hover img {
+      transform: none;
+      filter: saturate(0.9);
+    }
+
+    .gm-item:hover::after {
+      opacity: 0;
     }
   }
 

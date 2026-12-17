@@ -69,6 +69,7 @@ const aboutLinks = [
         </li>
         <li><a href="/programs" class:list={['nav-link', { active: isActive('/programs') }]}>Programs</a></li>
         <li><a href="/services" class:list={['nav-link', { active: isActive('/services') }]}>Services</a></li>
+        <li><a href="/membership" class:list={['nav-link', { active: isActive('/membership') }]}>Membership</a></li>
         <li>
           <details class="nav-drop">
             <summary class:list={['nav-link', { active: isActive('/district-info') }]}>
@@ -92,14 +93,14 @@ const aboutLinks = [
         <a href={site.dashboard} class="nav-login" target="_blank" rel="noopener">
           <Icon name="users" size={16} /> Login
         </a>
-        <a href="/donate" class="btn btn-gold btn-sm">Donate Now <Icon name="heart" size={15} /></a>
+        <a href="/donate" class="btn btn-gold btn-sm" data-donate-open>Donate Now <Icon name="heart" size={15} /></a>
       </div>
 
       <div class="mobile-actions">
         <a href={site.dashboard} class="btn btn-outline btn-sm" target="_blank" rel="noopener"
-          ><Icon name="users" size={16} /> Member Login</a
+          ><Icon name="users" size={16} /> Login</a
         >
-        <a href="/donate" class="btn btn-gold btn-sm">Donate Now <Icon name="heart" size={16} /></a>
+        <a href="/donate" class="btn btn-gold btn-sm" data-donate-open>Donate Now <Icon name="heart" size={16} /></a>
       </div>
     </nav>
   </div>

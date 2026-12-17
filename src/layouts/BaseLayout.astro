@@ -2,6 +2,8 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import DonateModal from '../components/DonateModal.astro';
+import MobileActionBar from '../components/MobileActionBar.astro';
 import { site } from '../data/site';
 
 interface Props {
@@ -84,6 +86,8 @@ const jsonLd = {
       <slot />
     </main>
     <Footer />
+    <DonateModal />
+    <MobileActionBar />
     <div class="grain" aria-hidden="true"></div>
 
     <script>

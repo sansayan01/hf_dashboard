@@ -572,6 +572,30 @@ p {
   border: 0;
 }
 
+/* Phone-first tuning: tighter rhythm + comfortable tap targets */
+@media (max-width: 640px) {
+  .section {
+    padding-block: 56px;
+  }
+
+  .section--tight {
+    padding-block: 40px;
+  }
+
+  .section-title {
+    font-size: clamp(1.85rem, 8.5vw, 2.35rem);
+    margin-top: 12px;
+  }
+
+  .btn {
+    min-height: 50px;
+  }
+
+  .btn-sm {
+    min-height: 44px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

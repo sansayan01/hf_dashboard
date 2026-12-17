@@ -1,0 +1,452 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+
+const benefits = [
+  {
+    icon: 'pill',
+    title: 'Medicine',
+    badge: 'Up to 25% OFF',
+    text: 'Up to 25% discount on medicines at affiliated pharmacy counters.',
+  },
+  {
+    icon: 'vial',
+    title: 'Pathology',
+    badge: 'Up to 30% OFF',
+    text: 'Up to 30% discount on pathology and blood tests.',
+  },
+  {
+    icon: 'hospital-cross',
+    title: 'Hospital Services',
+    badge: 'Big Savings',
+    text: 'Large discounts on various hospital services and procedures.',
+  },
+  {
+    icon: 'globe',
+    title: 'Free Registration',
+    badge: '₹0 Fee',
+    text: 'Free registration at any hospital in any state — including Bangalore & Hyderabad.',
+  },
+  {
+    icon: 'car',
+    title: 'Free Pickup & Drop',
+    badge: 'No Charge',
+    text: 'Free patient pickup and drop during admission or operation-theatre time.',
+  },
+  {
+    icon: 'stethoscope',
+    title: 'Free Doctor Service',
+    badge: 'Included',
+    text: 'Free doctor consultations and routine checkups for members.',
+  },
+  {
+    icon: 'users',
+    title: 'Bangalore Doctor Service',
+    badge: 'Specialist Access',
+    text: 'Access to high-profile Bangalore specialist doctor consultations.',
+  },
+  {
+    icon: 'heart-pulse',
+    title: 'Patient Care Unit',
+    badge: '24×7 Support',
+    text: 'Regular follow-ups and round-the-clock support for every member.',
+  },
+  {
+    icon: 'clipboard-check',
+    title: 'Health Checkups',
+    badge: 'Scheduled',
+    text: 'Scheduled health checkups and medical services for members.',
+  },
+];
+---
+
+<BaseLayout
+  title="Health Membership"
+  description="Humanity Foundation Health Membership Card — discounts on medicine and pathology, free registration, free pickup & drop, free doctor service, specialist consultations and 24x7 patient care. Become a Premium Health Member today."
+>
+  <PageHero
+    eyebrow="Health Membership Card"
+    title="One card, nine ways"
+    accent="we care for you."
+    lead="The HF Health Membership brings affordable healthcare to every family — discounts on medicine, pathology and hospital services, plus free doctor consultations and round-the-clock patient care."
+    crumbs={[{ label: 'Membership' }]}
+  />
+
+  <!-- Card highlight -->
+  <section class="section">
+    <div class="container">
+      <div class="card-highlight" data-reveal>
+        <div class="ch-left">
+          <span class="eyebrow">Premium Health Member</span>
+          <h2 class="section-title">The <em>HF Health Membership Card.</em></h2>
+          <p class="ch-text">
+            A single membership card that opens the door to affordable treatment at our network of affiliated
+            hospitals, pathology labs and pharmacies — in West Bengal and across states, all the way to Bangalore
+            and Hyderabad.
+          </p>
+          <ul class="ch-facts">
+            <li><Icon name="badge" size={17} /> Valid for 1 full year — renewable annually</li>
+            <li><Icon name="card" size={17} /> Personal card number with QR verification</li>
+            <li><Icon name="users" size={17} /> For patients and families registered with HF</li>
+          </ul>
+        </div>
+        <div class="ch-right">
+          <div class="discount-tile">
+            <span class="dt-num">25%</span>
+            <span class="dt-label">Off on medicines</span>
+          </div>
+          <div class="discount-tile discount-tile--gold">
+            <span class="dt-num">30%</span>
+            <span class="dt-label">Off on pathology</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Benefits grid -->
+  <section class="section section--cream">
+    <div class="container">
+      <div class="section-head section-head--center" data-reveal>
+        <span class="eyebrow eyebrow--center">Membership Benefits &amp; Facilities</span>
+        <h2 class="section-title">Nine benefits, <em>one membership.</em></h2>
+      </div>
+
+      <div class="benefits-grid">
+        {benefits.map((b, i) => (
+          <article class="benefit-card" data-reveal style={`--d:${(i % 3) * 90}ms`}>
+            <div class="bc-head">
+              <span class="bc-icon"><Icon name={b.icon} size={24} /></span>
+              <span class="bc-badge">{b.badge}</span>
+            </div>
+            <h3>{b.title}</h3>
+            <p>{b.text}</p>
+          </article>
+        ))}
+      </div>
+
+      <p class="terms" data-reveal>
+        <Icon name="shield" size={16} />
+        <strong>Terms &amp; Conditions:</strong> Membership is non-transferable. Present your card at affiliated
+        centres to avail benefits.
+      </p>
+    </div>
+  </section>
+
+  <!-- How to join -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head section-head--center" data-reveal>
+        <span class="eyebrow eyebrow--center">Become a Member</span>
+        <h2 class="section-title">Joining is <em>simple.</em></h2>
+      </div>
+      <div class="steps-grid">
+        <div class="step" data-reveal>
+          <span class="step-num">1</span>
+          <h3>Contact Us</h3>
+          <p>Call {site.phones[0]} or {site.phones[1]} — or visit our Kolkata office at 1, Sen Road, Nagerbazar, Dum Dum, Kolkata 700028 to speak with the membership team.</p>
+        </div>
+        <div class="step" data-reveal style="--d:100ms">
+          <span class="step-num">2</span>
+          <h3>Register Details</h3>
+          <p>Share your basic patient details — our team verifies them and creates your HF membership profile.</p>
+        </div>
+        <div class="step" data-reveal style="--d:200ms">
+          <span class="step-num">3</span>
+          <h3>Get Your Card</h3>
+          <p>Receive your HF Health Membership Card and start using your benefits at affiliated centres right away.</p>
+        </div>
+      </div>
+
+      <div class="apply-cta" data-reveal>
+        <a href="/membership/apply" class="btn btn-gold" data-magnetic="0.18">
+          <Icon name="card" size={18} /> Apply Online — ₹200
+        </a>
+        <p>Fill the form, pay securely via Razorpay and get your Membership ID + card PDF on email instantly.</p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    eyebrow="Health Membership"
+    title="Affordable healthcare starts"
+    accent="with one card."
+    text={`Call ${site.phones[0]} today and become a Premium Health Member — medicine discounts, free consultations and round-the-clock patient care for your whole family.`}
+  />
+</BaseLayout>
+
+<style>
+  /* Card highlight */
+  .card-highlight {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: clamp(30px, 5vw, 64px);
+    align-items: center;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: calc(var(--radius) + 6px);
+    padding: clamp(28px, 4vw, 52px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .ch-text {
+    margin-top: 16px;
+    font-size: 1.02rem;
+    line-height: 1.84;
+    color: var(--muted);
+  }
+
+  .ch-facts {
+    list-style: none;
+    padding: 0;
+    margin: 24px 0 0;
+    display: grid;
+    gap: 12px;
+  }
+
+  .ch-facts li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 0.98rem;
+    color: var(--ink-soft);
+  }
+
+  .ch-facts :global(.icon) {
+    color: var(--emerald-600);
+    flex-shrink: 0;
+  }
+
+  .ch-right {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  .discount-tile {
+    background: var(--navy-800);
+    border-radius: 20px;
+    padding: 30px 20px;
+    text-align: center;
+    color: #fff;
+    display: grid;
+    gap: 6px;
+    align-content: center;
+  }
+
+  .discount-tile--gold {
+    background: var(--gold-500);
+    color: var(--navy-950);
+  }
+
+  .dt-num {
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 4vw, 3.4rem);
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .dt-label {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+
+  /* Benefits grid */
+  .benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+
+  .benefit-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 28px 26px 26px;
+    transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease), border-color 0.3s;
+  }
+
+  .benefit-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-md);
+    border-color: rgba(212, 164, 55, 0.5);
+  }
+
+  .bc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .bc-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    background: var(--cream);
+    color: var(--navy-800);
+    display: grid;
+    place-items: center;
+    transition: background 0.35s, color 0.35s;
+  }
+
+  .benefit-card:hover .bc-icon {
+    background: var(--navy-800);
+    color: var(--gold-400);
+  }
+
+  .bc-badge {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--emerald-700);
+    background: rgba(5, 122, 85, 0.09);
+    border: 1px solid rgba(5, 122, 85, 0.22);
+    border-radius: 999px;
+    padding: 6px 12px;
+    white-space: nowrap;
+  }
+
+  .benefit-card h3 {
+    font-size: 1.18rem;
+  }
+
+  .benefit-card p {
+    margin-top: 10px;
+    font-size: 0.92rem;
+    line-height: 1.75;
+    color: var(--muted);
+  }
+
+  .terms {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 34px auto 0;
+    max-width: 760px;
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 20px;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  .terms :global(.icon) {
+    color: var(--emerald-600);
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+
+  .terms strong {
+    color: var(--ink);
+  }
+
+  /* Steps */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+
+  .step {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 30px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .step::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold-400), var(--gold-600));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .step:hover::after {
+    opacity: 1;
+  }
+
+  .step-num {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--navy-800);
+    color: var(--gold-400);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.1rem;
+    margin-bottom: 18px;
+  }
+
+  .step h3 {
+    font-size: 1.15rem;
+  }
+
+  .step p {
+    margin-top: 10px;
+    font-size: 0.92rem;
+    line-height: 1.75;
+    color: var(--muted);
+  }
+
+  /* Apply online CTA */
+  .apply-cta {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    margin-top: 36px;
+    text-align: center;
+  }
+
+  .apply-cta p {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--muted);
+    max-width: 520px;
+  }
+
+  @media (max-width: 960px) {
+    .card-highlight {
+      grid-template-columns: 1fr;
+    }
+
+    .benefits-grid,
+    .steps-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 680px) {
+    .benefits-grid,
+    .steps-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .ch-right {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

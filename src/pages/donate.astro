@@ -59,10 +59,45 @@ const tiers = [
         <p class="desk-lead">Our team will guide you through the donation and share your 80G receipt.</p>
 
         <ol class="desk-steps">
-          <li><span>1</span> Call or message our donation desk</li>
-          <li><span>2</span> Choose an amount that feels right for you</li>
+          <li><span>1</span> Choose an amount that feels right for you</li>
+          <li><span>2</span> Pay securely online via Razorpay</li>
           <li><span>3</span> Receive your donation receipt (80G eligible)</li>
         </ol>
+
+        <form id="donate-form" class="donate-form" novalidate>
+          <div class="amt-chips" role="group" aria-label="Donation amount">
+            <button type="button" class="amt-chip" data-amount="500">₹500</button>
+            <button type="button" class="amt-chip active" data-amount="1000">₹1,000</button>
+            <button type="button" class="amt-chip" data-amount="2500">₹2,500</button>
+            <button type="button" class="amt-chip" data-amount="5000">₹5,000</button>
+          </div>
+
+          <label class="donate-field">
+            <span>Amount (₹)</span>
+            <input id="donate-amount" type="number" min="10" step="1" value="1000" inputmode="numeric" required />
+          </label>
+
+          <div class="donate-row">
+            <label class="donate-field">
+              <span>Your name</span>
+              <input id="donate-name" type="text" autocomplete="name" placeholder="Full name" />
+            </label>
+            <label class="donate-field">
+              <span>Phone</span>
+              <input id="donate-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="10-digit mobile" />
+            </label>
+          </div>
+
+          <label class="donate-field">
+            <span>Email (for receipt)</span>
+            <input id="donate-email" type="email" autocomplete="email" placeholder="you@example.com" />
+          </label>
+
+          <button type="submit" id="donate-pay-btn" class="btn btn-gold donate-pay">
+            <Icon name="heart" size={17} /> Donate securely via Razorpay
+          </button>
+          <p id="donate-status" class="donate-status" role="status" aria-live="polite"></p>
+        </form>
 
         <div class="desk-actions">
           <a href={`tel:${site.phoneLinks[0]}`} class="btn btn-gold"><Icon name="phone" size={17} /> {site.phones[0]}</a>
@@ -71,8 +106,8 @@ const tiers = [
         </div>
 
         <p class="desk-note">
-          <Icon name="sparkle" size={15} /> Secure online payment options are coming soon. Until then, please
-          contact our team to donate.
+          <Icon name="shield" size={15} /> Payments are processed securely by Razorpay — UPI, cards &
+          netbanking accepted. Prefer to talk first? Please contact our team.
         </p>
       </aside>
     </div>
@@ -89,7 +124,7 @@ const tiers = [
 
       <div class="tier-grid">
         {tiers.map((t, i) => (
-          <div class="tier-card" data-reveal style={`--d:${i * 80}ms`}>
+          <div class="tier-card" data-reveal data-amount={t.amount.replace(/[^0-9]/g, '')} style={`--d:${i * 80}ms`}>
             <strong>{t.amount}</strong>
             <p>{t.label}</p>
             <span class="tier-heart"><Icon name="heart" size={16} /></span>
@@ -136,6 +171,166 @@ const tiers = [
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  const DONATE_API = 'https://dashboard.hforg.in/api/donations';
+
+  function loadRazorpayCheckout() {
+    return new Promise((resolve, reject) => {
+      const win = window as unknown as Record<string, unknown>;
+      if (win.Razorpay) {
+        resolve(true);
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.onload = () => resolve(true);
+      script.onerror = () => reject(new Error('Payment gateway could not be loaded. Please check your connection and try again.'));
+      document.body.appendChild(script);
+    });
+  }
+
+  const amountInput = document.getElementById('donate-amount') as HTMLInputElement | null;
+  const nameInput = document.getElementById('donate-name') as HTMLInputElement | null;
+  const emailInput = document.getElementById('donate-email') as HTMLInputElement | null;
+  const phoneInput = document.getElementById('donate-phone') as HTMLInputElement | null;
+  const payBtn = document.getElementById('donate-pay-btn') as HTMLButtonElement | null;
+  const statusEl = document.getElementById('donate-status');
+  const chips = Array.from(document.querySelectorAll('.amt-chip')) as HTMLElement[];
+
+  function setStatus(text: string, kind: string) {
+    if (!statusEl) return;
+    statusEl.textContent = text;
+    statusEl.className = 'donate-status' + (kind ? ' is-' + kind : '');
+  }
+
+  function syncChips() {
+    const val = amountInput ? amountInput.value.trim() : '';
+    chips.forEach((chip) => chip.classList.toggle('active', chip.dataset.amount === val));
+  }
+
+  function setAmount(value: string) {
+    if (amountInput) amountInput.value = value;
+    syncChips();
+  }
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => setAmount(chip.dataset.amount || ''));
+  });
+
+  if (amountInput) amountInput.addEventListener('input', syncChips);
+
+  document.querySelectorAll('.tier-card[data-amount]').forEach((card) => {
+    (card as HTMLElement).style.cursor = 'pointer';
+    card.addEventListener('click', () => {
+      setAmount((card as HTMLElement).dataset.amount || '');
+      const form = document.getElementById('donate-form');
+      if (form) form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  });
+
+  const form = document.getElementById('donate-form') as HTMLFormElement | null;
+  if (form) {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      setStatus('', '');
+
+      const amount = amountInput ? parseFloat(amountInput.value) : NaN;
+      if (!amount || amount < 10) {
+        setStatus('Please enter a donation amount of at least ₹10.', 'err');
+        if (amountInput) amountInput.focus();
+        return;
+      }
+
+      const name = nameInput ? nameInput.value.trim() : '';
+      const email = emailInput ? emailInput.value.trim() : '';
+      const phone = phoneInput ? phoneInput.value.trim() : '';
+
+      if (phone && !/^[0-9+ -]{10,15}$/.test(phone)) {
+        setStatus('Please enter a valid phone number, or leave it blank.', 'err');
+        if (phoneInput) phoneInput.focus();
+        return;
+      }
+      if (email && !/^\S+@\S+\.\S+$/.test(email)) {
+        setStatus('Please enter a valid email for your receipt, or leave it blank.', 'err');
+        if (emailInput) emailInput.focus();
+        return;
+      }
+
+      if (payBtn) {
+        payBtn.disabled = true;
+        payBtn.textContent = 'Opening secure payment…';
+      }
+      setStatus('Opening secure payment…', '');
+
+      try {
+        const orderRes = await fetch(DONATE_API + '/order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ amount, name: name || null, email: email || null, phone: phone || null }),
+        });
+        const order = await orderRes.json().catch(() => ({} as Record<string, unknown>));
+        if (!orderRes.ok) {
+          throw new Error(String(order.message || 'Could not start the payment. Please try again.'));
+        }
+
+        await loadRazorpayCheckout();
+        const RazorpayCtor = (window as unknown as Record<string, new (options: unknown) => {
+          open: () => void;
+          on: (event: string, handler: () => void) => void;
+        }>).Razorpay;
+
+        await new Promise<void>((resolve, reject) => {
+          const rzp = new RazorpayCtor({
+            key: order.key_id,
+            order_id: order.order_id,
+            amount: order.amount,
+            currency: order.currency || 'INR',
+            name: 'Humanity Foundation',
+            description: 'Donation to Humanity Foundation',
+            prefill: { name, email, contact: phone },
+            theme: { color: '#0a0f24' },
+            handler: async (resp: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
+              try {
+                const verifyRes = await fetch(DONATE_API + '/verify', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                  body: JSON.stringify({
+                    razorpay_order_id: resp.razorpay_order_id,
+                    razorpay_payment_id: resp.razorpay_payment_id,
+                    razorpay_signature: resp.razorpay_signature,
+                  }),
+                });
+                const verified = await verifyRes.json().catch(() => ({} as Record<string, unknown>));
+                if (!verifyRes.ok) {
+                  throw new Error(String(verified.message || 'Payment verification failed.'));
+                }
+                resolve();
+              } catch (err) {
+                reject(err instanceof Error ? err : new Error('Payment verification failed.'));
+              }
+            },
+            modal: {
+              ondismiss: () => reject(new Error('Payment cancelled. You have not been charged.')),
+            },
+          });
+          rzp.on('payment.failed', () => reject(new Error('Payment failed. Please try again or contact our donation desk.')));
+          rzp.open();
+        });
+
+        setStatus('Thank you! Your donation has been received. A receipt will be shared by our team (80G eligible).', 'ok');
+        setAmount('1000');
+      } catch (err) {
+        setStatus(err instanceof Error ? err.message : 'Something went wrong. Please try again or contact our donation desk.', 'err');
+      } finally {
+        if (payBtn) {
+          payBtn.disabled = false;
+          payBtn.innerHTML = 'Donate securely via Razorpay';
+        }
+      }
+    });
+  }
+</script>
 
 <style>
   .give-grid {
@@ -392,6 +587,122 @@ const tiers = [
     font-size: 0.92rem;
     line-height: 1.72;
     color: var(--muted);
+  }
+
+  /* Razorpay donation form */
+  .donate-form {
+    display: grid;
+    gap: 12px;
+    margin-top: 22px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .amt-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .amt-chip {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.85);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all 0.25s var(--ease);
+  }
+
+  .amt-chip:hover {
+    border-color: rgba(240, 190, 88, 0.6);
+    transform: translateY(-1px);
+  }
+
+  .amt-chip.active {
+    background: var(--gold-500);
+    border-color: var(--gold-500);
+    color: var(--navy-950);
+  }
+
+  .donate-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .donate-field {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .donate-field span {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  .donate-field input {
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    font-size: 0.92rem;
+    font-family: var(--font-body);
+    outline: none;
+    transition: border-color 0.25s, background 0.25s;
+  }
+
+  .donate-field input:focus {
+    border-color: rgba(240, 190, 88, 0.7);
+    background: rgba(255, 255, 255, 0.09);
+  }
+
+  .donate-field input::placeholder {
+    color: rgba(255, 255, 255, 0.35);
+  }
+
+  .donate-pay {
+    justify-content: center;
+    width: 100%;
+    margin-top: 2px;
+  }
+
+  .donate-pay:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+
+  .donate-status {
+    min-height: 1.2em;
+    font-size: 0.86rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .donate-status.is-ok {
+    color: #7ee2b8;
+    font-weight: 600;
+  }
+
+  .donate-status.is-err {
+    color: #fda4a4;
+  }
+
+  @media (max-width: 380px) {
+    .donate-row {
+      grid-template-columns: 1fr;
+    }
   }
 
   @media (max-width: 980px) {

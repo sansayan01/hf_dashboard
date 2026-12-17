@@ -13,10 +13,10 @@ export const certifications: Certification[] = [
   {
     title: 'Form 80G',
     subtitle: 'Income-tax exemption for donations',
-    file: '/docs/80g.pdf',
+    file: '/docs/form-12a.pdf',
     icon: 'shield',
     pages: 2,
-    slug: '80g',
+    slug: 'form-12a',
   },
   {
     title: 'Darpan Certificate',
@@ -37,10 +37,10 @@ export const certifications: Certification[] = [
   {
     title: 'Form 12A',
     subtitle: 'Income-tax registration for the trust',
-    file: '/docs/form-12a.pdf',
+    file: '/docs/80g.pdf',
     icon: 'file',
     pages: 2,
-    slug: 'form-12a',
+    slug: '80g',
   },
   {
     title: 'PAN Card',

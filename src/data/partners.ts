@@ -14,11 +14,11 @@ export const partners: Partner[] = [
       'Suvida birth control pill, the flagship brand of Eskag, is primarily used as a method of preventing pregnancy. Suvida is a combined 28 days oral contraceptive pill consisting of 21 low-dose hormonal pills and 7 iron tablets. Together with Suvida, Humanity Foundation conducts health awareness camps across its project districts.',
   },
   {
-    name: 'DBS Bank',
+    name: 'Kotak Mahindra Bank',
     category: 'Banking & Financial Inclusion',
-    logo: '/images/partner-1.png',
+    logo: '/images/partner-kotak.svg',
     description:
-      'DBS Bank supports our financial inclusion efforts, helping communities learn about banking facilities, savings and livelihood opportunities.',
+      'Kotak Mahindra Bank supports our financial inclusion efforts, helping communities learn about banking facilities, savings and livelihood opportunities.',
   },
   {
     name: 'Dr Lal PathLabs',

@@ -1,0 +1,96 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+
+/* Pages with their own primary form don't need the quick bar */
+const path = Astro.url.pathname;
+const hideBar = path.startsWith('/donate') || path.startsWith('/membership/apply');
+---
+
+<!-- Sticky mobile action bar: Donate / Join / WhatsApp (hidden on larger screens) -->
+{!hideBar && (
+<nav class="mab" aria-label="Quick actions">
+  <a href="/donate" class="mab-btn mab-btn--gold" data-donate-open>
+    <Icon name="heart" size={18} /> Donate
+  </a>
+  <a href="/membership/apply" class="mab-btn mab-btn--navy">
+    <Icon name="card" size={18} /> Join · ₹200
+  </a>
+  <a href={site.whatsappChannel} class="mab-btn mab-btn--ghost" target="_blank" rel="noopener" aria-label="WhatsApp channel">
+    <Icon name="whatsapp" size={18} /> WhatsApp
+  </a>
+</nav>
+)}
+
+<style>
+  .mab {
+    display: none;
+  }
+
+  @media (max-width: 860px) {
+    :global(body) {
+      padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .mab {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 900;
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+      background: rgba(251, 250, 246, 0.92);
+      backdrop-filter: blur(16px) saturate(1.4);
+      -webkit-backdrop-filter: blur(16px) saturate(1.4);
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -12px 30px -18px rgba(6, 9, 23, 0.35);
+    }
+
+    .mab-btn {
+      flex: 1 1 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 46px;
+      padding: 0.65rem 0.5rem;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      transition: transform 0.25s var(--ease), background 0.25s;
+    }
+
+    .mab-btn:active {
+      transform: scale(0.97);
+    }
+
+    .mab-btn--gold {
+      background: var(--gold-500);
+      color: var(--ink);
+      box-shadow: 0 12px 24px -12px rgba(224, 165, 46, 0.8);
+    }
+
+    .mab-btn--navy {
+      background: var(--navy-900);
+      color: #fff;
+    }
+
+    .mab-btn--ghost {
+      border: 1.5px solid var(--line-strong);
+      color: var(--ink);
+      background: transparent;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .mab-btn {
+      font-size: 0.8rem;
+      gap: 5px;
+    }
+  }
+</style>

@@ -8,6 +8,7 @@ const quickLinks = [
   { href: '/about', label: 'About Us' },
   { href: '/programs', label: 'Programs' },
   { href: '/services', label: 'Services' },
+  { href: '/membership', label: 'Health Membership' },
   { href: '/gallery', label: 'Gallery' },
   { href: '/partners', label: 'Our Partners' },
   { href: '/certifications', label: 'Certifications' },
@@ -53,7 +54,7 @@ const workLinks = [
         <h4>Our Work</h4>
         <ul>
           {workLinks.map((l) => (
-            <li><a href={l.href}>{l.label}</a></li>
+            <li><a href={l.href} data-donate-open={l.href === '/donate' ? true : undefined}>{l.label}</a></li>
           ))}
           {districts.slice(0, 4).map((d) => (
             <li><a href={`/district-info/${d.slug}`}>{d.short}</a></li>
@@ -332,10 +333,55 @@ const workLinks = [
     }
   }
 
-  @media (max-width: 560px) {
+  @media (max-width: 760px) {
+    .site-footer {
+      padding-top: 56px;
+    }
+
     .footer-top {
-      grid-template-columns: 1fr;
-      gap: 36px;
+      grid-template-columns: 1fr 1fr;
+      gap: 34px 28px;
+      padding-bottom: 40px;
+    }
+
+    .footer-brand {
+      grid-column: 1 / -1;
+      text-align: center;
+    }
+
+    .footer-lockup {
+      justify-content: center;
+    }
+
+    .footer-about {
+      margin-inline: auto;
+    }
+
+    .footer-contact {
+      grid-column: 1 / -1;
+    }
+
+    .footer-contact ul {
+      max-width: 420px;
+      margin-inline: auto;
+    }
+
+    .footer-cta {
+      display: flex;
+      justify-content: center;
+    }
+
+    .footer-cta .btn {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .footer-col h4 {
+      margin-bottom: 16px;
+    }
+
+    .footer-col ul {
+      gap: 10px;
     }
 
     .footer-bottom {
@@ -343,15 +389,18 @@ const workLinks = [
       text-align: center;
     }
 
+    .footer-bottom-links {
+      justify-content: center;
+    }
+
     .footer-mark {
       margin-inline: 0;
     }
 
     .footer-mark span {
-      font-size: clamp(1.5rem, 8.2vw, 3rem);
+      font-size: clamp(1.3rem, 6.2vw, 1.9rem);
       letter-spacing: -0.04em;
-      white-space: normal;
-      word-break: keep-all;
+      white-space: nowrap;
     }
   }
 

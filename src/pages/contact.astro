@@ -23,6 +23,20 @@ const mapSrc =
   />
 
   <section class="section">
+    <div class="container">
+      <div class="quick-tiles">
+        <a class="quick-tile" href={`tel:${site.phoneLinks[0]}`}>
+          <Icon name="phone" size={20} /> Call Us
+        </a>
+        <a class="quick-tile" href={site.whatsappChannel} target="_blank" rel="noopener">
+          <Icon name="whatsapp" size={20} /> WhatsApp
+        </a>
+        <a class="quick-tile" href={`mailto:${site.email}`}>
+          <Icon name="mail" size={20} /> Email
+        </a>
+      </div>
+    </div>
+
     <div class="container contact-grid">
       <!-- Info column -->
       <div class="contact-info" data-reveal>
@@ -149,22 +163,79 @@ const mapSrc =
 </BaseLayout>
 
 <script>
+  const banner = document.getElementById('statusBanner');
+  const showBanner = (ok: boolean) => {
+    if (!banner) return;
+    banner.hidden = false;
+    banner.className = 'status-banner ' + (ok ? 'ok' : 'err');
+    banner.textContent = ok
+      ? 'Thank you! Your message has been sent. Our team will get back to you soon.'
+      : 'Sorry, your message could not be sent. Please call us or email info@hforg.in directly.';
+  };
+
   const params = new URLSearchParams(window.location.search);
   const status = params.get('status');
-  const banner = document.getElementById('statusBanner');
-  if (banner && status) {
-    banner.hidden = false;
-    if (status === 'sent') {
-      banner.className = 'status-banner ok';
-      banner.textContent = 'Thank you! Your message has been sent. Our team will get back to you soon.';
-    } else {
-      banner.className = 'status-banner err';
-      banner.textContent = 'Sorry, your message could not be sent. Please call us or email info@hforg.in directly.';
+  if (status) showBanner(status === 'sent');
+
+  /* AJAX submit — no page reload; contact.php redirects with ?status= */
+  const contactForm = document.getElementById('contactForm') as HTMLFormElement | null;
+  contactForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = contactForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const original = btn?.innerHTML ?? '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+    try {
+      const res = await fetch(contactForm.action, {
+        method: 'POST',
+        body: new FormData(contactForm),
+        credentials: 'same-origin',
+      });
+      const finalStatus = new URLSearchParams(new URL(res.url).search).get('status');
+      const ok = finalStatus ? finalStatus === 'sent' : res.ok;
+      showBanner(ok);
+      if (ok) contactForm.reset();
+    } catch {
+      showBanner(false);
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerHTML = original; }
     }
-  }
+  });
 </script>
 
 <style>
+  .quick-tiles {
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .quick-tiles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .quick-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      padding: 16px 8px;
+      border-radius: 18px;
+      background: #fff;
+      border: 1px solid var(--line);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .quick-tile :global(.icon) {
+      color: var(--gold-600);
+    }
+  }
+
   .contact-grid {
     display: grid;
     grid-template-columns: 0.9fr 1.1fr;

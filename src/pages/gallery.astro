@@ -62,6 +62,10 @@ const counts = {
           </button>
         ))}
       </div>
+
+      <div class="gallery-more" id="galleryMore">
+        <button type="button" class="btn btn-outline" id="galleryMoreBtn">Load more photos</button>
+      </div>
     </div>
   </section>
 
@@ -88,25 +92,48 @@ const counts = {
   const items = Array.from(document.querySelectorAll<HTMLButtonElement>('.g-item'));
   const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-btn'));
   const countEl = document.getElementById('galleryCount');
+  const moreWrap = document.getElementById('galleryMore');
+  const moreBtn = document.getElementById('galleryMoreBtn');
+  const PAGE = 18;
+  let activeFilter = 'all';
+  let shown = PAGE;
   let visible: HTMLButtonElement[] = [...items];
+
+  const applyVisibility = () => {
+    let seen = 0;
+    let totalFiltered = 0;
+    items.forEach((el) => {
+      const inFilter = activeFilter === 'all' || el.dataset.category === activeFilter;
+      if (inFilter) totalFiltered++;
+      const show = inFilter && seen < shown;
+      if (inFilter) seen++;
+      el.hidden = !show;
+      el.classList.toggle('is-visible', show);
+    });
+    visible = items.filter((el) => !el.hidden);
+    if (countEl) countEl.textContent = `${visible.length} of ${totalFiltered} photos`;
+    if (moreWrap) moreWrap.style.display = visible.length < totalFiltered ? 'flex' : 'none';
+  };
 
   filterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const f = btn.dataset.filter || 'all';
+      activeFilter = btn.dataset.filter || 'all';
+      shown = PAGE;
       filterBtns.forEach((b) => {
         const on = b === btn;
         b.classList.toggle('active', on);
         b.setAttribute('aria-pressed', String(on));
       });
-      visible = items.filter((el) => f === 'all' || el.dataset.category === f);
-      items.forEach((el) => {
-        const show = visible.includes(el);
-        el.hidden = !show;
-        el.classList.toggle('is-visible', show);
-      });
-      if (countEl) countEl.textContent = `${visible.length} photo${visible.length === 1 ? '' : 's'}`;
+      applyVisibility();
     });
   });
+
+  moreBtn?.addEventListener('click', () => {
+    shown += PAGE;
+    applyVisibility();
+  });
+
+  applyVisibility();
 
   const lb = document.getElementById('lightbox')!;
   const lbImg = document.getElementById('lbImg') as HTMLImageElement;
@@ -223,6 +250,12 @@ const counts = {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 16px;
+  }
+
+  .gallery-more {
+    display: flex;
+    justify-content: center;
+    margin-top: 30px;
   }
 
   .g-item {

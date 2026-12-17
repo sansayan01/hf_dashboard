@@ -39,7 +39,8 @@ const hasLists = (d.hospitals?.length ?? 0) > 0 || (d.labs?.length ?? 0) > 0;
 >
   <PageHero
     eyebrow="District Info"
-    title={d.name}
+    title={d.slug === 'burdwan' ? 'Bardhaman' : d.short}
+    accent={d.slug === 'burdwan' ? '(Purba Bardhaman)' : d.name !== d.short ? d.name.replace(d.short, '').trim() : undefined}
     lead={d.summary}
     crumbs={[{ label: 'District Info', href: '/district-info' }, { label: d.short }]}
   />
@@ -56,7 +57,7 @@ const hasLists = (d.hospitals?.length ?? 0) > 0 || (d.labs?.length ?? 0) > 0;
           </p>
           <div class="up-actions">
             <a href="/contact" class="btn btn-navy">Contact Us <Icon name="arrow-right" size={17} /></a>
-            <a href="/donate" class="btn btn-outline">Support Our Mission</a>
+            <a href="/donate" class="btn btn-outline" data-donate-open>Support Our Mission</a>
           </div>
         </div>
       ) : (

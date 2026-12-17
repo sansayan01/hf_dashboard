@@ -35,7 +35,7 @@ const {
     <h2 data-split>{title} <em>{accent}</em></h2>
     <p>{text}</p>
     <div class="cta-actions">
-      <a href={primaryHref} class="btn btn-gold" data-magnetic="0.2">{primaryLabel} <Icon name="heart" size={17} /></a>
+      <a href={primaryHref} class="btn btn-gold" data-magnetic="0.2" data-donate-open={primaryHref === '/donate' ? true : undefined}>{primaryLabel} <Icon name="heart" size={17} /></a>
       <a href={secondaryHref} class="btn btn-ghost" data-magnetic="0.12">{secondaryLabel} <Icon name="arrow-right" size={17} /></a>
     </div>
     <span class="cta-orbit" aria-hidden="true"></span>

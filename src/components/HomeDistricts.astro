@@ -1,6 +1,18 @@
 ---
 import Icon from './Icon.astro';
 import { districts } from '../data/districts';
+
+/* Schematic node positions on the West Bengal silhouette (percentages) */
+const nodePos: Record<string, { x: string; y: string }> = {
+  malda: { x: '63%', y: '12%' },
+  murshidabad: { x: '62%', y: '29%' },
+  birbhum: { x: '36%', y: '29%' },
+  nadia: { x: '61%', y: '47%' },
+  burdwan: { x: '35%', y: '47%' },
+  bankura: { x: '29%', y: '64%' },
+  'north-24-parganas': { x: '68%', y: '64%' },
+  'south-24-parganas': { x: '64%', y: '83%' },
+};
 ---
 
 <section class="dhome">
@@ -15,7 +27,31 @@ import { districts } from '../data/districts';
       </a>
     </div>
 
-    <div class="dh-grid">
+    <div class="dh-wrap">
+      <aside class="dh-map" data-reveal="left" aria-label="Schematic map of our districts in West Bengal">
+        <div class="dh-map-head">
+          <span>West Bengal</span>
+          <small>Schematic — tap a district</small>
+        </div>
+        <div class="dh-map-stage">
+          <svg class="dh-map-svg" viewBox="55 140 290 360" aria-hidden="true" focusable="false">
+            <path d="M168,12 L208,18 L234,42 L264,54 L302,68 L332,94 L340,122 L320,152 L302,170 L290,206 L302,246 L288,300 L294,350 L280,396 L288,432 L242,456 L188,470 L142,456 L106,426 L96,386 L110,330 L120,286 L106,240 L128,214 L152,184 L160,140 L152,96 L160,52 Z" />
+          </svg>
+          {districts.map((d) => (
+            <a
+              href={`/district-info/${d.slug}`}
+              class:list={['dh-node', { 'is-hq': d.slug === 'burdwan', 'is-soon': d.status === 'upcoming' }]}
+              style={`--x:${nodePos[d.slug]?.x ?? '50%'};--y:${nodePos[d.slug]?.y ?? '50%'}`}
+              aria-label={`${d.name} — view district`}
+            >
+              <i aria-hidden="true"></i><span>{d.short}</span>
+            </a>
+          ))}
+        </div>
+        <p class="dh-map-foot"><i class="dh-map-dot dh-map-dot--hq" aria-hidden="true"></i> Headquarters · Purba Bardhaman</p>
+      </aside>
+
+      <div class="dh-grid">
       {districts.map((d, i) => (
         <a
           href={`/district-info/${d.slug}`}
@@ -52,6 +88,7 @@ import { districts } from '../data/districts';
           </div>
         </a>
       ))}
+      </div>
     </div>
   </div>
 </section>
@@ -91,10 +128,158 @@ import { districts } from '../data/districts';
     line-height: 0.9;
   }
 
+  .dh-wrap {
+    display: grid;
+    grid-template-columns: minmax(300px, 400px) 1fr;
+    gap: clamp(20px, 3vw, 40px);
+    align-items: start;
+  }
+
   .dh-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: clamp(12px, 1.4vw, 18px);
+  }
+
+  /* Schematic district map */
+  .dh-map {
+    position: sticky;
+    top: 104px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    padding: 20px 20px 16px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .dh-map-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .dh-map-head span {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .dh-map-head small {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .dh-map-stage {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    margin-top: 8px;
+  }
+
+  .dh-map-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .dh-map-svg path {
+    fill: var(--cream-deep);
+    stroke: rgba(11, 14, 26, 0.3);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  .dh-node {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    z-index: 1;
+  }
+
+  .dh-node i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--emerald-600);
+    border: 2px solid var(--paper);
+    box-shadow: 0 2px 8px rgba(11, 14, 26, 0.35);
+    transition: transform 0.3s var(--ease), background 0.3s;
+  }
+
+  .dh-node span {
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(251, 250, 246, 0.92);
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    transition: background 0.3s, color 0.3s;
+  }
+
+  .dh-node:hover i,
+  .dh-node:focus-visible i {
+    transform: scale(1.35);
+    background: var(--gold-500);
+  }
+
+  .dh-node:hover span,
+  .dh-node:focus-visible span {
+    background: var(--navy-900);
+    color: #fff;
+  }
+
+  .dh-node.is-hq i {
+    width: 15px;
+    height: 15px;
+    background: var(--gold-500);
+    box-shadow: 0 0 0 5px rgba(224, 165, 46, 0.28);
+  }
+
+  .dh-node.is-soon i {
+    background: var(--paper);
+    border: 2px dashed var(--gold-600);
+  }
+
+  .dh-map-foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .dh-map-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .dh-map-dot--hq {
+    background: var(--gold-500);
+    box-shadow: 0 0 0 3px rgba(224, 165, 46, 0.25);
   }
 
   .dh-card {
@@ -320,6 +505,17 @@ import { districts } from '../data/districts';
   }
 
   @media (max-width: 1080px) {
+    .dh-wrap {
+      grid-template-columns: 1fr;
+    }
+
+    .dh-map {
+      position: static;
+      width: 100%;
+      max-width: 440px;
+      margin-inline: auto;
+    }
+
     .dh-grid {
       grid-template-columns: repeat(3, 1fr);
     }
@@ -343,6 +539,10 @@ import { districts } from '../data/districts';
 
     .dh-title {
       font-size: clamp(1.8rem, 8.6vw, 2.5rem);
+    }
+
+    .dh-map {
+      max-width: 330px;
     }
   }
 

@@ -21,7 +21,7 @@ import { partners } from '../data/partners';
 
     <div class="ph-grid">
       {partners.map((p, i) => (
-        <article class="ph-card" data-tilt="9" data-reveal style={`--d:${i * 90}ms`}>
+        <article class="ph-card" data-reveal style={`--d:${i * 90}ms`}>
           <span class="ph-glow" aria-hidden="true"></span>
           <div class="ph-top">
             <span class="ph-num">0{i + 1}</span>
@@ -160,6 +160,12 @@ import { partners } from '../data/partners';
     width: auto;
     height: auto;
     object-fit: contain;
+    filter: grayscale(0.85) opacity(0.75);
+    transition: filter 0.35s ease;
+  }
+
+  .ph-card:hover .ph-logo img {
+    filter: none;
   }
 
   .ph-body {

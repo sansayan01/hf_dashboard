@@ -66,13 +66,17 @@ const slides = [
         <span class="ht-line"><span class="ht-word">to Mankind.</span></span>
       </h1>
 
-      <p class="hero-lead">
-        A registered non-government organisation working across West Bengal — bringing healthcare,
-        awareness, financial inclusion and dignity to the last mile.
+      <p
+        class="hero-lead"
+        aria-label="A registered non-government organisation working across West Bengal — bringing healthcare, awareness, financial inclusion and dignity to the last mile."
+      >
+        A registered non-government organisation working across West Bengal — bringing
+        <span class="hero-rotator"><span class="hero-rotator-word" data-hero-rotator aria-hidden="true">healthcare</span></span>
+        to the last mile.
       </p>
 
       <div class="hero-actions">
-        <a href="/donate" class="btn btn-gold btn-hero" data-magnetic="0.24">
+        <a href="/donate" class="btn btn-gold btn-hero" data-magnetic="0.24" data-donate-open>
           <span>Donate Now</span>
           <Icon name="heart" size={18} />
         </a>
@@ -80,6 +84,12 @@ const slides = [
           <span>Explore Our Work</span>
           <Icon name="arrow-right" size={18} />
         </a>
+      </div>
+
+      <div class="hero-chips">
+        <a href="#programmes" class="hero-chip"><Icon name="stethoscope" size={14} /> Health camps</a>
+        <a href="/membership/apply" class="hero-chip"><Icon name="card" size={14} /> Join · ₹200</a>
+        <a href="/contact" class="hero-chip"><Icon name="heart" size={14} /> Volunteer</a>
       </div>
 
       <ul class="hero-trust">
@@ -128,6 +138,14 @@ const slides = [
                   ></button>
                 ))}
               </div>
+              <button type="button" class="dc-arrow dc-arrow--prev" data-hero-prev aria-label="Previous photo">
+                <Icon name="arrow-right" size={16} />
+              </button>
+              <button type="button" class="dc-arrow dc-arrow--next" data-hero-next aria-label="Next photo">
+                <Icon name="arrow-right" size={16} />
+              </button>
+              <span class="dc-swipe-hint" aria-hidden="true">Swipe photos</span>
+              <span class="dc-progress" aria-hidden="true"><i data-hero-progressbar></i></span>
             </div>
           </figure>
 
@@ -169,15 +187,15 @@ const slides = [
             <span class="orbit-core"><Icon name="shield" size={24} /></span>
           </div>
 
-          <div class="deck-chip deck-chip--blocks">
+          <a href="/district-info" class="deck-chip deck-chip--blocks" aria-label="Explore our districts">
             <div class="dc-float dc-float--slow">
               <span class="deck-chip-icon"><Icon name="map-pin" size={18} /></span>
               <div>
-                <strong>{totalBlocks}+ blocks</strong>
+                <strong><span data-hero-count={totalBlocks}>{totalBlocks}</span>+ blocks</strong>
                 <small>8 districts · West Bengal</small>
               </div>
             </div>
-          </div>
+          </a>
 
           <div class="deck-chip deck-chip--vol">
             <div class="dc-float dc-float--slow2">
@@ -223,7 +241,8 @@ const slides = [
         let particles: P[] = [];
 
         const seed = () => {
-          const count = Math.round(Math.min(150, Math.max(46, (W * H) / 16000)));
+          const base = Math.round(Math.min(150, Math.max(46, (W * H) / 16000)));
+          const count = W < 640 ? Math.min(34, base) : base;
           particles = Array.from({ length: count }, () => ({
             x: Math.random() * W,
             y: Math.random() * H,
@@ -377,11 +396,15 @@ const slides = [
       onScroll();
     }
 
-    /* ============ 4. Hero photo slideshow (auto + dot control) ============ */
+    /* ============ 4. Hero photo slideshow (auto + dots/arrows/drag) ============ */
     const slides = Array.from(hero.querySelectorAll<HTMLImageElement>('[data-hero-slide]'));
     const dots = Array.from(hero.querySelectorAll<HTMLButtonElement>('[data-hero-dot]'));
     const capIdx = hero.querySelector<HTMLElement>('[data-hero-cap-idx]');
     const capTxt = hero.querySelector<HTMLElement>('[data-hero-cap]');
+    const pbar = hero.querySelector<HTMLElement>('[data-hero-progressbar]');
+    const mainFloat = hero.querySelector<HTMLElement>('.dc-float--main');
+    const prevBtn = hero.querySelector<HTMLButtonElement>('[data-hero-prev]');
+    const nextBtn = hero.querySelector<HTMLButtonElement>('[data-hero-next]');
     if (slides.length > 1) {
       const meta = [
         { index: '01 / 42', caption: 'Health camp · Purba Bardhaman' },
@@ -399,23 +422,121 @@ const slides = [
         });
         if (capIdx) capIdx.textContent = meta[cur]?.index ?? '';
         if (capTxt) capTxt.textContent = meta[cur]?.caption ?? '';
+        if (pbar && !reduce) {
+          pbar.getAnimations().forEach((a) => a.cancel());
+          pbar.animate([{ width: '0%' }, { width: '100%' }], { duration: 4600, easing: 'linear', fill: 'forwards' });
+        }
       };
       const start = () => {
         stop();
         if (!reduce) timer = window.setInterval(() => show(cur + 1), 4600);
+        pbar?.getAnimations().forEach((a) => a.play());
       };
-      const stop = () => window.clearInterval(timer);
+      const stop = () => {
+        window.clearInterval(timer);
+        pbar?.getAnimations().forEach((a) => a.pause());
+      };
       dots.forEach((d, i) =>
         d.addEventListener('click', () => {
           show(i);
           start();
         })
       );
+      prevBtn?.addEventListener('click', () => { show(cur - 1); start(); });
+      nextBtn?.addEventListener('click', () => { show(cur + 1); start(); });
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) stop();
         else start();
       });
+
+      /* Pause auto-advance while the visitor interacts with the deck */
+      mainFloat?.addEventListener('mouseenter', stop);
+      mainFloat?.addEventListener('mouseleave', start);
+      mainFloat?.addEventListener('focusin', stop);
+      mainFloat?.addEventListener('focusout', start);
+
+      /* Drag / swipe to change slide (mouse + touch) */
+      if (mainFloat) {
+        let dragX: number | null = null;
+        mainFloat.addEventListener('pointerdown', (e) => { dragX = e.clientX; stop(); });
+        mainFloat.addEventListener('pointerup', (e) => {
+          if (dragX === null) return;
+          const dx = e.clientX - dragX;
+          dragX = null;
+          if (Math.abs(dx) > 42) show(cur + (dx < 0 ? 1 : -1));
+          start();
+        });
+        mainFloat.addEventListener('pointercancel', () => { dragX = null; start(); });
+      }
+      show(0);
       start();
+    }
+
+    /* ============ 5. Animated blocks counter chip ============ */
+    const countEl = hero.querySelector<HTMLElement>('[data-hero-count]');
+    if (countEl && !reduce) {
+      const target = parseInt(countEl.dataset.heroCount || '', 10);
+      if (!Number.isNaN(target)) {
+        const cio = new IntersectionObserver(
+          (entries) => {
+            if (!entries[0]?.isIntersecting) return;
+            cio.disconnect();
+            const t0 = performance.now();
+            const dur = 1400;
+            const step = (now: number) => {
+              const p = Math.min(1, (now - t0) / dur);
+              const eased = 1 - Math.pow(1 - p, 3);
+              countEl.textContent = String(Math.round(target * eased));
+              if (p < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+          },
+          { threshold: 0.4 }
+        );
+        cio.observe(countEl);
+      }
+    }
+
+    /* ============ 6. Sparkle burst on hero tap/click ============ */
+    if (!reduce) {
+      let lastBurst = 0;
+      hero.addEventListener('pointerdown', (e) => {
+        const t = e.target as HTMLElement;
+        if (t.closest('a, button, input, textarea, select')) return;
+        const now = performance.now();
+        if (now - lastBurst < 280) return;
+        lastBurst = now;
+        const r = hero.getBoundingClientRect();
+        const x = e.clientX - r.left;
+        const y = e.clientY - r.top;
+        for (let i = 0; i < 10; i++) {
+          const s = document.createElement('span');
+          s.className = 'hero-spark';
+          const ang = (Math.PI * 2 * i) / 10 + Math.random() * 0.5;
+          const dist = 34 + Math.random() * 46;
+          s.style.left = `${x}px`;
+          s.style.top = `${y}px`;
+          s.style.setProperty('--sx', `${(Math.cos(ang) * dist).toFixed(1)}px`);
+          s.style.setProperty('--sy', `${(Math.sin(ang) * dist).toFixed(1)}px`);
+          hero.appendChild(s);
+          window.setTimeout(() => s.remove(), 760);
+        }
+      });
+    }
+
+    /* ============ 7. Rotating word in the lead ============ */
+    const rotator = hero.querySelector<HTMLElement>('[data-hero-rotator]');
+    if (rotator && !reduce) {
+      const words = ['healthcare', 'awareness', 'dignity', 'medicines', 'hope'];
+      let wi = 0;
+      window.setInterval(() => {
+        rotator.classList.add('is-out');
+        window.setTimeout(() => {
+          wi = (wi + 1) % words.length;
+          rotator.textContent = words[wi];
+          rotator.classList.remove('is-out');
+        }, 260);
+      }, 2800);
     }
   }
 </script>
@@ -687,6 +808,32 @@ const slides = [
     transform: translate3d(var(--fx), var(--fy), 0);
     transition: transform 0.1s linear;
     animation: wordIn 1s var(--ease-out) 0.22s both, emShimmer 7s ease-in-out infinite 1.5s;
+    position: relative;
+  }
+
+  /* Hand-drawn gold underline that draws itself under "Smile" */
+  .hero-title em::after {
+    content: '';
+    position: absolute;
+    left: 1%;
+    right: 3%;
+    bottom: -0.04em;
+    height: 0.15em;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C 30 2, 90 2, 118 7' fill='none' stroke='%23e0a52e' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    transform-origin: left center;
+    animation: strokeDraw 0.9s var(--ease-out) 1.35s both;
+    pointer-events: none;
+  }
+
+  @keyframes strokeDraw {
+    from {
+      transform: scaleX(0);
+      opacity: 0;
+    }
+    to {
+      transform: scaleX(1);
+      opacity: 1;
+    }
   }
 
   @keyframes emShimmer {
@@ -770,6 +917,68 @@ const slides = [
     display: inline-flex;
     align-items: center;
     gap: 7px;
+  }
+
+  /* Rotating word in the lead */
+  .hero-rotator {
+    display: inline-block;
+    min-width: 9ch;
+    color: var(--gold-400);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .hero-rotator-word {
+    display: inline-block;
+    transition: opacity 0.26s ease, transform 0.26s ease;
+  }
+
+  .hero-rotator-word.is-out {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  /* Quick-interest chips */
+  .hero-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+    animation: fadeUp 1s var(--ease-out) 0.68s both;
+  }
+
+  .hero-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.05);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.78);
+    transition: background 0.3s, color 0.3s, border-color 0.3s, transform 0.3s var(--ease);
+  }
+
+  .hero-chip :global(.icon) {
+    color: var(--gold-400);
+    transition: color 0.3s;
+    flex-shrink: 0;
+  }
+
+  .hero-chip:hover {
+    background: var(--gold-500);
+    border-color: transparent;
+    color: var(--ink);
+    transform: translateY(-2px);
+  }
+
+  .hero-chip:hover :global(.icon) {
+    color: var(--ink);
   }
 
   .hero-trust :global(.icon) {
@@ -904,12 +1113,21 @@ const slides = [
     object-fit: cover;
     opacity: 0;
     transform: scale(1.08);
-    transition: opacity 1s ease, transform 1.6s var(--ease-out);
+    transition: opacity 1s ease;
   }
 
   .dc-img.is-active {
     opacity: 1;
-    transform: scale(1);
+    animation: kenBurns 7s var(--ease) alternate infinite;
+  }
+
+  @keyframes kenBurns {
+    from {
+      transform: scale(1.02);
+    }
+    to {
+      transform: scale(1.1);
+    }
   }
 
   .dc-sheen {
@@ -957,27 +1175,132 @@ const slides = [
 
   .dc-dots {
     position: absolute;
-    right: 14px;
-    bottom: 14px;
+    right: 6px;
+    bottom: 5px;
     z-index: 3;
     display: flex;
-    gap: 6px;
+    gap: 2px;
   }
 
   .dc-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    position: relative;
+  }
+
+  .dc-dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
     width: 7px;
     height: 7px;
     border-radius: 999px;
-    border: none;
     background: rgba(255, 255, 255, 0.42);
-    cursor: pointer;
-    padding: 0;
     transition: width 0.35s var(--ease), background 0.3s;
   }
 
-  .dc-dot.is-active {
+  .dc-dot.is-active::after {
     width: 20px;
     background: var(--gold-400);
+  }
+
+  .dc-dot:hover::after {
+    background: #fff;
+  }
+
+  /* Slide arrows */
+  .dc-arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 3;
+    width: 38px;
+    height: 38px;
+    margin-top: -19px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(6, 9, 23, 0.45);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.3s, background 0.3s, color 0.3s;
+  }
+
+  .dc--main:hover .dc-arrow,
+  .dc--main:focus-within .dc-arrow {
+    opacity: 1;
+  }
+
+  .dc-arrow:hover {
+    background: var(--gold-500);
+    color: var(--ink);
+  }
+
+  .dc-arrow--prev {
+    left: 12px;
+  }
+
+  .dc-arrow--prev :global(.icon) {
+    transform: rotate(180deg);
+  }
+
+  .dc-arrow--next {
+    right: 12px;
+  }
+
+  .dc-swipe-hint {
+    display: none;
+  }
+
+  /* Slideshow progress bar */
+  .dc-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.18);
+    z-index: 3;
+    overflow: hidden;
+  }
+
+  .dc-progress i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--gold-400), var(--gold-600));
+  }
+
+  /* Sparkle burst particles */
+  .hero-spark {
+    position: absolute;
+    z-index: 6;
+    width: 9px;
+    height: 9px;
+    margin: -4px 0 0 -4px;
+    background: var(--gold-400);
+    clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+    pointer-events: none;
+    animation: sparkBurst 0.72s var(--ease-out) forwards;
+  }
+
+  @keyframes sparkBurst {
+    from {
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+      opacity: 1;
+    }
+    to {
+      transform: translate3d(var(--sx, 0px), var(--sy, 0px), 0) rotate(180deg) scale(0.2);
+      opacity: 0;
+    }
   }
 
   .dc--b {
@@ -1471,9 +1794,75 @@ const slides = [
     }
   }
 
+  /* Simplified hero: one floating chip only — hide orbit badge, volunteer chip & photo counter */
+  .orbit-badge,
+  .deck-chip--vol,
+  .dc-cap-idx {
+    display: none !important;
+  }
+
+  /* Phone-specific hero controls */
+  @media (max-width: 640px) {
+    .dc-arrow {
+      opacity: 0.92;
+      width: 34px;
+      height: 34px;
+      margin-top: -17px;
+    }
+
+    .dc-arrow--prev {
+      left: 8px;
+    }
+
+    .dc-arrow--next {
+      right: 8px;
+    }
+
+    .dc-swipe-hint {
+      display: inline-flex;
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      z-index: 3;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(6, 9, 23, 0.45);
+      backdrop-filter: blur(6px);
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.85);
+      pointer-events: none;
+    }
+
+    .dc-dots {
+      right: 4px;
+      bottom: 2px;
+    }
+
+    .hero-actions .btn {
+      min-height: 52px;
+    }
+
+    /* Cleaner collage on phones: main photo bigger, smallest one hidden */
+    .dc--c {
+      display: none;
+    }
+
+    .dc--main {
+      left: 4%;
+      width: 86%;
+      height: 72%;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .hero-copy,
     .deck,
+    .dc-img,
+    .hero-title em::after,
+    .hero-chips,
     .hero-title em,
     .ht-word,
     .hero-lead,
