@@ -580,8 +580,19 @@
             html.sidebar-collapsed #sidebar .sidebar-footer {
                 padding: 0.75rem;
             }
+
+            /* Fully hidden sidebar -> full-width content */
+            html.sidebar-hidden #sidebar {
+                width: 0 !important;
+                border-right-width: 0 !important;
+                overflow: hidden;
+                pointer-events: none;
+                visibility: hidden;
+                transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.28s, border-color 0.3s ease;
+            }
         }
 
+        #desktop-sidebar-toggle .icon-rail,
         #desktop-sidebar-toggle .icon-expand {
             display: none;
         }
@@ -590,7 +601,15 @@
             display: none;
         }
 
-        html.sidebar-collapsed #desktop-sidebar-toggle .icon-expand {
+        html.sidebar-collapsed #desktop-sidebar-toggle .icon-rail {
+            display: block;
+        }
+
+        html.sidebar-hidden #desktop-sidebar-toggle .icon-collapse {
+            display: none;
+        }
+
+        html.sidebar-hidden #desktop-sidebar-toggle .icon-expand {
             display: block;
         }
 
@@ -621,10 +640,17 @@
         }
     </style>
     <script>
-        // Restore desktop sidebar state before first paint to avoid layout jump
+        // Restore desktop sidebar mode (full / rail / hidden) before first paint to avoid layout jump
         try {
-            if (localStorage.getItem('hf-sidebar-collapsed') === '1') {
+            var hfSidebarMode = localStorage.getItem('hf-sidebar-mode');
+            if (hfSidebarMode !== 'full' && hfSidebarMode !== 'rail' && hfSidebarMode !== 'hidden') {
+                // Backward compatibility with the earlier two-state key
+                hfSidebarMode = localStorage.getItem('hf-sidebar-collapsed') === '1' ? 'rail' : 'full';
+            }
+            if (hfSidebarMode === 'rail') {
                 document.documentElement.classList.add('sidebar-collapsed');
+            } else if (hfSidebarMode === 'hidden') {
+                document.documentElement.classList.add('sidebar-hidden');
             }
         } catch (e) {}
     </script>
@@ -713,8 +739,9 @@
                     </button>
                     <button id="desktop-sidebar-toggle" type="button"
                         class="hidden lg:inline-flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/60 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:text-accent dark:hover:text-white hover:border-accent/40 hover:bg-accent/5 dark:hover:bg-white/10 shadow-sm transition-all duration-200 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
-                        aria-controls="sidebar" aria-expanded="true" aria-label="Collapse sidebar"
-                        title="Collapse sidebar">
+                        aria-controls="sidebar" aria-expanded="true" aria-label="Collapse sidebar to icons"
+                        title="Collapse sidebar to icons">
+                        <!-- Full -> icon rail -->
                         <svg class="sidebar-toggle-icon icon-collapse w-5 h-5" fill="none" stroke="currentColor"
                             viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
                             aria-hidden="true">
@@ -722,6 +749,16 @@
                             <path d="M9 3v18"></path>
                             <path d="m16 15-3-3 3-3"></path>
                         </svg>
+                        <!-- Icon rail -> fully hidden -->
+                        <svg class="sidebar-toggle-icon icon-rail w-5 h-5" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                            aria-hidden="true">
+                            <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+                            <path d="M9 3v18"></path>
+                            <path d="M13 12H4"></path>
+                            <path d="m7 9-3 3 3 3"></path>
+                        </svg>
+                        <!-- Hidden -> back to full -->
                         <svg class="sidebar-toggle-icon icon-expand w-5 h-5" fill="none" stroke="currentColor"
                             viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
                             aria-hidden="true">
@@ -898,7 +935,7 @@
             document.getElementById('sidebar').classList.toggle('show');
         }
 
-        // Desktop collapsible sidebar (icon rail, state persisted in localStorage)
+        // Desktop sidebar modes: full -> icon rail -> fully hidden -> full (persisted in localStorage)
         (function initDesktopSidebar() {
             const html = document.documentElement;
             const sidebar = document.getElementById('sidebar');
@@ -907,19 +944,30 @@
             if (!sidebar) return;
 
             const desktopQuery = window.matchMedia('(min-width: 1024px)');
-            const STORAGE_KEY = 'hf-sidebar-collapsed';
+            const STORAGE_KEY = 'hf-sidebar-mode';
+            const MODES = ['full', 'rail', 'hidden'];
+            const TOGGLE_META = {
+                full: { label: 'Collapse sidebar to icons', expanded: 'true' },
+                rail: { label: 'Hide sidebar', expanded: 'false' },
+                hidden: { label: 'Show full sidebar', expanded: 'false' }
+            };
 
-            function isCollapsed() {
-                return html.classList.contains('sidebar-collapsed');
+            function getMode() {
+                if (html.classList.contains('sidebar-hidden')) return 'hidden';
+                if (html.classList.contains('sidebar-collapsed')) return 'rail';
+                return 'full';
+            }
+
+            function isRailMode() {
+                return getMode() === 'rail';
             }
 
             function syncToggleButton() {
                 if (!toggleBtn) return;
-                const collapsed = isCollapsed();
-                const label = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
-                toggleBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-                toggleBtn.setAttribute('aria-label', label);
-                toggleBtn.setAttribute('title', label);
+                const meta = TOGGLE_META[getMode()];
+                toggleBtn.setAttribute('aria-expanded', meta.expanded);
+                toggleBtn.setAttribute('aria-label', meta.label);
+                toggleBtn.setAttribute('title', meta.label);
             }
 
             // Links need accessible names while their text labels are hidden
@@ -957,7 +1005,7 @@
             }
 
             function showTip(el) {
-                if (!tooltip || !isCollapsed() || !desktopQuery.matches) return;
+                if (!tooltip || !isRailMode() || !desktopQuery.matches) return;
                 const label = el.dataset.sidebarTip;
                 if (!label) return;
                 activeTipEl = el;
@@ -977,9 +1025,12 @@
 
             if (toggleBtn) {
                 toggleBtn.addEventListener('click', function () {
-                    const collapsed = html.classList.toggle('sidebar-collapsed');
+                    const nextMode = MODES[(MODES.indexOf(getMode()) + 1) % MODES.length];
+                    html.classList.remove('sidebar-collapsed', 'sidebar-hidden');
+                    if (nextMode === 'rail') html.classList.add('sidebar-collapsed');
+                    if (nextMode === 'hidden') html.classList.add('sidebar-hidden');
                     try {
-                        localStorage.setItem(STORAGE_KEY, collapsed ? '1' : '0');
+                        localStorage.setItem(STORAGE_KEY, nextMode);
                     } catch (e) {}
                     syncToggleButton();
                     hideTip();
