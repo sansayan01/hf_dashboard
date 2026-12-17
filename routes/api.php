@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\PublicDistrictController;
 use App\Http\Controllers\PublicDonationController;
 use App\Http\Controllers\PublicMembershipController;
 use Illuminate\Support\Facades\Route;
@@ -24,3 +25,13 @@ Route::post('/donations/verify', [PublicDonationController::class, 'verify'])->m
 
 Route::post('/membership/order', [PublicMembershipController::class, 'order'])->middleware('throttle:5,1');
 Route::post('/membership/verify', [PublicMembershipController::class, 'verify'])->middleware('throttle:10,1');
+
+/*
+|--------------------------------------------------------------------------
+| API Routes — Public Districts (hforg.in "Where We Work")
+|--------------------------------------------------------------------------
+| Read-only aggregate of district teams (DM/BM/RM) from dashboard users.
+| Names + blocks only; no contact details are exposed.
+*/
+
+Route::get('/public/districts', [PublicDistrictController::class, 'index'])->middleware('throttle:30,1');
