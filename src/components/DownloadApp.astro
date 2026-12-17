@@ -1,0 +1,82 @@
+---
+import Icon from './Icon.astro';
+---
+
+<section class="dlapp" aria-label="Download the HF Dashboard app">
+  <div class="dlapp-card" data-reveal>
+    <img class="dlapp-icon" src="/images/logo-badge.webp" alt="Humanity Foundation app icon" width="56" height="56" />
+    <div class="dlapp-text">
+      <strong>HF Dashboard App</strong>
+      <span>Team portal on your phone — login stays saved, no browser needed.</span>
+    </div>
+    <a class="dlapp-btn" href="https://hforg.in/app/hf-dashboard.apk" download>
+      <Icon name="download" size={18} /> Install App
+    </a>
+  </div>
+</section>
+
+<style>
+  .dlapp {
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .dlapp {
+      display: block;
+      padding: 18px 16px 4px;
+      background: var(--cream, #faf5ec);
+    }
+    .dlapp-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #0a1b33;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 10px 28px rgba(10, 27, 51, 0.18);
+    }
+    .dlapp-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+      background: #fff;
+    }
+    .dlapp-text {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .dlapp-text strong {
+      color: #fff;
+      font-size: 15px;
+      line-height: 1.25;
+    }
+    .dlapp-text span {
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+    .dlapp-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 46px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: #d4af37;
+      color: #0a1b33;
+      font-weight: 700;
+      font-size: 13.5px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .dlapp-btn:active {
+      transform: scale(0.97);
+    }
+  }
+</style>

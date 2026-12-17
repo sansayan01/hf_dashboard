@@ -11,6 +11,7 @@ import HomeStories from '../components/HomeStories.astro';
 import HomeGallery from '../components/HomeGallery.astro';
 import HomePartners from '../components/HomePartners.astro';
 import CtaBand from '../components/CtaBand.astro';
+import DownloadApp from '../components/DownloadApp.astro';
 import { site } from '../data/site';
 import { getTotalBlocks } from '../data/districts';
 
@@ -35,6 +36,7 @@ const tickerItems = [
   description={site.description}
 >
   <Hero />
+  <DownloadApp />
   <Ticker items={tickerItems} variant="gold" duration={42} />
   <StatsBand />
   <HomeAbout />
