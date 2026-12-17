@@ -394,7 +394,11 @@ class PatientController extends Controller
         if (!$user->hasPermission('patients.view_profile')) {
             abort(403, 'Unauthorized access.');
         }
-        if ($user->id !== $patient->created_by && !$user->canAccess($patient->creator)) {
+        // Website members (hforg.in) show in Membership Management for all
+        // permitted viewers, so their profile stays openable from there.
+        $websiteOwnerId = User::where('email', User::WEBSITE_MEMBERSHIP_EMAIL)->value('id');
+        $isWebsiteMember = $websiteOwnerId && (int) $patient->created_by === (int) $websiteOwnerId;
+        if ($user->id !== $patient->created_by && !$user->canAccess($patient->creator) && !$isWebsiteMember) {
             abort(403);
         }
 

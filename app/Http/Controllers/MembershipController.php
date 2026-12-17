@@ -26,6 +26,14 @@ class MembershipController extends Controller
         } else {
             $downline = $user->getAllDownline();
             $allowedIds = collect([$user])->merge($downline)->pluck('id')->toArray();
+
+            // Website members (hforg.in/membership/apply) ultimately took a
+            // membership too, so they belong in Membership Management for
+            // everyone with membership.view — not just the super admin.
+            $websiteOwnerId = $this->websiteMemberOwnerId();
+            if ($websiteOwnerId) {
+                $allowedIds[] = $websiteOwnerId;
+            }
         }
 
         $query = Survey::with([
@@ -75,7 +83,7 @@ class MembershipController extends Controller
         if (!$user->hasPermission('membership.view')) {
             abort(403, 'Unauthorized access.');
         }
-        if ($user->id !== $patient->created_by && !$user->canAccess($patient->creator)) {
+        if ($user->id !== $patient->created_by && !$user->canAccess($patient->creator) && !$this->isWebsiteMember($patient)) {
             abort(403);
         }
 
@@ -96,7 +104,7 @@ class MembershipController extends Controller
         if (!$user->hasPermission('membership.register')) {
             abort(403, 'Unauthorized access.');
         }
-        if ($user->id !== $patient->created_by && !$user->canAccess($patient->creator)) {
+        if ($user->id !== $patient->created_by && !$user->canAccess($patient->creator) && !$this->isWebsiteMember($patient)) {
             abort(403);
         }
 
@@ -250,5 +258,21 @@ class MembershipController extends Controller
         );
 
         return redirect()->route('patients.index')->with('success', 'Membership cancelled successfully! Record moved to Patients section.');
+    }
+
+    /** ID of the website system user that owns hforg.in members, if it exists. */
+    private function websiteMemberOwnerId(): ?int
+    {
+        $id = User::where('email', User::WEBSITE_MEMBERSHIP_EMAIL)->value('id');
+
+        return $id ? (int) $id : null;
+    }
+
+    /** True when the member joined via the public website (hforg.in). */
+    private function isWebsiteMember(Survey $patient): bool
+    {
+        $ownerId = $this->websiteMemberOwnerId();
+
+        return $ownerId !== null && (int) $patient->created_by === $ownerId;
     }
 }

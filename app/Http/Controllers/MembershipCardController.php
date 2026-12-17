@@ -41,7 +41,7 @@ class MembershipCardController extends Controller
     {
         // Check access
         $user = User::getEffectiveUser();
-        if ($user->id !== $patient->created_by && !$user->canAccess($patient->creator) && !$user->isSuperAdmin()) {
+        if (!$this->canAccessCard($user, $patient)) {
             abort(403);
         }
 
@@ -68,7 +68,7 @@ class MembershipCardController extends Controller
     {
         // Check access
         $user = User::getEffectiveUser();
-        if ($user->id !== $patient->created_by && !$user->canAccess($patient->creator) && !$user->isSuperAdmin()) {
+        if (!$this->canAccessCard($user, $patient)) {
             abort(403);
         }
 
@@ -83,5 +83,27 @@ class MembershipCardController extends Controller
         $pdf->setPaper([0, 0, 242.646, 153.018], 'landscape');
 
         return $pdf->stream("PVC_Card_{$patient->patient_id}.pdf");
+    }
+
+    /**
+     * Card access: creator, anyone who can access the creator, super admin —
+     * plus members who joined via the website (hforg.in) for users with the
+     * membership.view permission, since they show in Membership Management.
+     */
+    private function canAccessCard(User $user, Survey $patient): bool
+    {
+        if ($user->id === (int) $patient->created_by || $user->isSuperAdmin()) {
+            return true;
+        }
+
+        if ($patient->creator && $user->canAccess($patient->creator)) {
+            return true;
+        }
+
+        $websiteOwnerId = User::where('email', User::WEBSITE_MEMBERSHIP_EMAIL)->value('id');
+
+        return $websiteOwnerId
+            && (int) $patient->created_by === (int) $websiteOwnerId
+            && $user->hasPermission('membership.view');
     }
 }
