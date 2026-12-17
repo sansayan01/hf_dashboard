@@ -72,7 +72,7 @@ class MembershipApplication extends Model
      */
     public static function websiteUser(): User
     {
-        $email = 'website-membership@hforg.in';
+        $email = User::WEBSITE_MEMBERSHIP_EMAIL;
 
         $user = User::withTrashed()->where('email', $email)->first();
 
@@ -83,8 +83,17 @@ class MembershipApplication extends Model
         if (!$user) {
             $superAdmin = User::where('designation', 'super_admin')->orderBy('id')->first();
 
+            // HFPM prefix (member series), number 000000 reserved so no real
+            // member (HFPM000001+) can ever clash with the system account.
+            $employeeId = 'HFPM000000';
+            $seq = 0;
+            while (User::withTrashed()->where('employee_id', $employeeId)->exists()) {
+                $seq++;
+                $employeeId = 'HFPM' . str_pad((string) $seq, 6, '0', STR_PAD_LEFT);
+            }
+
             $user = User::create([
-                'employee_id' => User::generateEmployeeId('ro'),
+                'employee_id' => $employeeId,
                 'email' => $email,
                 'password' => Str::random(64),
                 'designation' => 'ro',

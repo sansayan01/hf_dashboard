@@ -43,6 +43,9 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable, SoftDeletes;
 
+    /** System account that owns public website (hforg.in) members. Hidden from the Down Tree. */
+    public const WEBSITE_MEMBERSHIP_EMAIL = 'website-membership@hforg.in';
+
     protected static function boot()
     {
         parent::boot();
@@ -60,6 +63,11 @@ class User extends Authenticatable
         });
 
         static::restoring(function ($user) {
+            // Website system account always keeps its HFPM000000 ID
+            if ($user->email === self::WEBSITE_MEMBERSHIP_EMAIL) {
+                $user->employee_id = 'HFPM000000';
+                return;
+            }
             // When restored, assign the latest available serial number as requested
             $user->employee_id = self::generateEmployeeId($user->designation, false);
         });
@@ -459,6 +467,7 @@ class User extends Authenticatable
                     ->orWhereIn('parent_id', $saRoleIds);
             })
                 ->whereNotIn('designation', ['super_admin', 'office_in_charge', 'camp_organizer', 'staff'])
+                ->where('email', '!=', self::WEBSITE_MEMBERSHIP_EMAIL)
                 ->get();
         }
 
@@ -474,12 +483,14 @@ class User extends Authenticatable
                     ->orWhereIn('parent_id', $saRoleIds);
             })
                 ->whereNotIn('designation', ['super_admin', 'office_in_charge', 'camp_organizer', 'staff'])
+                ->where('email', '!=', self::WEBSITE_MEMBERSHIP_EMAIL)
                 ->get();
         }
 
         // Standard behavior: Return direct children but exclude admins
         return $this->children()
             ->whereNotIn('designation', ['super_admin', 'office_in_charge', 'camp_organizer', 'staff'])
+            ->where('email', '!=', self::WEBSITE_MEMBERSHIP_EMAIL)
             ->get();
     }
 
@@ -493,6 +504,7 @@ class User extends Authenticatable
                         ->orWhereIn('parent_id', $saRoleIds);
                 })
                     ->whereNotIn('designation', ['super_admin', 'office_in_charge', 'camp_organizer', 'staff'])
+                    ->where('email', '!=', self::WEBSITE_MEMBERSHIP_EMAIL)
                     ->count();
             }
 
@@ -501,7 +513,7 @@ class User extends Authenticatable
                 return $this->upline->getDashboardChildrenCount();
             }
 
-            return $this->children()->whereNotIn('designation', ['office_in_charge', 'camp_organizer', 'staff'])->count();
+            return $this->children()->whereNotIn('designation', ['office_in_charge', 'camp_organizer', 'staff'])->where('email', '!=', self::WEBSITE_MEMBERSHIP_EMAIL)->count();
         });
     }
 
