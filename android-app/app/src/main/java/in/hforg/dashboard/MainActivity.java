@@ -34,7 +34,7 @@ public class MainActivity extends Activity {
     private static final String START_URL = "https://dashboard.hforg.in";
     private static final String UPDATE_JSON_URL = "https://hforg.in/app/version.json";
     private static final String APK_URL = "https://hforg.in/app/hf-dashboard.apk";
-    private static final int CURRENT_VERSION_CODE = 1;
+    private static final int CURRENT_VERSION_CODE = 2;
     private static final int FILE_CHOOSER_REQUEST = 1001;
 
     private WebView webView;
@@ -59,9 +59,9 @@ public class MainActivity extends Activity {
         settings.setDatabaseEnabled(true);
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
-        settings.setBuiltInZoomControls(true);
+        settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
-        settings.setSupportZoom(true);
+        settings.setSupportZoom(false);
         settings.setBlockNetworkImage(false);
         settings.setMediaPlaybackRequiresUserGesture(false);
         String ua = settings.getUserAgentString();

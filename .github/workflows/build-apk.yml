@@ -59,8 +59,8 @@ jobs:
       - name: Publish release asset
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: app-v1.0
-          name: HF Dashboard App v1.0
+          tag_name: app-v1.1
+          name: HF Dashboard App v1.1
           files: HF-Dashboard.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
