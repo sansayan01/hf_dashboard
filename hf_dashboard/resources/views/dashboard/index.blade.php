@@ -1397,7 +1397,6 @@
                         'Head of State': '#15803d',       // Forest Green
                         'District Manager': '#1d4ed8',    // Strong Blue
                         'Block Manager': '#0369a1',       // Sky Blue
-                        'Relationship Manager': '#6d28d9', // Deep Purple
                         'Relationship Officer': '#b45309', // Burnt Orange
                         'Pharmacist': '#475569',          // Slate Gray
                         'Office In-Charge': '#b91c1c',     // Rich Red

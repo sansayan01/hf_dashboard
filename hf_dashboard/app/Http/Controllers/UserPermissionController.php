@@ -321,7 +321,6 @@ class UserPermissionController extends Controller
             'hs' => ['label' => 'Head of State', 'short' => 'HS', 'gradient' => 'from-violet-600 via-purple-600 to-indigo-600', 'color' => 'violet'],
             'dm' => ['label' => 'District Manager', 'short' => 'DM', 'gradient' => 'from-blue-600 via-cyan-600 to-teal-600', 'color' => 'blue'],
             'bm' => ['label' => 'Block Manager', 'short' => 'BM', 'gradient' => 'from-emerald-600 via-green-600 to-lime-600', 'color' => 'emerald'],
-            'rm' => ['label' => 'Relationship Manager', 'short' => 'RM', 'gradient' => 'from-amber-500 via-orange-500 to-yellow-500', 'color' => 'amber'],
             'ro' => ['label' => 'Relationship Officer', 'short' => 'RO', 'gradient' => 'from-rose-500 via-pink-500 to-fuchsia-500', 'color' => 'rose'],
             'office_in_charge' => ['label' => 'Office In-Charge', 'short' => 'OI', 'gradient' => 'from-sky-500 via-blue-500 to-indigo-500', 'color' => 'sky'],
             'staff' => ['label' => 'Pharmacist', 'short' => 'PH', 'gradient' => 'from-teal-500 via-emerald-500 to-green-500', 'color' => 'teal'],

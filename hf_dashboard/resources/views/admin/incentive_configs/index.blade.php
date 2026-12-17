@@ -56,7 +56,6 @@
                             <option value="">-- Select Designation --</option>
                             <option value="dm">District Manager (DM)</option>
                             <option value="bm">Block Manager (BM)</option>
-                            <option value="rm">Relationship Manager (RM) / District Coordinator</option>
                             <option value="ro">Relationship Officer (RO)</option>
                         </select>
                     </div>
@@ -161,7 +160,6 @@
                             <option value="">-- Select Designation --</option>
                             <option value="dm">District Manager (DM)</option>
                             <option value="bm">Block Manager (BM)</option>
-                            <option value="rm">Relationship Manager (RM) / District Coordinator</option>
                             <option value="ro">Relationship Officer (RO)</option>
                         </select>
                     </div>

@@ -13,8 +13,8 @@ class InventoryCampController extends Controller
         $camps = InventoryWarehouse::where('type', InventoryWarehouse::TYPE_CAMP)
             ->with('parent')
             ->get();
-        $rms = User::where('designation', 'rm')->get();
-        return view('inventory.camps.index', compact('camps', 'rms'));
+        $bms = User::where('designation', 'bm')->get();
+        return view('inventory.camps.index', compact('camps', 'bms'));
     }
 
     public function store(Request $request)
@@ -27,8 +27,8 @@ class InventoryCampController extends Controller
                 'exists:users,id',
                 function ($attribute, $value, $fail) {
                     $user = User::find($value);
-                    if ($user && $user->designation !== 'rm') {
-                        $fail('The camp parent must be a Relationship Manager (RM).');
+                    if ($user && $user->designation !== 'bm') {
+                        $fail('The camp parent must be a Block Manager (BM).');
                     }
                 },
             ],
@@ -53,8 +53,8 @@ class InventoryCampController extends Controller
                 'exists:users,id',
                 function ($attribute, $value, $fail) {
                     $user = User::find($value);
-                    if ($user && $user->designation !== 'rm') {
-                        $fail('The camp parent must be a Relationship Manager (RM).');
+                    if ($user && $user->designation !== 'bm') {
+                        $fail('The camp parent must be a Block Manager (BM).');
                     }
                 },
             ],

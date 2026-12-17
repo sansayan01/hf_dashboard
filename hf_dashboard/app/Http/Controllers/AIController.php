@@ -309,7 +309,7 @@ You are assisting users on the 'HF Dashboard'. Here is what they can do:
             $canAccessInventory = $user->isSuperAdmin() ||
                 $user->designation === 'staff' ||
                 $user->isOfficeInCharge() ||
-                in_array($user->designation, ['hs', 'dm', 'bm', 'rm']);
+                in_array($user->designation, ['hs', 'dm', 'bm']);
 
             if ($canAccessInventory) {
                 $inventoryContext = "";

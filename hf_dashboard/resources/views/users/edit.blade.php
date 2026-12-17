@@ -152,7 +152,6 @@
                                     <option value="hs" {{ ($user->upline_designation ?? old('upline_designation')) == 'hs' ? 'selected' : '' }}>Head of State (HS)</option>
                                     <option value="dm" {{ ($user->upline_designation ?? old('upline_designation')) == 'dm' ? 'selected' : '' }}>District Manager (DM)</option>
                                     <option value="bm" {{ ($user->upline_designation ?? old('upline_designation')) == 'bm' ? 'selected' : '' }}>Block Manager (BM)</option>
-                                    <option value="rm" {{ ($user->upline_designation ?? old('upline_designation')) == 'rm' ? 'selected' : '' }}>Relationship Manager (RM)</option>
                                 </select>
                             </div>
                             <div>
@@ -234,7 +233,7 @@
 
                 <!-- Section: Per-User Permission Overrides (Admins Only) -->
                 @if(auth()->user()->isSuperAdmin())
-                <div id="per-user-permissions-section" class="{{ in_array($user->designation, ['hs', 'dm', 'rm']) ? '' : 'hidden' }}">
+                <div id="per-user-permissions-section" class="{{ in_array($user->designation, ['hs', 'dm', 'bm']) ? '' : 'hidden' }}">
                     <div class="flex items-center space-x-2 mb-6 text-accent">
                         <div class="w-1.5 h-6 bg-accent rounded-full"></div>
                         <h4 class="font-bold text-slate-800 uppercase tracking-wider text-xs">Per-User Permission Overrides</h4>
@@ -613,8 +612,7 @@
                         'hs': 'super_admin',
                         'dm': 'hs',
                         'bm': 'dm',
-                        'rm': 'bm',
-                        'ro': 'rm'
+                        'ro': 'bm'
                     };
 
                     const targetParentDesignation = targetMap[designation];
@@ -640,7 +638,7 @@
                 // Show/Hide Per-User Permissions Section
                 const perUserPermissionsSection = document.getElementById('per-user-permissions-section');
                 if (perUserPermissionsSection) {
-                    if (['hs', 'dm', 'rm'].includes(designation)) {
+                    if (['hs', 'dm', 'bm'].includes(designation)) {
                         perUserPermissionsSection.classList.remove('hidden');
                     } else {
                         perUserPermissionsSection.classList.add('hidden');

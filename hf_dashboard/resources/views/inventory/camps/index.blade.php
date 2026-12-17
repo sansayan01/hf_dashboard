@@ -26,7 +26,7 @@
                     <thead>
                         <tr class="bg-slate-50/50 dark:bg-white/5">
                             <th class="p-4 text-[10px] font-black uppercase tracking-widest text-slate-400">Camp Name</th>
-                            <th class="p-4 text-[10px] font-black uppercase tracking-widest text-slate-400">Camp Parent (RM)
+                            <th class="p-4 text-[10px] font-black uppercase tracking-widest text-slate-400">Camp Parent (BM)
                             </th>
                             <th class="p-4 text-[10px] font-black uppercase tracking-widest text-slate-400">Location/Area
                             </th>
@@ -131,22 +131,22 @@
                             <div>
                                 <label
                                     class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5">Camp
-                                    Parent (RM)</label>
+                                    Parent (BM)</label>
                                 <div class="relative">
                                     @if(auth()->user()->isSuperAdmin())
                                         <div class="mb-2">
-                                            <input type="text" id="rm-search" placeholder="Search RM by name or ID..."
+                                            <input type="text" id="bm-search" placeholder="Search BM by name or ID..."
                                                 class="w-full h-10 px-4 rounded-xl border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/50 text-xs focus:ring-2 focus:ring-accent/20 outline-none transition"
-                                                onkeyup="filterRMs()">
+                                                onkeyup="filterBMs()">
                                         </div>
                                     @endif
                                     <select name="parent_id" id="parent_id" required
                                         class="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-accent/20 outline-none transition">
-                                        <option value="">Select Camp Parent (RM)</option>
-                                        @foreach($rms as $rm)
-                                            <option value="{{ $rm->id }}"
-                                                data-search="{{ strtolower($rm->profile->full_name ?? '') }} {{ strtolower($rm->employee_id) }}">
-                                                {{ $rm->profile->full_name ?? 'N/A' }} ({{ $rm->employee_id }})
+                                        <option value="">Select Camp Parent (BM)</option>
+                                        @foreach($bms as $bm)
+                                            <option value="{{ $bm->id }}"
+                                                data-search="{{ strtolower($bm->profile->full_name ?? '') }} {{ strtolower($bm->employee_id) }}">
+                                                {{ $bm->profile->full_name ?? 'N/A' }} ({{ $bm->employee_id }})
                                             </option>
                                         @endforeach
                                     </select>
@@ -186,8 +186,8 @@
 
 @section('js')
     <script>
-        function filterRMs() {
-            const input = document.getElementById('rm-search');
+        function filterBMs() {
+            const input = document.getElementById('bm-search');
             if (!input) return;
             const filter = input.value.toLowerCase();
             const select = document.getElementById('parent_id');
@@ -218,8 +218,8 @@
             document.getElementById('name').value = '';
             document.getElementById('location').value = '';
             document.getElementById('parent_id').value = '';
-            if (document.getElementById('rm-search')) document.getElementById('rm-search').value = '';
-            filterRMs();
+            if (document.getElementById('bm-search')) document.getElementById('bm-search').value = '';
+            filterBMs();
 
             statusContainer.classList.add('hidden');
             title.innerText = 'Add New Camp Site';
@@ -241,8 +241,8 @@
             document.getElementById('location').value = location;
             document.getElementById('is_active').checked = isActive === 1;
             document.getElementById('parent_id').value = parentId || '';
-            if (document.getElementById('rm-search')) document.getElementById('rm-search').value = '';
-            filterRMs();
+            if (document.getElementById('bm-search')) document.getElementById('bm-search').value = '';
+            filterBMs();
 
             statusContainer.classList.remove('hidden');
             title.innerText = 'Edit Camp Site';

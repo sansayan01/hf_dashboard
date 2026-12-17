@@ -112,15 +112,14 @@ class UserController extends Controller
         ];
 
         // Get allowed designations for filtering based on hierarchy
-        // super_admin > dm > bm > rm > ro
+        // super_admin > hs > dm > bm > ro
         $hierarchyLevels = [
             'super_admin' => 0,
             'office_in_charge' => 1,
             'hs' => 2,
             'dm' => 3,
             'bm' => 4,
-            'rm' => 5,
-            'ro' => 6
+            'ro' => 5
         ];
 
         $designationLabels = [
@@ -128,7 +127,6 @@ class UserController extends Controller
             'hs' => 'Head of State',
             'dm' => 'District Manager',
             'bm' => 'Block Manager',
-            'rm' => 'Relationship Manager',
             'ro' => 'Relationship Officer',
         ];
 
@@ -361,7 +359,6 @@ class UserController extends Controller
             'hs' => 'Head of State',
             'dm' => 'District Manager',
             'bm' => 'Block Manager',
-            'rm' => 'Relationship Manager',
             'ro' => 'Relationship Officer',
             'staff' => 'Pharmacist',
         ];
@@ -394,7 +391,6 @@ class UserController extends Controller
                     'hs' => 'Head of State',
                     'dm' => 'District Manager',
                     'bm' => 'Block Manager',
-                    'rm' => 'Relationship Manager',
                     'ro' => 'Relationship Officer',
                 ];
             }
@@ -406,7 +402,7 @@ class UserController extends Controller
             }
 
             // Get potential parents grouped by their designation
-            $potentialParents = User::whereIn('designation', ['super_admin', 'hs', 'dm', 'bm', 'rm'])
+            $potentialParents = User::whereIn('designation', ['super_admin', 'hs', 'dm', 'bm'])
                 ->with('profile')
                 ->active()
                 ->get()
@@ -415,7 +411,7 @@ class UserController extends Controller
             // Get potential uplines for Office In-Charge (only for Super Admin)
             $potentialUplines = [];
             if ($currentUser->isSuperAdmin()) {
-                $potentialUplines = User::whereIn('designation', ['super_admin', 'hs', 'dm', 'bm', 'rm'])
+                $potentialUplines = User::whereIn('designation', ['super_admin', 'hs', 'dm', 'bm'])
                     ->with('profile')
                     ->active()
                     ->get()
@@ -464,7 +460,7 @@ class UserController extends Controller
 
         // Additional validation for Super Admin and Office In-Charge
         if ($currentUser->isSuperAdmin() || $currentUser->isOfficeInCharge()) {
-            $allowed = 'hs,dm,bm,rm,ro';
+            $allowed = 'hs,dm,bm,ro';
             if ($currentUser->isSuperAdmin()) {
                 $allowed .= ',super_admin,office_in_charge,camp_organizer,staff';
             }
@@ -475,7 +471,7 @@ class UserController extends Controller
 
             // Office In-Charge specific validation (only Super Admin can create)
             if ($currentUser->isSuperAdmin()) {
-                $rules['upline_designation'] = 'nullable|required_if:designation,office_in_charge|required_if:designation,camp_organizer|in:super_admin,hs,dm,bm,rm';
+                $rules['upline_designation'] = 'nullable|required_if:designation,office_in_charge|required_if:designation,camp_organizer|in:super_admin,hs,dm,bm';
                 $rules['upline_id'] = 'nullable|required_if:designation,office_in_charge|required_if:designation,camp_organizer|exists:users,id';
             }
 
@@ -489,9 +485,9 @@ class UserController extends Controller
             $designation = $currentUser->getAllowedChildDesignation();
         }
 
-        // Paid roles (DM, BM, RM, RO) must pay the joining donation via
+        // Paid roles (DM, BM, RO) must pay the joining donation via
         // Razorpay or a coupon (legacy screenshot upload still accepted).
-        $isPaidRole = in_array($designation, ['dm', 'bm', 'rm', 'ro']);
+        $isPaidRole = in_array($designation, ['dm', 'bm', 'ro']);
         $rules['payment_screenshot'] = 'nullable|image|max:10000';
         $razorpayRule = $isPaidRole
             ? 'required_without_all:coupon_code,payment_screenshot|nullable|string'
@@ -573,19 +569,12 @@ class UserController extends Controller
                         DB::rollBack();
                         return back()->withInput()->with('error', 'Block Managers must be assigned to a District Manager (DM).');
                     }
-                } elseif ($designation === 'rm') {
+                } elseif ($designation === 'ro') {
                     $parentId = $request->parent_id;
                     $parentUser = User::find($parentId);
                     if (!$parentUser || $parentUser->designation !== 'bm') {
                         DB::rollBack();
-                        return back()->withInput()->with('error', 'Relationship Managers must be assigned to a Block Manager (BM).');
-                    }
-                } elseif ($designation === 'ro') {
-                    $parentId = $request->parent_id;
-                    $parentUser = User::find($parentId);
-                    if (!$parentUser || $parentUser->designation !== 'rm') {
-                        DB::rollBack();
-                        return back()->withInput()->with('error', 'Relationship Officers must be assigned to a Relationship Manager (RM).');
+                        return back()->withInput()->with('error', 'Relationship Officers must be assigned to a Block Manager (BM).');
                     }
                 } elseif ($designation === 'staff') {
                     $parentId = $currentUser->id;
@@ -787,7 +776,7 @@ class UserController extends Controller
             abort(403, 'Unauthorized access');
         }
 
-        $isMarkableRole = $user->isRO() || $user->isRM() || $user->isBM() || $user->isDM();
+        $isMarkableRole = $user->isRO() || $user->isBM() || $user->isDM();
         $isTabMode = ($user->salary_mode ?? 'tab') === 'tab';
         $attendanceSummary = null;
         if ($isMarkableRole && $isTabMode && ($currentUser->isSuperAdmin() || $currentUser->id === $user->id || ($currentUser->canAccess($user) && !$currentUser->isRO()))) {
@@ -827,7 +816,6 @@ class UserController extends Controller
             'hs' => 'Head of State',
             'dm' => 'District Manager',
             'bm' => 'Block Manager',
-            'rm' => 'Relationship Manager',
             'ro' => 'Relationship Officer',
             'staff' => 'Pharmacist',
         ];
@@ -835,14 +823,14 @@ class UserController extends Controller
         $potentialParents = [];
         $potentialUplines = [];
         if ($currentUser->isSuperAdmin() || $currentUser->isOfficeInCharge()) {
-            $potentialParents = User::whereIn('designation', ['super_admin', 'hs', 'dm', 'bm', 'rm'])
+            $potentialParents = User::whereIn('designation', ['super_admin', 'hs', 'dm', 'bm'])
                 ->with('profile')
                 ->active()
                 ->get()
                 ->groupBy('designation');
 
             if ($currentUser->isSuperAdmin()) {
-                $potentialUplines = User::whereIn('designation', ['super_admin', 'hs', 'dm', 'bm', 'rm'])
+                $potentialUplines = User::whereIn('designation', ['super_admin', 'hs', 'dm', 'bm'])
                     ->with('profile')
                     ->active()
                     ->get()
@@ -897,7 +885,7 @@ class UserController extends Controller
 
             // Office In-Charge specific validation (only Super Admin)
             if ($currentUser->isSuperAdmin()) {
-                $rules['upline_designation'] = 'nullable|required_if:designation,office_in_charge|in:super_admin,hs,dm,bm,rm';
+                $rules['upline_designation'] = 'nullable|required_if:designation,office_in_charge|in:super_admin,hs,dm,bm';
                 $rules['upline_id'] = 'nullable|required_if:designation,office_in_charge|exists:users,id';
                 $rules['post'] = 'nullable|required_if:designation,super_admin|string|max:255';
             }
@@ -960,15 +948,10 @@ class UserController extends Controller
                     if (!$parentUser || $parentUser->designation !== 'dm') {
                         throw new \Exception('Block Managers must be assigned to a District Manager (DM).');
                     }
-                } elseif ($designation === 'rm') {
-                    $parentUser = User::find($parentId);
-                    if (!$parentUser || $parentUser->designation !== 'bm') {
-                        throw new \Exception('Relationship Managers must be assigned to a Block Manager (BM).');
-                    }
                 } elseif ($designation === 'ro') {
                     $parentUser = User::find($parentId);
-                    if (!$parentUser || $parentUser->designation !== 'rm') {
-                        throw new \Exception('Relationship Officers must be assigned to a Relationship Manager (RM).');
+                    if (!$parentUser || $parentUser->designation !== 'bm') {
+                        throw new \Exception('Relationship Officers must be assigned to a Block Manager (BM).');
                     }
                 }
 
@@ -991,14 +974,10 @@ class UserController extends Controller
                     $parentUser = User::find($parentId);
                     if (!$parentUser || $parentUser->designation !== 'dm')
                         throw new \Exception('BM must match DM parent.');
-                } elseif ($designation === 'rm') {
-                    $parentUser = User::find($parentId);
-                    if (!$parentUser || $parentUser->designation !== 'bm')
-                        throw new \Exception('RM must match BM parent.');
                 } elseif ($designation === 'ro') {
                     $parentUser = User::find($parentId);
-                    if (!$parentUser || $parentUser->designation !== 'rm')
-                        throw new \Exception('RO must match RM parent.');
+                    if (!$parentUser || $parentUser->designation !== 'bm')
+                        throw new \Exception('RO must match BM parent.');
                 }
                 $userData['parent_id'] = $parentId;
             }

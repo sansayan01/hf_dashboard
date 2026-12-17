@@ -841,7 +841,7 @@
                                     $effectiveUser = \App\Models\User::getEffectiveUser();
                                     $canMark = $effectiveUser->isSuperAdmin() || $effectiveUser->id === $user->parent_id;
                                     $isTabMode = ($user->salary_mode ?? 'tab') === 'tab';
-                                    $isMarkableRole = $user->isRO() || $user->isRM() || $user->isBM() || $user->isDM();
+                                    $isMarkableRole = $user->isRO() || $user->isBM() || $user->isDM();
                                 @endphp
 
 

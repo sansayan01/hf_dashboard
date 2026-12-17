@@ -85,7 +85,6 @@
                                     <option value="hs" {{ old('upline_designation') == 'hs' ? 'selected' : '' }}>Head of State (HS)</option>
                                     <option value="dm" {{ old('upline_designation') == 'dm' ? 'selected' : '' }}>District Manager (DM)</option>
                                     <option value="bm" {{ old('upline_designation') == 'bm' ? 'selected' : '' }}>Block Manager (BM)</option>
-                                    <option value="rm" {{ old('upline_designation') == 'rm' ? 'selected' : '' }}>Relationship Manager (RM)</option>
                                 </select>
                             </div>
                             <div>
@@ -692,7 +691,6 @@
                     'hs': 'HS',
                     'dm': 'DM',
                     'bm': 'BM',
-                    'rm': 'RM',
                     'ro': 'RO',
                     'staff': 'PH'
                 };
@@ -801,8 +799,7 @@
                     if (designation === 'hs') targetParentDesignation = 'super_admin';
                     else if (designation === 'dm') targetParentDesignation = 'hs';
                     else if (designation === 'bm') targetParentDesignation = 'dm';
-                    else if (designation === 'rm') targetParentDesignation = 'bm';
-                    else if (designation === 'ro') targetParentDesignation = 'rm';
+                    else if (designation === 'ro') targetParentDesignation = 'bm';
 
                     if (targetParentDesignation && potentialParents[targetParentDesignation]) {
                         potentialParents[targetParentDesignation].forEach(parent => {
@@ -844,7 +841,7 @@
             let razorpayPaid = false;
 
             function handlePaymentSections(designation) {
-                const amounts = { 'dm': 1999, 'bm': 999, 'rm': 499, 'ro': 499 };
+                const amounts = { 'dm': 1999, 'bm': 999, 'ro': 499 };
                 registerButton.classList.add('hidden');
                 resetCouponUI();
                 razorpayPaid = false;

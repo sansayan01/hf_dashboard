@@ -646,18 +646,18 @@
                             @error('date') <p class="mt-1.5 text-xs text-red-500 font-medium">{{ $message }}</p> @enderror
                         </div>
 
-                        {{-- RM --}}
+                        {{-- Block Manager (BM) --}}
                         <div class="input-group">
-                            <label class="input-label" for="rm_select">Regional Manager</label>
+                            <label class="input-label" for="rm_select">Block Manager (BM)</label>
                             <div class="relative">
                                 <span class="input-icon z-[11]"><i class="fas fa-user-tie"></i></span>
                                 <select name="rm" id="rm_select">
                                     <option value=""></option>
-                                    @foreach($rms as $rm)
-                                        <option value="{{ $rm->profile->full_name }}"
-                                            data-phone="{{ $rm->profile->phone_number }}" data-hfid="{{ $rm->employee_id }}">
-                                            {{ $rm->profile->full_name }} | {{ $rm->employee_id }} |
-                                            {{ $rm->profile->phone_number }}
+                                    @foreach($bms as $bm)
+                                        <option value="{{ $bm->profile->full_name }}"
+                                            data-phone="{{ $bm->profile->phone_number }}" data-hfid="{{ $bm->employee_id }}">
+                                            {{ $bm->profile->full_name }} | {{ $bm->employee_id }} |
+                                            {{ $bm->profile->phone_number }}
                                         </option>
                                     @endforeach
                                 </select>

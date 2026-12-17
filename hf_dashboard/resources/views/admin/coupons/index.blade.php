@@ -168,7 +168,6 @@
                         class="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-white/5 rounded-2xl px-5 py-3 text-sm font-bold text-slate-600 dark:text-slate-300 focus:ring-4 focus:ring-accent/10 focus:border-accent transition-all outline-none">
                         <option value="">All Tiers</option>
                         <option value="ro" {{ request('designation') == 'ro' ? 'selected' : '' }}>RO Tier (₹499)</option>
-                        <option value="rm" {{ request('designation') == 'rm' ? 'selected' : '' }}>RM Tier (₹499)</option>
                         <option value="bm" {{ request('designation') == 'bm' ? 'selected' : '' }}>BM Tier (₹999)</option>
                         <option value="dm" {{ request('designation') == 'dm' ? 'selected' : '' }}>DM Tier (₹1,999)</option>
                         <option value="membership" {{ request('designation') == 'membership' ? 'selected' : '' }}>Membership

@@ -43,7 +43,7 @@ class ProfileController extends Controller
             abort(403);
         }
 
-        $roles = ['office_in_charge', 'hs', 'dm', 'bm', 'rm', 'ro'];
+        $roles = ['office_in_charge', 'hs', 'dm', 'bm', 'ro'];
         $permissionsBatch = $request->get('permissions', []);
 
         foreach ($roles as $role) {

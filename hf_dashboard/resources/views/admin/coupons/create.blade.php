@@ -99,8 +99,6 @@
                                         <option value="" disabled selected>— Select Target Designation —</option>
                                         <option value="ro" {{ old('designation') == 'ro' ? 'selected' : '' }}>RO •
                                             Relationship Officer (₹499 Value)</option>
-                                        <option value="rm" {{ old('designation') == 'rm' ? 'selected' : '' }}>RM •
-                                            Relationship Manager (₹499 Value)</option>
                                         <option value="bm" {{ old('designation') == 'bm' ? 'selected' : '' }}>BM • Block
                                             Manager (₹999 Value)</option>
                                         <option value="dm" {{ old('designation') == 'dm' ? 'selected' : '' }}>DM • District

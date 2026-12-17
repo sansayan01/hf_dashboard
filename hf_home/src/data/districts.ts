@@ -12,7 +12,6 @@ export interface District {
   summary: string;
   managers?: Member[];
   blockManagers?: Member[];
-  relationshipManagers?: Member[];
   hospitals?: string[];
   labs?: string[];
 }
@@ -63,12 +62,6 @@ export const FALLBACK_DISTRICTS: District[] = [
       { name: 'Prasanna Mandal', block: 'Kaliyachak-III Block' },
       { name: 'Bachan Mandal', block: 'Habiburpur Block' },
     ],
-    relationshipManagers: [
-      { name: 'Bapi Goswami', block: 'Kaliyachak-III Block' },
-      { name: 'Sekhar Mandal', block: 'Kaliyachak-III Block' },
-      { name: 'Bhagirath Mandal', block: 'Kaliyachak-III Block' },
-      { name: 'Dipak Mandal', block: 'Kaliyachak-III Block' },
-    ],
   },
   {
     slug: 'murshidabad',
@@ -107,14 +100,6 @@ export const FALLBACK_DISTRICTS: District[] = [
       { name: 'Anal Kumar Mondal', block: 'Sandeshkhali 2 Block' },
       { name: 'Kamirul Par', block: 'Hasnabad Block' },
       { name: 'Debashree Biswas', block: 'Bagdah Block' },
-    ],
-    relationshipManagers: [
-      { name: 'Rukshana Parvin', block: 'Haroa Block' },
-      { name: 'Md. Oliul Islam Molla', block: 'Basirhat 1 Block' },
-      { name: 'Mannan Hossain Mollcik', block: 'Haroa Block' },
-      { name: 'Ariyan Tarafdar', block: 'Haroa Block' },
-      { name: 'Sk Johorul Haque', block: 'Haroa Block' },
-      { name: 'Ashadul Haque', block: 'Haroa Block' },
     ],
   },
   {
@@ -155,7 +140,6 @@ interface ApiDistrict {
   blocks: number;
   managers?: Member[];
   blockManagers?: Member[];
-  relationshipManagers?: Member[];
 }
 
 const KEY_ALIASES: Record<string, string> = {
@@ -214,8 +198,7 @@ async function loadDistricts(): Promise<District[]> {
 
       const managers = cleanMembers(api.managers);
       const blockManagers = cleanMembers(api.blockManagers);
-      const relationshipManagers = cleanMembers(api.relationshipManagers);
-      const hasTeam = Boolean(managers || blockManagers || relationshipManagers);
+      const hasTeam = Boolean(managers || blockManagers);
 
       return {
         ...master,
@@ -223,7 +206,6 @@ async function loadDistricts(): Promise<District[]> {
         blocks: typeof api.blocks === 'number' && api.blocks > 0 ? api.blocks : master.blocks,
         managers: managers ?? master.managers,
         blockManagers: blockManagers ?? master.blockManagers,
-        relationshipManagers: relationshipManagers ?? master.relationshipManagers,
       };
     });
 
@@ -241,7 +223,6 @@ async function loadDistricts(): Promise<District[]> {
         summary: `Our teams are bringing health awareness and welfare services to communities in ${api.name} district.`,
         managers: cleanMembers(api.managers),
         blockManagers: cleanMembers(api.blockManagers),
-        relationshipManagers: cleanMembers(api.relationshipManagers),
       });
     }
 

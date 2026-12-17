@@ -28,7 +28,7 @@ const initials = (name: string) =>
     .map((w) => w[0]!.toUpperCase())
     .join('');
 
-const teamCount = (d.managers?.length ?? 0) + (d.blockManagers?.length ?? 0) + (d.relationshipManagers?.length ?? 0);
+const teamCount = (d.managers?.length ?? 0) + (d.blockManagers?.length ?? 0);
 const hasTeam = teamCount > 0;
 const isUpcoming = d.status === 'upcoming';
 const hasLists = (d.hospitals?.length ?? 0) > 0 || (d.labs?.length ?? 0) > 0;
@@ -143,26 +143,6 @@ const hasLists = (d.hospitals?.length ?? 0) > 0 || (d.labs?.length ?? 0) > 0;
                 </div>
               )}
 
-              {d.relationshipManagers && d.relationshipManagers.length > 0 && (
-                <div class="team-block" data-reveal>
-                  <div class="block-head">
-                    <span class="eyebrow">On the Ground</span>
-                    <h2>Relationship Managers</h2>
-                  </div>
-                  <div class="member-grid">
-                    {d.relationshipManagers.map((m) => (
-                      <div class="member-card">
-                        <span class="member-avatar member-avatar--sm member-avatar--gold">{initials(m.name)}</span>
-                        <div>
-                          <strong>{m.name}</strong>
-                          <span>Relationship Manager</span>
-                          {m.block && <em><Icon name="pin" size={13} /> {m.block}</em>}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
             </>
           ) : (
             <div class="reach-note" data-reveal>

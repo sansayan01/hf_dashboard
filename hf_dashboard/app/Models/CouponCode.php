@@ -161,7 +161,6 @@ class CouponCode extends Model
         $amounts = [
             'dm' => 1999,
             'bm' => 999,
-            'rm' => 499,
             'ro' => 499,
             'membership' => 200,
         ];

@@ -8,7 +8,7 @@ use Illuminate\Http\JsonResponse;
 /**
  * Public, read-only district aggregate for the hforg.in website.
  *
- * Powers the "Where We Work" section: district-wise team (DM/BM/RM)
+ * Powers the "Where We Work" section: district-wise team (DM/BM)
  * and blocks covered, derived live from dashboard users. Only fields
  * that are already public on the website are exposed (names + block).
  */
@@ -17,7 +17,9 @@ class PublicDistrictController extends Controller
     public function index(): JsonResponse
     {
         $rows = User::query()
-            ->whereIn('users.designation', ['dm', 'bm', 'rm'])
+            // RO rows only contribute to the blocks-covered count (ground
+            // presence); RO names are not listed on the website.
+            ->whereIn('users.designation', ['dm', 'bm', 'ro'])
             ->where('users.status', 'active')
             ->join('user_profiles', 'user_profiles.user_id', '=', 'users.id')
             ->whereNotNull('user_profiles.district')
@@ -47,7 +49,6 @@ class PublicDistrictController extends Controller
                     'blocksSet' => [],
                     'managers' => [],
                     'blockManagers' => [],
-                    'relationshipManagers' => [],
                 ];
             }
 
@@ -70,8 +71,6 @@ class PublicDistrictController extends Controller
                 $grouped[$key]['managers'][] = ['name' => $personName];
             } elseif ($row->designation === 'bm') {
                 $grouped[$key]['blockManagers'][] = array_merge($entry, ['block' => $block ?: null]);
-            } elseif ($row->designation === 'rm') {
-                $grouped[$key]['relationshipManagers'][] = array_merge($entry, ['block' => $block ?: null]);
             }
         }
 
@@ -82,7 +81,6 @@ class PublicDistrictController extends Controller
                 'blocks' => count($group['blocksSet']),
                 'managers' => $group['managers'],
                 'blockManagers' => $group['blockManagers'],
-                'relationshipManagers' => $group['relationshipManagers'],
             ];
         }
 

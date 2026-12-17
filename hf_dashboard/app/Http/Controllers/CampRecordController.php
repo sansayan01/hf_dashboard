@@ -173,8 +173,8 @@ class CampRecordController extends Controller
     public function create()
     {
         $this->authorizeFinanceAccess('edit');
-        $rms = \App\Models\User::where('designation', 'rm')->with('profile')->get();
-        return view('camp_records.create', compact('rms'));
+        $bms = \App\Models\User::where('designation', 'bm')->with('profile')->get();
+        return view('camp_records.create', compact('bms'));
     }
 
     public function store(Request $request)
@@ -239,8 +239,8 @@ class CampRecordController extends Controller
     public function edit(CampRecord $campRecord)
     {
         $this->authorizeFinanceAccess('edit');
-        $rms = \App\Models\User::where('designation', 'rm')->with('profile')->get();
-        return view('camp_records.edit', compact('campRecord', 'rms'));
+        $bms = \App\Models\User::where('designation', 'bm')->with('profile')->get();
+        return view('camp_records.edit', compact('campRecord', 'bms'));
     }
 
     public function update(Request $request, CampRecord $campRecord)

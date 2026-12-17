@@ -106,7 +106,7 @@
             </div>
         </td>
         <td class="p-6 text-right flex justify-end space-x-2">
-            @if(!in_array(auth()->user()->designation, ['ro', 'rm', 'bm', 'dm']) && auth()->user()->hasPermission('pathology.create'))
+            @if(!in_array(auth()->user()->designation, ['ro', 'bm', 'dm']) && auth()->user()->hasPermission('pathology.create'))
             <a href="{{ route('pathology.create', $patient->id) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-rose-500/10 hover:bg-rose-500 hover:text-white text-rose-500 transition-all border border-rose-500/10 shadow-sm" title="Record Pathology">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.675.337a4 4 0 01-2.5.467l-3.21.321a2 2 0 00-1.554 1.554l-.321 3.21a2 2 0 001.554 1.554l3.21-.321a2 2 0 001.554-1.554l.321-3.21a2 2 0 00-1.554-1.554z" />

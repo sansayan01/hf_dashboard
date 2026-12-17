@@ -4,7 +4,7 @@
     $receiptNo = 'HF-DON/' . now()->format('Y') . '/' . ($user->employee_id ?? $user->id);
     $receiptDate = now()->format('d-m-Y');
     $paymentRef = $user->payment_reference ?: 'Verified';
-    $designationLabels = ['dm' => 'District Manager', 'bm' => 'Block Manager', 'rm' => 'Relationship Manager', 'ro' => 'Relationship Officer', 'super_admin' => 'Super Admin', 'office_in_charge' => 'Office In-Charge', 'camp_organizer' => 'Camp Organizer', 'hs' => 'Head of State', 'staff' => 'Pharmacist'];
+    $designationLabels = ['dm' => 'District Manager', 'bm' => 'Block Manager', 'ro' => 'Relationship Officer', 'super_admin' => 'Super Admin', 'office_in_charge' => 'Office In-Charge', 'camp_organizer' => 'Camp Organizer', 'hs' => 'Head of State', 'staff' => 'Pharmacist'];
     $designationLabel = $designationLabels[$user->designation ?? ''] ?? ucfirst(str_replace('_', ' ', $user->designation ?? '-'));
 
     if (!function_exists('amountInWords')) {

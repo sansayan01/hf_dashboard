@@ -19,7 +19,7 @@ class AttendanceController extends Controller
         ]);
 
         $user = User::findOrFail($request->user_id);
-        $isMarkableRole = $user->isRO() || $user->isRM() || $user->isBM() || $user->isDM();
+        $isMarkableRole = $user->isRO() || $user->isBM() || $user->isDM();
 
         // Field staff (RO, RM, BM, DM) need attendance tracking if on TAB mode
         if (!$isMarkableRole) {
@@ -158,7 +158,7 @@ class AttendanceController extends Controller
         }
 
         // Allow roles that earn incentives or manage them to see dashboard
-        $allowedDesignations = ['ro', 'rm', 'bm', 'dm', 'hs', 'office_in_charge'];
+        $allowedDesignations = ['ro', 'bm', 'dm', 'hs', 'office_in_charge'];
         if (!in_array($user->designation, $allowedDesignations) && !$user->isSuperAdmin()) {
             abort(403);
         }
@@ -266,15 +266,13 @@ class AttendanceController extends Controller
             'hs' => 2,
             'dm' => 3,
             'bm' => 4,
-            'rm' => 5,
-            'ro' => 6
+            'ro' => 5
         ];
         $designationLabels = [
             'office_in_charge' => 'Office In-Charge',
             'hs' => 'Head of State',
             'dm' => 'District Manager',
             'bm' => 'Block Manager',
-            'rm' => 'Relationship Manager',
             'ro' => 'Relationship Officer',
         ];
         $currentUserLevel = $hierarchyLevels[$effectiveUser->designation] ?? 99;
@@ -370,15 +368,13 @@ class AttendanceController extends Controller
             'hs' => 2,
             'dm' => 3,
             'bm' => 4,
-            'rm' => 5,
-            'ro' => 6
+            'ro' => 5
         ];
         $designationLabels = [
             'office_in_charge' => 'Office In-Charge',
             'hs' => 'Head of State',
             'dm' => 'District Manager',
             'bm' => 'Block Manager',
-            'rm' => 'Relationship Manager',
             'ro' => 'Relationship Officer',
         ];
         $currentUserLevel = $hierarchyLevels[$effectiveUser->designation] ?? 99;
@@ -421,7 +417,6 @@ class AttendanceController extends Controller
             'hs' => 'Head of State',
             'dm' => 'District Manager',
             'bm' => 'Block Manager',
-            'rm' => 'Relationship Manager',
             'ro' => 'Relationship Officer',
             'staff' => 'Pharmacist',
         ];

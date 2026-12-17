@@ -43,7 +43,7 @@
         </td>
         @if($effectiveUser->hasPermission('team.toggle_salary_mode'))
             <td class="px-6 py-4">
-                @if($u->isRO() || $u->isRM() || $u->isBM() || $u->isDM())
+                @if($u->isRO() || $u->isBM() || $u->isDM())
                     <button onclick="toggleSalaryMode({{ $u->id }}, this)"
                         class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer border
                                                         {{ ($u->salary_mode ?? 'tab') === 'dab' ? 'bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/20 hover:bg-violet-500/20' : 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20 hover:bg-blue-500/20' }}"
@@ -59,7 +59,7 @@
         @endif
         <td class="px-6 py-4">
             @php
-                $isMarkableRole = $u->isRO() || $u->isRM() || $u->isBM() || $u->isDM();
+                $isMarkableRole = $u->isRO() || $u->isBM() || $u->isDM();
                 $isTabMode = ($u->salary_mode ?? 'tab') === 'tab';
             @endphp
             @if($isMarkableRole && $isTabMode)

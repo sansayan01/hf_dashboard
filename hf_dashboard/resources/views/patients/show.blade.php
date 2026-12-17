@@ -188,7 +188,7 @@
                             <button type="button" onclick="openPathologyModal()"
                                 class="btn-action px-5 py-2.5 bg-violet-600 text-white font-bold rounded-xl text-xs hover:bg-violet-500 shadow-lg shadow-violet-600/20">Pathology
                                 History</button>
-                            @if (!in_array(auth()->user()->designation, ['ro', 'rm', 'bm', 'dm']))
+                            @if (!in_array(auth()->user()->designation, ['ro', 'bm', 'dm']))
                                 <a href="{{ route('pathology.create', $patient->id) }}"
                                     class="btn-action px-5 py-2.5 bg-white/10 border border-white/20 text-white font-bold rounded-xl text-xs hover:bg-white/20 backdrop-blur-sm">New
                                     Lab Test</a>

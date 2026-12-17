@@ -63,7 +63,7 @@
             support for your professional growth.</p>
         <p><strong>Compensation &amp; Responsibilities:</strong><br>
             You will receive a Monthly Honorarium of <span class="highlight">₹90,000</span> + <span class="highlight">₹5,000</span> (Travel Allowance), plus potential spot incentives.
-            Your primary duty is to lead Relationship Managers (RM) to expand HF membership, conduct surveys, and
+            Your primary duty is to lead Relationship Officers (RO) to expand HF membership, conduct surveys, and
             deliver essential services (Health, Banking, Govt Projects).
             <strong>Task:</strong> Maintain a minimum of 625 active ROs in your team.</p>
     @elseif($user->isBM())
@@ -74,17 +74,8 @@
             forward to your contributions.</p>
         <p><strong>Compensation &amp; Responsibilities:</strong><br>
             You will receive a Monthly Honorarium of <span class="highlight">₹37,500</span>, plus potential spot incentives.
-            Your primary duty is to lead Relationship Managers (RM) in expanding membership and delivering services.
+            Your primary duty is to lead Relationship Officers (RO) in expanding membership and delivering services.
             <strong>Task:</strong> Maintain a minimum of 125 active ROs in your team.</p>
-    @elseif($user->isRM())
-        <p>We are pleased to offer you the position of <span class="highlight">Relationship Manager (RM)</span> for
-            <strong>{{ $user->profile?->block ?? 'N/A' }}</strong> Block,
-            <strong>{{ $user->profile?->district ?? 'N/A' }}</strong> District.
-            This appointment is effective immediately upon the commencement of your team's performance.</p>
-        <p><strong>Compensation &amp; Responsibilities:</strong><br>
-            You will receive a Monthly Honorarium of <span class="highlight">₹18,750</span>, plus potential spot incentives.
-            Your role involves leading Relationship Officers (RO) to expand membership and facilitate service delivery.
-            <strong>Task:</strong> Maintain a minimum of 25 active ROs in your team.</p>
     @elseif($user->isRO())
         <p>We are pleased to offer you the position of <span class="highlight">Relationship Officer (RO)</span> at
             <strong>{{ $user->profile?->gram_panchayat ?? 'N/A' }}</strong> Gram Panchayat,
@@ -148,10 +139,10 @@
                 'Maintain professional behavior with all members and stakeholders.',
                 'Honorarium is disbursed by the 10th of the following month.'
             ];
-        } elseif ($user->isDM() || $user->isBM() || $user->isRM()) {
+        } elseif ($user->isDM() || $user->isBM()) {
             $terms = [
                 'Organization isn’t liable to pay you the above Honorarium, if you found guilty or non compliance.',
-                'You should have minimum ' . ($user->isDM() ? '625' : ($user->isBM() ? '125' : '25')) . ' active ROs in your team.',
+                'You should have minimum ' . ($user->isDM() ? '625' : '125') . ' active ROs in your team.',
                 'The notice period is one month. The Trust may terminate immediately for non-performance or integrity issues.',
                 'No payout for days with stopped work or non-performance.',
                 'Management reserves the right to switch to POP (Payment On Performance) mode anytime.',
@@ -159,9 +150,9 @@
                 'Minimum 40 days service required to claim any salary or dues.',
                 'ID card must be carried during duty hours.',
                 'Unauthorized offering of products/services is strictly prohibited.',
-                'Do not instruct RMs for personal work.',
+                'Do not instruct ROs for personal work.',
                 'Daily reporting mandatory. 2-day delay = ₹500 deduction. 5-day = Show Cause. 10-day = Termination.',
-                'Authority to warn/act against non-performing RMs is granted.',
+                'Authority to warn/act against non-performing ROs is granted.',
                 'Ensure daily deposit of all collected bills/fees.',
                 'Retention of collected fees is strictly prohibited.',
                 'Maintain professional behavior with all stakeholders.',

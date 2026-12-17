@@ -202,16 +202,16 @@
                         </div>
                     </div>
 
-                    {{-- Row 2: RM, Doctor, Profit Status, Min Patients --}}
+                    {{-- Row 2: BM, Doctor, Profit Status, Min Patients --}}
                     <div class="grid grid-cols-1 md:grid-cols-12 gap-4 mb-5">
-                        {{-- RM --}}
+                        {{-- BM --}}
                         <div class="md:col-span-3">
                             <label
-                                class="block text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1.5">RM
+                                class="block text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1.5">BM
                                 Name</label>
                             <input type="text" name="rm" value="{{ request('rm') }}"
                                 class="w-full h-10 px-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 placeholder-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all outline-none"
-                                placeholder="Relationship Manager...">
+                                placeholder="Block Manager (BM)...">
                         </div>
 
                         {{-- Doctor --}}

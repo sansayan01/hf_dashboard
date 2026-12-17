@@ -345,12 +345,6 @@ class User extends Authenticatable
         return $this->designation === 'bm';
     }
 
-    // Check if user is RM
-    public function isRM()
-    {
-        return $this->designation === 'rm';
-    }
-
     // Check if user is RO
     public function isRO()
     {
@@ -439,8 +433,7 @@ class User extends Authenticatable
             'super_admin' => 'super_admin', // SA can create another
             'hs' => 'dm',
             'dm' => 'bm',
-            'bm' => 'rm',
-            'rm' => 'ro',
+            'bm' => 'ro',
         ];
 
         // If currently SA, they can create HS (implicit or explicit in controller)
@@ -655,7 +648,6 @@ class User extends Authenticatable
             'hs' => 'HS',
             'dm' => 'DM',
             'bm' => 'BM',
-            'rm' => 'RM',
             'ro' => 'RO',
             'staff' => 'PH',
         ];
@@ -878,7 +870,6 @@ class User extends Authenticatable
             'hs' => 'Head of State',
             'dm' => 'District Manager',
             'bm' => 'Block Manager',
-            'rm' => 'Relationship Manager',
             'ro' => 'Relationship Officer',
             'staff' => 'Pharmacist',
         ];
@@ -894,7 +885,6 @@ class User extends Authenticatable
         $amounts = [
             'dm' => 1999,
             'bm' => 999,
-            'rm' => 499,
             'ro' => 499,
             'staff' => 0,
         ];

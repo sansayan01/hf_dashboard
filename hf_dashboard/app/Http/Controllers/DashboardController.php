@@ -141,7 +141,7 @@ class DashboardController extends Controller
 
     private function getEarnings(User $user): ?array
     {
-        if (!in_array($user->designation, ['ro', 'rm', 'bm', 'dm'])) {
+        if (!in_array($user->designation, ['ro', 'bm', 'dm'])) {
             return null;
         }
 
