@@ -36,7 +36,7 @@ import { site } from '../data/site';
               aria-haspopup="dialog"
             >
               <img
-                src={`/docs/preview/${c.slug}/page-01.webp`}
+                src={`/docs/preview/${c.slug}/page-01.webp?v=2`}
                 alt={`${c.title} — first page preview`}
                 width="600"
                 height="848"
@@ -159,7 +159,7 @@ import { site } from '../data/site';
           const fig = document.createElement('figure');
           fig.className = 'cv-page';
           const img = document.createElement('img');
-          img.src = `/docs/preview/${slug}/page-${pad(i)}.webp`;
+          img.src = `/docs/preview/${slug}/page-${pad(i)}.webp?v=2`;
           img.alt = `${name} — page ${i} of ${pages}`;
           img.loading = i === 1 ? 'eager' : 'lazy';
           img.decoding = 'async';

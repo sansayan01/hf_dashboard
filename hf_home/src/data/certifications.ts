@@ -20,7 +20,7 @@ export const certifications: Certification[] = [
   },
   {
     title: 'Darpan Certificate',
-    subtitle: 'NITI Aayog NGO Darpan registration',
+    subtitle: 'NITI Aayog NGO Darpan · WB/2024/0469545 (Active)',
     file: '/docs/darpan.pdf',
     icon: 'badge',
     pages: 12,

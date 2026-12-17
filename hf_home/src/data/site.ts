@@ -5,6 +5,7 @@ export const site = {
   description:
     'Humanity Foundation is a registered non-government organisation in Purba Bardhaman, West Bengal, working for healthcare, health awareness, financial inclusion and community welfare.',
   regNo: 'IV-190100489',
+  darpanId: 'WB/2024/0469545',
   registeredOn: '24 September 2024',
   email: 'info@hforg.in',
   phones: ['+91 97355 63157', '033 4640 6586'],

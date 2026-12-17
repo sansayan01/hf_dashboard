@@ -2,9 +2,12 @@
 import Icon from './Icon.astro';
 import { site } from '../data/site';
 import { getTotalBlocks } from '../data/districts';
+import { gallery } from '../data/gallery';
 
 const totalBlocks = await getTotalBlocks();
-const trust = ['80G Certified', '12A Registered', 'NGO Darpan', `Reg. ${site.regNo}`];
+const rotatorWords = ['healthcare', 'awareness', 'dignity', 'medicines', 'hope'];
+const galleryCount = gallery.length;
+const galleryData = gallery.map((g) => ({ src: g.src, alt: g.alt, category: g.category }));
 
 const slides = [
   {
@@ -72,7 +75,11 @@ const slides = [
         aria-label="A registered non-government organisation working across West Bengal — bringing healthcare, awareness, financial inclusion and dignity to the last mile."
       >
         A registered non-government organisation working across West Bengal — bringing
-        <span class="hero-rotator"><span class="hero-rotator-word" data-hero-rotator aria-hidden="true">healthcare</span></span>
+        <span class="hero-rotator" aria-hidden="true">
+          {rotatorWords.map((w, i) => (
+            <span class:list={['hero-rotator-word', { 'is-active': i === 0 }]} data-hero-rotator-word>{w}</span>
+          ))}
+        </span>
         to the last mile.
       </p>
 
@@ -81,25 +88,18 @@ const slides = [
           <span>Donate Now</span>
           <Icon name="heart" size={18} />
         </a>
-        <a href="#programmes" class="btn btn-ghost btn-hero" data-magnetic="0.16">
-          <span>Explore Our Work</span>
-          <Icon name="arrow-right" size={18} />
+        <a href="/membership/apply" class="btn btn-ghost btn-hero btn-member" data-magnetic="0.16">
+          <Icon name="card" size={18} />
+          <span>Become a Member</span>
+          <span class="btn-tag">₹200</span>
         </a>
       </div>
 
       <div class="hero-chips">
-        <a href="#programmes" class="hero-chip"><Icon name="stethoscope" size={14} /> Health camps</a>
-        <a href="/membership/apply" class="hero-chip"><Icon name="card" size={14} /> Join · ₹200</a>
+        <a href="#programmes" class="hero-chip"><Icon name="chevron-down" size={14} /> Explore Our Work</a>
+        <a href="/programs" class="hero-chip"><Icon name="stethoscope" size={14} /> Health camps</a>
         <a href="/contact" class="hero-chip"><Icon name="heart" size={14} /> Volunteer</a>
       </div>
-
-      <ul class="hero-trust">
-        {trust.map((t) => (
-          <li>
-            <Icon name="check" size={14} /> {t}
-          </li>
-        ))}
-      </ul>
     </div>
 
     <div class="hero-visual" data-hero-visual>
@@ -124,9 +124,17 @@ const slides = [
               ))}
               <span class="dc-sheen" aria-hidden="true"></span>
               <figcaption class="dc-cap">
-                <span class="dc-cap-idx" data-hero-cap-idx>{slides[0].index}</span>
                 <span data-hero-cap>{slides[0].caption}</span>
               </figcaption>
+              <button
+                type="button"
+                class="dc-expand"
+                data-hero-gallery
+                aria-label={`Open photo gallery (${galleryCount} photos)`}
+              >
+                <Icon name="eye" size={14} />
+                <span>{galleryCount} photos</span>
+              </button>
               <div class="dc-dots" role="tablist" aria-label="Hero photos">
                 {slides.map((s, i) => (
                   <button
@@ -174,20 +182,6 @@ const slides = [
             </div>
           </figure>
 
-          <div class="orbit-badge" aria-hidden="true">
-            <svg viewBox="0 0 140 140" class="orbit-svg">
-              <defs>
-                <path id="hfOrbit" d="M70,70 m-52,0 a52,52 0 1,1 104,0 a52,52 0 1,1 -104,0" />
-              </defs>
-              <text>
-                <textPath href="#hfOrbit" startOffset="0" textLength="326">
-                  80G CERTIFIED ✦ 12A REGISTERED ✦ NGO DARPAN ✦ EST. 2024 ✦
-                </textPath>
-              </text>
-            </svg>
-            <span class="orbit-core"><Icon name="shield" size={24} /></span>
-          </div>
-
           <a href="/district-info" class="deck-chip deck-chip--blocks" aria-label="Explore our districts">
             <div class="dc-float dc-float--slow">
               <span class="deck-chip-icon"><Icon name="map-pin" size={18} /></span>
@@ -197,16 +191,6 @@ const slides = [
               </div>
             </div>
           </a>
-
-          <div class="deck-chip deck-chip--vol">
-            <div class="dc-float dc-float--slow2">
-              <span class="deck-chip-ring" aria-hidden="true"></span>
-              <div>
-                <strong>Everyone</strong>
-                <small>can join &amp; serve</small>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>
@@ -217,11 +201,26 @@ const slides = [
       <span class="hs-mouse"><span></span></span>
       Scroll to explore
     </a>
-    <span class="hero-foot-note">Estd. 24 Sept 2024 · Kendriyanagar, Purba Bardhaman</span>
+    <span class="hero-foot-note">Reg. {site.regNo} · NGO Darpan {site.darpanId}</span>
   </div>
 
   <span class="hero-progress" aria-hidden="true" data-hero-progress></span>
 </section>
+
+<!-- Hero photo gallery lightbox -->
+<div class="hlb" data-hero-lb role="dialog" aria-modal="true" aria-label="Humanity Foundation photo gallery" hidden>
+  <button type="button" class="hlb-close" data-hlb-close aria-label="Close gallery"><Icon name="close" size={24} /></button>
+  <button type="button" class="hlb-nav hlb-prev" data-hlb-prev aria-label="Previous photo"><Icon name="arrow-right" size={22} /></button>
+  <figure class="hlb-fig">
+    <img data-hlb-img src="" alt="" />
+    <figcaption class="hlb-cap">
+      <span class="hlb-count" data-hlb-count></span>
+      <span class="hlb-text" data-hlb-text></span>
+    </figcaption>
+  </figure>
+  <button type="button" class="hlb-nav hlb-next" data-hlb-next aria-label="Next photo"><Icon name="arrow-right" size={22} /></button>
+</div>
+<script type="application/json" id="heroGalleryData" is:inline set:html={JSON.stringify(galleryData)}></script>
 
 <script>
   const hero = document.querySelector<HTMLElement>('[data-hero]');
@@ -400,20 +399,24 @@ const slides = [
     /* ============ 4. Hero photo slideshow (auto + dots/arrows/drag) ============ */
     const slides = Array.from(hero.querySelectorAll<HTMLImageElement>('[data-hero-slide]'));
     const dots = Array.from(hero.querySelectorAll<HTMLButtonElement>('[data-hero-dot]'));
-    const capIdx = hero.querySelector<HTMLElement>('[data-hero-cap-idx]');
     const capTxt = hero.querySelector<HTMLElement>('[data-hero-cap]');
     const pbar = hero.querySelector<HTMLElement>('[data-hero-progressbar]');
     const mainFloat = hero.querySelector<HTMLElement>('.dc-float--main');
     const prevBtn = hero.querySelector<HTMLButtonElement>('[data-hero-prev]');
     const nextBtn = hero.querySelector<HTMLButtonElement>('[data-hero-next]');
+    let pauseSlides = () => {};
+    let resumeSlides = () => {};
+    let openGallery: (start?: number) => void = () => {};
+    let dragged = false;
     if (slides.length > 1) {
-      const meta = [
-        { index: '01 / 42', caption: 'Health camp · Purba Bardhaman' },
-        { index: '02 / 42', caption: 'Certificate drive · Malda' },
-        { index: '03 / 42', caption: 'Awareness camp · Nadia' },
+      const captions = [
+        'Health camp · Purba Bardhaman',
+        'Certificate drive · Malda',
+        'Awareness camp · Nadia',
       ];
       let cur = 0;
       let timer = 0;
+      let lbOpen = false;
       const show = (n: number) => {
         cur = (n + slides.length) % slides.length;
         slides.forEach((s, i) => s.classList.toggle('is-active', i === cur));
@@ -421,8 +424,7 @@ const slides = [
           d.classList.toggle('is-active', i === cur);
           d.setAttribute('aria-selected', i === cur ? 'true' : 'false');
         });
-        if (capIdx) capIdx.textContent = meta[cur]?.index ?? '';
-        if (capTxt) capTxt.textContent = meta[cur]?.caption ?? '';
+        if (capTxt) capTxt.textContent = captions[cur] ?? '';
         if (pbar && !reduce) {
           pbar.getAnimations().forEach((a) => a.cancel());
           pbar.animate([{ width: '0%' }, { width: '100%' }], { duration: 4600, easing: 'linear', fill: 'forwards' });
@@ -430,12 +432,21 @@ const slides = [
       };
       const start = () => {
         stop();
-        if (!reduce) timer = window.setInterval(() => show(cur + 1), 4600);
+        if (reduce || lbOpen) return;
+        timer = window.setInterval(() => show(cur + 1), 4600);
         pbar?.getAnimations().forEach((a) => a.play());
       };
       const stop = () => {
         window.clearInterval(timer);
         pbar?.getAnimations().forEach((a) => a.pause());
+      };
+      pauseSlides = () => {
+        lbOpen = true;
+        stop();
+      };
+      resumeSlides = () => {
+        lbOpen = false;
+        start();
       };
       dots.forEach((d, i) =>
         d.addEventListener('click', () => {
@@ -447,27 +458,41 @@ const slides = [
       nextBtn?.addEventListener('click', () => { show(cur + 1); start(); });
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) stop();
-        else start();
+        else if (!lbOpen) start();
       });
 
       /* Pause auto-advance while the visitor interacts with the deck */
-      mainFloat?.addEventListener('mouseenter', stop);
+      mainFloat?.addEventListener('mouseenter', () => { if (!lbOpen) stop(); });
       mainFloat?.addEventListener('mouseleave', start);
-      mainFloat?.addEventListener('focusin', stop);
+      mainFloat?.addEventListener('focusin', () => { if (!lbOpen) stop(); });
       mainFloat?.addEventListener('focusout', start);
 
-      /* Drag / swipe to change slide (mouse + touch) */
+      /* Drag / swipe to change slide (mouse + touch); a plain tap opens the gallery */
       if (mainFloat) {
         let dragX: number | null = null;
-        mainFloat.addEventListener('pointerdown', (e) => { dragX = e.clientX; stop(); });
+        mainFloat.addEventListener('pointerdown', (e) => {
+          if ((e.target as HTMLElement).closest('button, a')) return;
+          dragX = e.clientX;
+          dragged = false;
+          stop();
+        });
         mainFloat.addEventListener('pointerup', (e) => {
           if (dragX === null) return;
           const dx = e.clientX - dragX;
           dragX = null;
+          if (Math.abs(dx) > 12) dragged = true;
           if (Math.abs(dx) > 42) show(cur + (dx < 0 ? 1 : -1));
           start();
         });
-        mainFloat.addEventListener('pointercancel', () => { dragX = null; start(); });
+        mainFloat.addEventListener('pointercancel', () => { dragX = null; dragged = true; start(); });
+        mainFloat.addEventListener('click', (e) => {
+          if ((e.target as HTMLElement).closest('button, a')) return;
+          if (dragged) {
+            dragged = false;
+            return;
+          }
+          openGallery(0);
+        });
       }
       show(0);
       start();
@@ -525,19 +550,131 @@ const slides = [
       });
     }
 
-    /* ============ 7. Rotating word in the lead ============ */
-    const rotator = hero.querySelector<HTMLElement>('[data-hero-rotator]');
-    if (rotator && !reduce) {
-      const words = ['healthcare', 'awareness', 'dignity', 'medicines', 'hope'];
+    /* ============ 7. Rotating word in the lead (stacked grid, width locked) ============ */
+    const rotator = hero.querySelector<HTMLElement>('.hero-rotator');
+    const rotWords = rotator ? Array.from(rotator.querySelectorAll<HTMLElement>('[data-hero-rotator-word]')) : [];
+    if (rotator && rotWords.length > 1 && !reduce) {
       let wi = 0;
       window.setInterval(() => {
-        rotator.classList.add('is-out');
-        window.setTimeout(() => {
-          wi = (wi + 1) % words.length;
-          rotator.textContent = words[wi];
-          rotator.classList.remove('is-out');
-        }, 260);
+        rotWords[wi]?.classList.remove('is-active');
+        wi = (wi + 1) % rotWords.length;
+        rotWords[wi]?.classList.add('is-active');
       }, 2800);
+    }
+
+    /* ============ 8. Full gallery lightbox (reuses 42 gallery photos) ============ */
+    const lb = document.querySelector<HTMLElement>('[data-hero-lb]');
+    const lbDataEl = document.getElementById('heroGalleryData');
+    if (lb && lbDataEl) {
+      type Photo = { src: string; alt: string; category: string };
+      let photos: Photo[] = [];
+      try {
+        photos = JSON.parse(lbDataEl.textContent || '[]') as Photo[];
+      } catch {
+        photos = [];
+      }
+      const lbImg = lb.querySelector<HTMLImageElement>('[data-hlb-img]');
+      if (photos.length && lbImg) {
+        const lbCount = lb.querySelector<HTMLElement>('[data-hlb-count]');
+        const lbText = lb.querySelector<HTMLElement>('[data-hlb-text]');
+        const lbPrev = lb.querySelector<HTMLButtonElement>('[data-hlb-prev]');
+        const lbNext = lb.querySelector<HTMLButtonElement>('[data-hlb-next]');
+        const lbClose = lb.querySelector<HTMLButtonElement>('[data-hlb-close]');
+        const pad2 = (n: number) => String(n).padStart(2, '0');
+        let idx = 0;
+        let isOpen = false;
+        let prevFocus: HTMLElement | null = null;
+        let prevOverflow = '';
+        let closeTimer = 0;
+
+        const preload = (n: number) => {
+          const p = photos[(n + photos.length) % photos.length];
+          if (!p) return;
+          const im = new Image();
+          im.src = p.src;
+        };
+
+        const render = (n: number) => {
+          idx = (n + photos.length) % photos.length;
+          const p = photos[idx];
+          if (!p) return;
+          lbImg.src = p.src;
+          lbImg.alt = p.alt;
+          if (lbCount) lbCount.textContent = `${pad2(idx + 1)} / ${pad2(photos.length)} · ${p.category}`;
+          if (lbText) lbText.textContent = p.alt;
+          preload(idx + 1);
+          preload(idx - 1);
+        };
+
+        const onKey = (e: KeyboardEvent) => {
+          if (!isOpen) return;
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            closeLb();
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            render(idx + 1);
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            render(idx - 1);
+          }
+        };
+
+        function closeLb() {
+          if (!isOpen) return;
+          isOpen = false;
+          lb.classList.remove('is-open');
+          document.documentElement.style.overflow = prevOverflow;
+          document.removeEventListener('keydown', onKey);
+          window.clearTimeout(closeTimer);
+          closeTimer = window.setTimeout(() => {
+            if (!isOpen && lb) lb.hidden = true;
+          }, 240);
+          resumeSlides();
+          prevFocus?.focus({ preventScroll: true });
+        }
+
+        openGallery = (start = 0) => {
+          if (isOpen) return;
+          isOpen = true;
+          window.clearTimeout(closeTimer);
+          prevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          prevOverflow = document.documentElement.style.overflow;
+          document.documentElement.style.overflow = 'hidden';
+          render(start);
+          lb.hidden = false;
+          requestAnimationFrame(() => lb.classList.add('is-open'));
+          pauseSlides();
+          lbClose?.focus({ preventScroll: true });
+          document.addEventListener('keydown', onKey);
+        };
+
+        lbPrev?.addEventListener('click', () => render(idx - 1));
+        lbNext?.addEventListener('click', () => render(idx + 1));
+        lbClose?.addEventListener('click', closeLb);
+        hero.querySelector<HTMLButtonElement>('[data-hero-gallery]')?.addEventListener('click', () => openGallery(0));
+        lb.addEventListener('click', (e) => {
+          const t = e.target as HTMLElement;
+          if (t === lb || t.classList.contains('hlb-fig')) closeLb();
+        });
+
+        /* Swipe left / right inside the lightbox */
+        let sx: number | null = null;
+        let sy = 0;
+        lb.addEventListener('pointerdown', (e) => {
+          if ((e.target as HTMLElement).closest('button')) return;
+          sx = e.clientX;
+          sy = e.clientY;
+        });
+        lb.addEventListener('pointerup', (e) => {
+          if (sx === null) return;
+          const dx = e.clientX - sx;
+          const dy = e.clientY - sy;
+          sx = null;
+          if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy)) render(idx + (dx < 0 ? 1 : -1));
+        });
+        lb.addEventListener('pointercancel', () => { sx = null; });
+      }
     }
   }
 </script>
@@ -699,6 +836,7 @@ const slides = [
   .hero-copy {
     position: relative;
     z-index: 2;
+    min-width: 0;
     transform: translate3d(0, calc(var(--sp) * -36px), 0);
     opacity: calc(1 - var(--sp) * 0.35);
   }
@@ -899,44 +1037,58 @@ const slides = [
     transform: translateX(120%);
   }
 
-  .hero-trust {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(2, max-content);
-    gap: 9px 26px;
-    margin-top: clamp(24px, 3vw, 34px);
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.56);
-    animation: fadeUp 1s var(--ease-out) 0.74s both;
+  .btn-member {
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(8px);
   }
 
-  .hero-trust li {
+  .btn-member:hover :global(.icon) {
+    transform: none;
+  }
+
+  .btn-tag {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    padding: 0.16em 0.58em;
+    border-radius: 999px;
+    background: rgba(240, 190, 88, 0.16);
+    border: 1px solid rgba(240, 190, 88, 0.45);
+    color: var(--gold-400);
+    font-family: var(--font-mono);
+    font-size: 0.68em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.3;
+    transition: background 0.3s, color 0.3s, border-color 0.3s;
   }
 
-  /* Rotating word in the lead */
+  .btn-member:hover .btn-tag {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--gold-400);
+  }
+
+  /* Rotating word in the lead — stacked in one grid cell so the line width never jumps */
   .hero-rotator {
-    display: inline-block;
-    min-width: 9ch;
+    display: inline-grid;
     color: var(--gold-400);
     font-weight: 700;
     white-space: nowrap;
+    vertical-align: baseline;
   }
 
   .hero-rotator-word {
-    display: inline-block;
+    grid-area: 1 / 1;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(0.45em);
     transition: opacity 0.26s ease, transform 0.26s ease;
+    pointer-events: none;
   }
 
-  .hero-rotator-word.is-out {
-    opacity: 0;
-    transform: translateY(-8px);
+  .hero-rotator-word.is-active {
+    opacity: 1;
+    transform: none;
   }
 
   /* Quick-interest chips */
@@ -980,10 +1132,6 @@ const slides = [
 
   .hero-chip:hover :global(.icon) {
     color: var(--ink);
-  }
-
-  .hero-trust :global(.icon) {
-    color: var(--gold-400);
   }
 
   @keyframes fadeUp {
@@ -1071,11 +1219,6 @@ const slides = [
     animation-delay: -2.5s;
   }
 
-  .dc-float--slow2 {
-    animation-duration: 9s;
-    animation-delay: -4.5s;
-  }
-
   @keyframes floatY {
     from {
       transform: translate3d(0, 0, 0);
@@ -1104,6 +1247,7 @@ const slides = [
 
   .dc--main .dc-float--main {
     box-shadow: 0 50px 90px -30px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.16);
+    cursor: zoom-in;
   }
 
   .dc-img {
@@ -1170,8 +1314,45 @@ const slides = [
     transition: opacity 0.4s ease;
   }
 
-  .dc-cap-idx {
+  /* "42 photos" expand button on the main photo */
+  .dc-expand {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(6, 9, 23, 0.55);
+    backdrop-filter: blur(8px);
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.25s, color 0.25s, border-color 0.25s, transform 0.25s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .dc-expand :global(.icon) {
     color: var(--gold-400);
+    transition: color 0.25s;
+  }
+
+  .dc-expand:hover {
+    background: var(--gold-400);
+    border-color: var(--gold-400);
+    color: var(--ink);
+    transform: translateY(-1px);
+  }
+
+  .dc-expand:hover :global(.icon) {
+    color: var(--ink);
   }
 
   .dc-dots {
@@ -1341,53 +1522,6 @@ const slides = [
     border-radius: 15px;
   }
 
-  /* Rotating orbit badge */
-  .orbit-badge {
-    position: absolute;
-    right: -1%;
-    top: -2%;
-    z-index: 4;
-    width: clamp(92px, 8.4vw, 124px);
-    aspect-ratio: 1;
-    transform: translateZ(150px);
-    display: grid;
-    place-items: center;
-  }
-
-  .orbit-svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    animation: orbitSpin 22s linear infinite;
-    overflow: visible;
-  }
-
-  @keyframes orbitSpin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  .orbit-svg text {
-    font-family: var(--font-mono);
-    font-size: 8.6px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    fill: rgba(255, 255, 255, 0.82);
-  }
-
-  .orbit-core {
-    width: 48%;
-    height: 48%;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: linear-gradient(140deg, var(--gold-400), var(--gold-500) 55%, var(--gold-600));
-    color: var(--navy-950);
-    box-shadow: 0 14px 34px -10px rgba(224, 165, 46, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  }
-
   /* Floating stat chips */
   .deck-chip {
     position: absolute;
@@ -1398,12 +1532,6 @@ const slides = [
   .deck-chip--blocks {
     right: 1%;
     bottom: 3%;
-  }
-
-  .deck-chip--vol {
-    left: -2%;
-    top: 44%;
-    transform: translateZ(130px);
   }
 
   .deck-chip .dc-float {
@@ -1418,29 +1546,6 @@ const slides = [
     box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.55);
     color: var(--ink);
     white-space: nowrap;
-  }
-
-  .deck-chip--vol .dc-float {
-    background: rgba(10, 15, 36, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    color: #fff;
-    padding-left: 10px;
-  }
-
-  .deck-chip-ring {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    border: 2px solid rgba(240, 190, 88, 0.55);
-    border-top-color: var(--gold-400);
-    animation: ringPulse 2.4s linear infinite;
-    flex-shrink: 0;
-  }
-
-  @keyframes ringPulse {
-    to {
-      transform: rotate(360deg);
-    }
   }
 
   .deck-chip-icon {
@@ -1471,10 +1576,6 @@ const slides = [
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--muted);
-  }
-
-  .deck-chip--vol small {
-    color: rgba(255, 255, 255, 0.62);
   }
 
   /* ---------------- Footer strip ---------------- */
@@ -1553,7 +1654,7 @@ const slides = [
   /* ---------------- Responsive ---------------- */
   @media (max-width: 1024px) {
     .hero-inner {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 40px;
       min-height: 0;
       padding-top: clamp(36px, 6vw, 60px);
@@ -1584,8 +1685,7 @@ const slides = [
     }
 
     .hero-kicker,
-    .hero-actions,
-    .hero-trust {
+    .hero-actions {
       justify-content: center;
     }
 
@@ -1593,15 +1693,8 @@ const slides = [
       margin-inline: auto;
     }
 
-    .hero-trust {
-      display: inline-grid;
-      margin-inline: auto;
-      grid-template-columns: repeat(4, max-content);
+    .hero-chips {
       justify-content: center;
-    }
-
-    .deck-chip--vol {
-      display: none;
     }
 
     .ht-line--mid {
@@ -1618,39 +1711,63 @@ const slides = [
     }
 
     .hero-inner {
-      gap: 30px;
-      padding-top: 30px;
-      padding-bottom: 4px;
+      gap: 24px;
+      padding-top: 22px;
+      padding-bottom: 2px;
     }
 
     .hero-title {
+      margin-top: 14px;
       font-size: clamp(2.5rem, 12.5vw, 3.5rem);
     }
 
     .hero-lead {
-      font-size: 0.96rem;
-      line-height: 1.7;
+      margin-top: 14px;
+      font-size: 0.95rem;
+      line-height: 1.62;
       max-width: 100%;
     }
 
     .hero-actions {
-      gap: 10px;
-      margin-top: 22px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 9px;
+      margin-top: 16px;
     }
 
     .hero-actions .btn {
-      flex: 1 1 auto;
-      padding: 0.85rem 1.2rem;
+      width: 100%;
+      padding: 0.82rem 1.1rem;
       font-size: 0.9rem;
     }
 
-    .hero-trust {
-      gap: 8px 16px;
-      font-size: 0.6rem;
+    .hero-chips {
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      overflow-x: auto;
+      margin-top: 12px;
+      margin-inline: -20px;
+      padding-inline: 20px;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      animation: none;
+    }
+
+    .hero-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .hero-chip {
+      flex-shrink: 0;
+      padding: 7px 12px;
+      font-size: 0.58rem;
+      white-space: nowrap;
     }
 
     .hero-foot {
-      padding-bottom: 18px;
+      padding-bottom: 14px;
       font-size: 0.58rem;
     }
 
@@ -1734,16 +1851,17 @@ const slides = [
       font-size: 0.52rem;
     }
 
+    .dc-expand {
+      top: 8px;
+      right: 8px;
+      padding: 5px 9px;
+      gap: 5px;
+      font-size: 0.5rem;
+    }
+
     .dc-dots {
       right: 10px;
       bottom: 10px;
-    }
-
-    .orbit-badge {
-      right: -2%;
-      top: -1%;
-      width: 78px;
-      transform: translateZ(0);
     }
 
     .deck-chip {
@@ -1773,33 +1891,12 @@ const slides = [
     .deck-chip small {
       font-size: 0.5rem;
     }
-
-    .deck-chip--vol {
-      display: none;
-    }
   }
 
   @media (max-width: 380px) {
     .hero-title {
       font-size: clamp(2.25rem, 12vw, 2.9rem);
     }
-
-    .hero-actions .btn {
-      flex-basis: 100%;
-    }
-
-    .hero-trust {
-      grid-template-columns: 1fr 1fr;
-      gap: 7px 12px;
-      font-size: 0.56rem;
-    }
-  }
-
-  /* Simplified hero: one floating chip only — hide orbit badge, volunteer chip & photo counter */
-  .orbit-badge,
-  .deck-chip--vol,
-  .dc-cap-idx {
-    display: none !important;
   }
 
   /* Phone-specific hero controls */
@@ -1858,6 +1955,171 @@ const slides = [
     }
   }
 
+  /* ---------------- Full gallery lightbox ---------------- */
+  .hlb {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px, 2vw, 20px);
+    padding: clamp(16px, 3vw, 36px);
+    background: rgba(5, 8, 20, 0.96);
+    backdrop-filter: blur(10px);
+    opacity: 0;
+    transition: opacity 0.24s ease;
+  }
+
+  .hlb[hidden] {
+    display: none;
+  }
+
+  .hlb.is-open {
+    opacity: 1;
+  }
+
+  .hlb-fig {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    max-width: min(1080px, 86vw);
+    min-width: 0;
+  }
+
+  .hlb-fig img {
+    display: block;
+    max-width: 100%;
+    max-height: min(76vh, 760px);
+    width: auto;
+    height: auto;
+    border-radius: 16px;
+    object-fit: contain;
+    background: #0a0f24;
+    box-shadow: 0 40px 90px -24px rgba(0, 0, 0, 0.85);
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .hlb-cap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    max-width: 680px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  .hlb-count {
+    color: var(--gold-400);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .hlb-text {
+    font-family: inherit;
+    font-size: 0.66rem;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: rgba(255, 255, 255, 0.56);
+  }
+
+  .hlb-close,
+  .hlb-nav {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.25s, border-color 0.25s, color 0.25s, transform 0.25s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .hlb-close:hover,
+  .hlb-nav:hover {
+    background: var(--gold-400);
+    border-color: var(--gold-400);
+    color: var(--navy-950);
+  }
+
+  .hlb-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 2;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+  }
+
+  .hlb-nav {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+  }
+
+  .hlb-prev :global(.icon) {
+    transform: rotate(180deg);
+  }
+
+  @media (max-width: 640px) {
+    .hlb {
+      padding: 58px 12px 86px;
+    }
+
+    .hlb-fig {
+      max-width: 100%;
+      width: 100%;
+      gap: 10px;
+    }
+
+    .hlb-fig img {
+      max-height: 66vh;
+      border-radius: 12px;
+    }
+
+    .hlb-close {
+      top: 12px;
+      right: 12px;
+      width: 42px;
+      height: 42px;
+    }
+
+    .hlb-nav {
+      position: fixed;
+      bottom: 20px;
+      z-index: 2;
+      width: 46px;
+      height: 46px;
+    }
+
+    .hlb-prev {
+      left: calc(50% - 76px);
+    }
+
+    .hlb-next {
+      right: calc(50% - 76px);
+    }
+
+    .hlb-cap {
+      font-size: 0.56rem;
+    }
+
+    .hlb-text {
+      font-size: 0.62rem;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .hero-copy,
     .deck,
@@ -1868,12 +2130,16 @@ const slides = [
     .ht-word,
     .hero-lead,
     .hero-actions,
-    .hero-trust,
     .hero-visual,
     .pill--glow {
       transform: none;
       opacity: 1;
       animation: none;
+    }
+
+    .hero-rotator-word,
+    .hlb {
+      transition: none;
     }
 
     .hero-aurora,
