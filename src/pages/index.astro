@@ -12,8 +12,9 @@ import HomeGallery from '../components/HomeGallery.astro';
 import HomePartners from '../components/HomePartners.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { site } from '../data/site';
-import { totalBlocks } from '../data/districts';
+import { getTotalBlocks } from '../data/districts';
 
+const totalBlocks = await getTotalBlocks();
 const tickerItems = [
   '80G Tax-exempt',
   '12A Registered',

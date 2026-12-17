@@ -1,6 +1,8 @@
 ---
 import Icon from './Icon.astro';
-import { districts } from '../data/districts';
+import { getDistricts } from '../data/districts';
+
+const districts = await getDistricts();
 
 /* Schematic node positions on the West Bengal silhouette (percentages) */
 const nodePos: Record<string, { x: string; y: string }> = {
@@ -12,6 +14,7 @@ const nodePos: Record<string, { x: string; y: string }> = {
   bankura: { x: '29%', y: '64%' },
   'north-24-parganas': { x: '68%', y: '64%' },
   'south-24-parganas': { x: '64%', y: '83%' },
+  hooghly: { x: '49%', y: '58%' },
 };
 ---
 
@@ -56,6 +59,7 @@ const nodePos: Record<string, { x: string; y: string }> = {
         <a
           href={`/district-info/${d.slug}`}
           class:list={['dh-card', { 'is-hq': d.slug === 'burdwan', 'is-soon': d.status === 'upcoming' }]}
+          data-dh-card={d.slug}
           data-tilt="10"
           data-reveal
           style={`--d:${(i % 4) * 70}ms`}
@@ -78,7 +82,7 @@ const nodePos: Record<string, { x: string; y: string }> = {
 
           <div class="dh-foot">
             {d.blocks ? (
-              <span class="dh-meta"><Icon name="building" size={14} /> {d.blocks} blocks</span>
+              <span class="dh-meta"><Icon name="building" size={14} /> <span data-dh-blocks>{d.blocks}</span> blocks</span>
             ) : d.status === 'upcoming' ? (
               <span class="dh-meta"><Icon name="sparkle" size={14} /> Coming soon</span>
             ) : (
@@ -92,6 +96,35 @@ const nodePos: Record<string, { x: string; y: string }> = {
     </div>
   </div>
 </section>
+
+<script>
+  /* Runtime refresh: block counts straight from the dashboard API,
+     so homepage numbers stay current even between deploys. */
+  const dhCards = Array.from(document.querySelectorAll<HTMLElement>('[data-dh-card]'));
+  if (dhCards.length) {
+    const slugOf = (name: string) => {
+      const base = name.toLowerCase().replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim();
+      if (base.includes('bardhaman') || base.includes('burdwan')) return 'burdwan';
+      return base.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    };
+    fetch('https://dashboard.hforg.in/api/public/districts', { headers: { Accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: any) => {
+        if (!data || !Array.isArray(data.districts)) return;
+        const bySlug = new Map<string, number>();
+        data.districts.forEach((d: { name: string; blocks: number }) => {
+          if (d && d.name) bySlug.set(slugOf(d.name), d.blocks || 0);
+        });
+        dhCards.forEach((card) => {
+          const slug = card.dataset.dhCard || '';
+          const blocks = bySlug.get(slug);
+          const el = card.querySelector<HTMLElement>('[data-dh-blocks]');
+          if (el && typeof blocks === 'number' && blocks > 0) el.textContent = String(blocks);
+        });
+      })
+      .catch(() => { /* keep build-time values */ });
+  }
+</script>
 
 <style>
   .dhome {

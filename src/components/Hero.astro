@@ -1,8 +1,9 @@
 ---
 import Icon from './Icon.astro';
 import { site } from '../data/site';
-import { totalBlocks } from '../data/districts';
+import { getTotalBlocks } from '../data/districts';
 
+const totalBlocks = await getTotalBlocks();
 const trust = ['80G Certified', '12A Registered', 'NGO Darpan', `Reg. ${site.regNo}`];
 
 const slides = [

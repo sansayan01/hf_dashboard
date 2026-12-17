@@ -1,6 +1,7 @@
 ---
-import { totalBlocks } from '../data/districts';
+import { getTotalBlocks } from '../data/districts';
 
+const totalBlocks = await getTotalBlocks();
 const stats = [
   { count: 8, suffix: '', label: 'Districts', desc: 'Across West Bengal — from Bardhaman to the Sundarbans belt.', animate: true },
   { count: totalBlocks, suffix: '+', label: 'Blocks reached', desc: 'Villages and wards where our teams show up every week.', animate: true },

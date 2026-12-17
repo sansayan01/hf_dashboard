@@ -3,11 +3,12 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import Icon from '../../components/Icon.astro';
-import { districts, type District } from '../../data/districts';
+import { getDistricts, type District } from '../../data/districts';
 import { programs } from '../../data/programs';
 
-export function getStaticPaths() {
-  return districts.map((district) => ({
+export async function getStaticPaths() {
+  const allDistricts = await getDistricts();
+  return allDistricts.map((district) => ({
     params: { slug: district.slug },
     props: { district },
   }));

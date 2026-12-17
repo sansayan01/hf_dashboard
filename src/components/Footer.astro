@@ -1,8 +1,9 @@
 ---
 import Icon from './Icon.astro';
 import { site } from '../data/site';
-import { districts } from '../data/districts';
+import { getDistricts } from '../data/districts';
 
+const districts = await getDistricts();
 const year = new Date().getFullYear();
 const quickLinks = [
   { href: '/about', label: 'About Us' },

@@ -3,8 +3,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import Icon from '../../components/Icon.astro';
-import { districts, totalBlocks } from '../../data/districts';
+import { getDistricts } from '../../data/districts';
 
+const districts = await getDistricts();
+const totalBlocks = districts.reduce((sum, d) => sum + (d.blocks ?? 0), 0);
 const activeCount = districts.filter((d) => d.status === 'active').length;
 const withBlocks = districts.filter((d) => d.blocks);
 ---

@@ -1,8 +1,9 @@
 ---
 import Icon from './Icon.astro';
-import { districts } from '../data/districts';
+import { getDistricts } from '../data/districts';
 import { site } from '../data/site';
 
+const districts = await getDistricts();
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const isActive = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'));
 
