@@ -512,10 +512,11 @@
         }
 
         .sidebar {
-            transition: all 0.3s ease;
+            transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+            overflow-x: hidden;
         }
 
-        @media (max-width: 1024px) {
+        @media (max-width: 1023.98px) {
             .sidebar {
                 transform: translateX(-100%);
             }
@@ -524,7 +525,109 @@
                 transform: translateX(0);
             }
         }
+
+        /* Desktop collapsible sidebar -> icon rail */
+        @media (min-width: 1024px) {
+            .sidebar {
+                flex-shrink: 0;
+            }
+
+            html.sidebar-collapsed #sidebar {
+                width: 5rem !important;
+                scrollbar-width: none;
+            }
+
+            html.sidebar-collapsed #sidebar::-webkit-scrollbar {
+                width: 0;
+                height: 0;
+            }
+
+            html.sidebar-collapsed #sidebar .sidebar-header {
+                padding: 1.25rem 0;
+                justify-content: center;
+            }
+
+            html.sidebar-collapsed #sidebar .sidebar-brand {
+                width: 100%;
+                justify-content: center;
+            }
+
+            html.sidebar-collapsed #sidebar .sidebar-brand-text {
+                display: none;
+            }
+
+            html.sidebar-collapsed #sidebar nav {
+                padding: 1rem 0.75rem;
+            }
+
+            html.sidebar-collapsed #sidebar nav a,
+            html.sidebar-collapsed #sidebar .sidebar-footer form button {
+                justify-content: center;
+                padding-left: 0;
+                padding-right: 0;
+            }
+
+            html.sidebar-collapsed #sidebar nav a > span,
+            html.sidebar-collapsed #sidebar .sidebar-footer form button > span {
+                display: none;
+            }
+
+            html.sidebar-collapsed #sidebar nav a svg,
+            html.sidebar-collapsed #sidebar .sidebar-footer form button svg {
+                flex-shrink: 0;
+            }
+
+            html.sidebar-collapsed #sidebar .sidebar-footer {
+                padding: 0.75rem;
+            }
+        }
+
+        #desktop-sidebar-toggle .icon-expand {
+            display: none;
+        }
+
+        html.sidebar-collapsed #desktop-sidebar-toggle .icon-collapse {
+            display: none;
+        }
+
+        html.sidebar-collapsed #desktop-sidebar-toggle .icon-expand {
+            display: block;
+        }
+
+        #sidebar-tooltip {
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 9000;
+            padding: 6px 10px;
+            border-radius: 8px;
+            background: #0f172a;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.2;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(-50%) translateX(-4px);
+            transition: opacity 0.15s ease, transform 0.15s ease;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+        }
+
+        #sidebar-tooltip.show {
+            opacity: 1;
+            transform: translateY(-50%) translateX(0);
+        }
     </style>
+    <script>
+        // Restore desktop sidebar state before first paint to avoid layout jump
+        try {
+            if (localStorage.getItem('hf-sidebar-collapsed') === '1') {
+                document.documentElement.classList.add('sidebar-collapsed');
+            }
+        } catch (e) {}
+    </script>
     <script>
         // On page load or when changing themes, best to add inline in `head` to avoid FOUC
         if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
@@ -540,19 +643,21 @@
     class="bg-body dark:bg-darkbg text-primary dark:text-slate-100 transition-colors duration-300 font-sans antialiased gradient-bg min-h-screen">
     <!-- Liquid spread overlay for theme transition -->
     <div id="theme-liquid-overlay"></div>
+    <!-- Floating tooltip for the collapsed desktop sidebar -->
+    <div id="sidebar-tooltip" role="tooltip" aria-hidden="true"></div>
     <div class="flex h-screen overflow-hidden">
         <!-- Sidebar -->
         <aside id="sidebar"
             class="sidebar fixed inset-y-0 left-0 z-50 w-72 bg-primary/95 dark:bg-darkbg/40 backdrop-blur-xl text-white lg:static lg:block overflow-y-auto flex flex-col border-r border-slate-200/10 dark:border-white/5 sidebar-scroll">
             <!-- Sidebar Header -->
-            <div class="p-6 flex items-center justify-between border-b border-secondary">
-                <div class="flex items-center space-x-4">
+            <div class="sidebar-header p-6 flex items-center justify-between border-b border-secondary">
+                <div class="sidebar-brand flex items-center space-x-4">
                     <div
                         class="w-12 h-12 bg-transparent rounded-xl flex items-center justify-center shadow-lg shadow-black/10 transition-transform hover:scale-105 p-1">
                         <img src="{{ asset('img/hf_gold_logo.png') }}" class="w-10 h-10 object-contain"
                             style="mix-blend-mode: screen;" alt="Logo">
                     </div>
-                    <div>
+                    <div class="sidebar-brand-text">
                         <h1 class="font-bold text-lg tracking-tight text-white leading-none">Humanity</h1>
                         <p class="text-[10px] text-bodydark uppercase tracking-widest font-semibold mt-1">Foundation</p>
                     </div>
@@ -571,7 +676,7 @@
             </nav>
 
             <!-- Sidebar Footer -->
-            <div class="p-4 border-t border-secondary">
+            <div class="sidebar-footer p-4 border-t border-secondary">
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button type="submit"
@@ -599,10 +704,30 @@
             <header
                 class="h-20 bg-white/50 backdrop-blur-md dark:bg-darkbg/40 border-b border-slate-200 dark:border-white/5 px-6 lg:px-8 flex items-center justify-between sticky top-0 z-40 transition-colors duration-300">
                 <div class="flex items-center space-x-4">
-                    <button onclick="toggleSidebar()" class="lg:hidden text-slate-800 dark:text-white">
+                    <button onclick="toggleSidebar()" class="lg:hidden text-slate-800 dark:text-white"
+                        aria-label="Open navigation menu">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M4 6h16M4 12h16m-7 6h7"></path>
+                        </svg>
+                    </button>
+                    <button id="desktop-sidebar-toggle" type="button"
+                        class="hidden lg:inline-flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/60 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:text-accent dark:hover:text-white hover:border-accent/40 hover:bg-accent/5 dark:hover:bg-white/10 shadow-sm transition-all duration-200 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+                        aria-controls="sidebar" aria-expanded="true" aria-label="Collapse sidebar"
+                        title="Collapse sidebar">
+                        <svg class="sidebar-toggle-icon icon-collapse w-5 h-5" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                            aria-hidden="true">
+                            <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+                            <path d="M9 3v18"></path>
+                            <path d="m16 15-3-3 3-3"></path>
+                        </svg>
+                        <svg class="sidebar-toggle-icon icon-expand w-5 h-5" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                            aria-hidden="true">
+                            <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+                            <path d="M9 3v18"></path>
+                            <path d="m14 9 3 3-3 3"></path>
                         </svg>
                     </button>
                     <h2 class="text-xl font-bold text-slate-800 dark:text-white">@yield('header_title', 'Dashboard')
@@ -772,6 +897,127 @@
         function toggleSidebar() {
             document.getElementById('sidebar').classList.toggle('show');
         }
+
+        // Desktop collapsible sidebar (icon rail, state persisted in localStorage)
+        (function initDesktopSidebar() {
+            const html = document.documentElement;
+            const sidebar = document.getElementById('sidebar');
+            const toggleBtn = document.getElementById('desktop-sidebar-toggle');
+            const tooltip = document.getElementById('sidebar-tooltip');
+            if (!sidebar) return;
+
+            const desktopQuery = window.matchMedia('(min-width: 1024px)');
+            const STORAGE_KEY = 'hf-sidebar-collapsed';
+
+            function isCollapsed() {
+                return html.classList.contains('sidebar-collapsed');
+            }
+
+            function syncToggleButton() {
+                if (!toggleBtn) return;
+                const collapsed = isCollapsed();
+                const label = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+                toggleBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+                toggleBtn.setAttribute('aria-label', label);
+                toggleBtn.setAttribute('title', label);
+            }
+
+            // Links need accessible names while their text labels are hidden
+            const tipTargets = [];
+            sidebar.querySelectorAll('nav a[href]').forEach(function (link) {
+                const labelEl = link.querySelector('span');
+                const label = labelEl ? labelEl.textContent.trim() : '';
+                if (!label) return;
+                link.setAttribute('aria-label', label);
+                link.dataset.sidebarTip = label;
+                tipTargets.push(link);
+            });
+            const logoutBtn = sidebar.querySelector('form button[type="submit"]');
+            if (logoutBtn) {
+                const labelEl = logoutBtn.querySelector('span');
+                const label = labelEl ? labelEl.textContent.trim() : 'Logout';
+                logoutBtn.setAttribute('aria-label', label);
+                logoutBtn.dataset.sidebarTip = label;
+                tipTargets.push(logoutBtn);
+            }
+
+            let activeTipEl = null;
+
+            function positionTip(el) {
+                const rect = el.getBoundingClientRect();
+                tooltip.style.left = Math.round(rect.right + 12) + 'px';
+                tooltip.style.top = Math.round(rect.top + rect.height / 2) + 'px';
+            }
+
+            function hideTip() {
+                activeTipEl = null;
+                if (!tooltip) return;
+                tooltip.classList.remove('show');
+                tooltip.setAttribute('aria-hidden', 'true');
+            }
+
+            function showTip(el) {
+                if (!tooltip || !isCollapsed() || !desktopQuery.matches) return;
+                const label = el.dataset.sidebarTip;
+                if (!label) return;
+                activeTipEl = el;
+                tooltip.textContent = label;
+                positionTip(el);
+                tooltip.classList.add('show');
+                tooltip.setAttribute('aria-hidden', 'false');
+            }
+
+            tipTargets.forEach(function (el) {
+                el.addEventListener('mouseenter', function () { showTip(el); });
+                el.addEventListener('mouseleave', hideTip);
+                el.addEventListener('focus', function () { showTip(el); });
+                el.addEventListener('blur', hideTip);
+                el.addEventListener('click', hideTip);
+            });
+
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', function () {
+                    const collapsed = html.classList.toggle('sidebar-collapsed');
+                    try {
+                        localStorage.setItem(STORAGE_KEY, collapsed ? '1' : '0');
+                    } catch (e) {}
+                    syncToggleButton();
+                    hideTip();
+                    // Let charts/tables recalculate after the width transition finishes
+                    window.setTimeout(function () {
+                        window.dispatchEvent(new Event('resize'));
+                    }, 320);
+                });
+            }
+
+            // Collapse only applies on desktop; clean up the mobile drawer when crossing breakpoints
+            function onViewportChange(e) {
+                if (e.matches) {
+                    sidebar.classList.remove('show');
+                } else {
+                    hideTip();
+                }
+            }
+            if (desktopQuery.addEventListener) {
+                desktopQuery.addEventListener('change', onViewportChange);
+            } else if (desktopQuery.addListener) {
+                desktopQuery.addListener(onViewportChange);
+            }
+
+            sidebar.addEventListener('scroll', function () {
+                // Keep the tooltip glued to its item if focusing an item scrolls the rail
+                if (tooltip && tooltip.classList.contains('show') && activeTipEl) {
+                    positionTip(activeTipEl);
+                }
+            }, { passive: true });
+            window.addEventListener('resize', hideTip);
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') hideTip();
+            });
+
+            syncToggleButton();
+            hideTip();
+        })();
 
         // Global Form Loading Logic
         document.addEventListener('submit', function (e) {
