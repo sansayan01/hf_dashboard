@@ -1,0 +1,591 @@
+---
+import Icon from './Icon.astro';
+---
+
+<div class="dm-overlay" id="dm-overlay" aria-hidden="true">
+  <div class="dm-scrim" data-dm-close></div>
+  <div class="dm-card" role="dialog" aria-modal="true" aria-labelledby="dm-title">
+    <button type="button" class="dm-close" id="dm-close" aria-label="Close donation form">
+      <Icon name="close" size={18} />
+    </button>
+
+    <!-- Form state -->
+    <div id="dm-form-state">
+      <span class="eyebrow eyebrow--light">Donate</span>
+      <h3 id="dm-title">Every donation <em>counts.</em></h3>
+      <p class="dm-lead">Secure instant payment via Razorpay — UPI, cards &amp; netbanking. 80G eligible challan will be emailed to you.</p>
+
+      <form id="dm-form" class="dm-form" novalidate>
+        <div class="dm-chips" role="group" aria-label="Donation amount">
+          <button type="button" class="dm-chip" data-amount="500">₹500</button>
+          <button type="button" class="dm-chip active" data-amount="1000">₹1,000</button>
+          <button type="button" class="dm-chip" data-amount="2500">₹2,500</button>
+          <button type="button" class="dm-chip" data-amount="5000">₹5,000</button>
+        </div>
+        <p class="dm-impact" id="dm-impact" aria-live="polite">₹1,000 — medicines &amp; check-up support for families.</p>
+
+        <label class="dm-field">
+          <span>Amount (₹)</span>
+          <input id="dm-amount" type="number" min="10" step="1" value="1000" inputmode="numeric" required />
+        </label>
+
+        <div class="dm-row">
+          <label class="dm-field">
+            <span>Your name</span>
+            <input id="dm-name" type="text" autocomplete="name" placeholder="Full name" />
+          </label>
+          <label class="dm-field">
+            <span>Phone</span>
+            <input id="dm-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="10-digit mobile" />
+          </label>
+        </div>
+
+        <label class="dm-field">
+          <span>Email (for challan)</span>
+          <input id="dm-email" type="email" autocomplete="email" placeholder="you@example.com" />
+        </label>
+
+        <button type="submit" id="dm-pay" class="btn btn-gold dm-pay">
+          <Icon name="heart" size={17} /> Donate via Razorpay
+        </button>
+        <p id="dm-status" class="dm-status" role="status" aria-live="polite"></p>
+        <p class="dm-note"><Icon name="shield" size={14} /> Secure payment · 80G tax-exempt · 12A registered</p>
+      </form>
+    </div>
+
+    <!-- Error state -->
+    <div id="dm-error-state" hidden>
+      <span class="eyebrow eyebrow--light">Donate</span>
+      <h3>Payment <em>not completed.</em></h3>
+      <p class="dm-lead" id="dm-error-text">Something went wrong. Please try again.</p>
+      <div class="dm-actions">
+        <button type="button" class="btn btn-gold" id="dm-retry">Try Again</button>
+        <button type="button" class="btn btn-ghost" data-dm-close>Close</button>
+      </div>
+    </div>
+
+    <!-- Success state -->
+    <div id="dm-success-state" hidden>
+      <span class="dm-badge"><Icon name="heart" size={26} /></span>
+      <h3>Thank you! <em>Donation received.</em></h3>
+      <p class="dm-lead">Your donation of <strong id="dm-done-amount">₹1,000</strong> has been received. Your donation challan will be sent to your email (80G eligible).</p>
+      <p class="dm-payid">Payment ID: <span id="dm-payid"></span></p>
+      <div class="dm-actions">
+        <button type="button" class="btn btn-gold" data-dm-close>Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .dm-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.3s var(--ease), visibility 0.3s;
+  }
+
+  .dm-overlay.is-open {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .dm-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(4, 6, 18, 0.68);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .dm-card {
+    position: relative;
+    width: min(460px, 100%);
+    max-height: calc(100svh - 32px);
+    overflow-y: auto;
+    border-radius: 26px;
+    padding: 30px 28px 24px;
+    color: rgba(255, 255, 255, 0.8);
+    background:
+      radial-gradient(440px 260px at 100% 0%, rgba(47, 75, 208, 0.45), transparent 60%),
+      radial-gradient(360px 220px at 0% 100%, rgba(14, 138, 104, 0.4), transparent 60%),
+      linear-gradient(155deg, var(--navy-950), var(--navy-800));
+    box-shadow: var(--shadow-lg);
+    transform: translateY(16px) scale(0.98);
+    transition: transform 0.35s var(--ease);
+  }
+
+  .dm-overlay.is-open .dm-card {
+    transform: none;
+  }
+
+  .dm-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.85);
+    cursor: pointer;
+    transition: all 0.25s var(--ease);
+  }
+
+  .dm-close:hover {
+    background: rgba(255, 255, 255, 0.14);
+    transform: rotate(90deg);
+  }
+
+  .dm-card h3 {
+    margin-top: 12px;
+    color: #fff;
+    font-size: 1.9rem;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+  }
+
+  .dm-card h3 em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    color: var(--gold-400);
+    font-size: 1.07em;
+    line-height: 0.9;
+  }
+
+  .dm-lead {
+    margin-top: 10px;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.66);
+  }
+
+  .dm-lead strong {
+    color: var(--gold-400);
+  }
+
+  .dm-form {
+    display: grid;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .dm-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .dm-chip {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.85);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all 0.25s var(--ease);
+  }
+
+  .dm-chip:hover {
+    border-color: rgba(240, 190, 88, 0.6);
+    transform: translateY(-1px);
+  }
+
+  .dm-chip.active {
+    background: var(--gold-500);
+    border-color: var(--gold-500);
+    color: var(--navy-950);
+  }
+
+  .dm-impact {
+    display: flex;
+    align-items: center;
+    min-height: 1.5em;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: var(--gold-400);
+  }
+
+  .dm-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .dm-field {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .dm-field span {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  .dm-field input {
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    font-size: 0.92rem;
+    font-family: var(--font-body);
+    outline: none;
+    transition: border-color 0.25s, background 0.25s;
+  }
+
+  .dm-field input:focus {
+    border-color: rgba(240, 190, 88, 0.7);
+    background: rgba(255, 255, 255, 0.09);
+  }
+
+  .dm-field input::placeholder {
+    color: rgba(255, 255, 255, 0.35);
+  }
+
+  .dm-pay {
+    justify-content: center;
+    width: 100%;
+    margin-top: 2px;
+  }
+
+  .dm-pay:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+
+  .dm-status {
+    min-height: 1.2em;
+    font-size: 0.86rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .dm-status.is-ok {
+    color: #7ee2b8;
+    font-weight: 600;
+  }
+
+  .dm-status.is-err {
+    color: #fda4a4;
+  }
+
+  .dm-note {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.45);
+  }
+
+  .dm-note :global(.icon) {
+    color: var(--gold-400);
+    flex-shrink: 0;
+  }
+
+  .dm-badge {
+    width: 64px;
+    height: 64px;
+    margin: 8px auto 2px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--gold-500);
+    color: var(--navy-950);
+    box-shadow: 0 18px 36px -12px rgba(224, 165, 46, 0.7);
+  }
+
+  #dm-error-state,
+  #dm-success-state {
+    text-align: center;
+  }
+
+  .dm-payid {
+    margin-top: 14px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.55);
+    word-break: break-all;
+  }
+
+  .dm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  @media (max-width: 400px) {
+    .dm-row {
+      grid-template-columns: 1fr;
+    }
+
+    .dm-card {
+      padding: 24px 20px 20px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dm-overlay,
+    .dm-card {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const DONATE_API = 'https://dashboard.hforg.in/api/donations';
+
+  const overlay = document.getElementById('dm-overlay');
+  const formStateEl = document.getElementById('dm-form-state');
+  const errorStateEl = document.getElementById('dm-error-state');
+  const successStateEl = document.getElementById('dm-success-state');
+  const form = document.getElementById('dm-form') as HTMLFormElement | null;
+  const amountInput = document.getElementById('dm-amount') as HTMLInputElement | null;
+  const nameInput = document.getElementById('dm-name') as HTMLInputElement | null;
+  const emailInput = document.getElementById('dm-email') as HTMLInputElement | null;
+  const phoneInput = document.getElementById('dm-phone') as HTMLInputElement | null;
+  const payBtn = document.getElementById('dm-pay') as HTMLButtonElement | null;
+  const statusEl = document.getElementById('dm-status');
+  const errorTextEl = document.getElementById('dm-error-text');
+  const doneAmountEl = document.getElementById('dm-done-amount');
+  const payIdEl = document.getElementById('dm-payid');
+  const chips = Array.from(document.querySelectorAll('.dm-chip')) as HTMLElement[];
+
+  function showState(which: 'form' | 'error' | 'success') {
+    if (formStateEl) formStateEl.hidden = which !== 'form';
+    if (errorStateEl) errorStateEl.hidden = which !== 'error';
+    if (successStateEl) successStateEl.hidden = which !== 'success';
+  }
+
+  function setStatus(text: string, kind: string) {
+    if (!statusEl) return;
+    statusEl.textContent = text;
+    statusEl.className = 'dm-status' + (kind ? ' is-' + kind : '');
+  }
+
+  function showError(message: string) {
+    if (errorTextEl) errorTextEl.textContent = message;
+    showState('error');
+  }
+
+  const impactEl = document.getElementById('dm-impact');
+  const impactMap: Record<string, string> = {
+    '500': '₹500 — health-awareness materials for a community camp.',
+    '1000': '₹1,000 — medicines & check-up support for families.',
+    '2500': '₹2,500 — patient follow-up and care kits.',
+    '5000': '₹5,000 — support towards a community health camp.',
+  };
+  function updateImpact(val: string) {
+    if (!impactEl) return;
+    impactEl.textContent =
+      impactMap[val] ?? (val ? 'Every rupee reaches families in our programme districts.' : 'Every donation counts.');
+  }
+
+  function syncChips() {
+    const val = amountInput ? amountInput.value.trim() : '';
+    chips.forEach((chip) => chip.classList.toggle('active', chip.dataset.amount === val));
+    updateImpact(val);
+  }
+
+  function setAmount(value: string) {
+    if (amountInput) amountInput.value = value;
+    syncChips();
+  }
+
+  function openModal(presetAmount?: string) {
+    if (!overlay) return;
+    showState('form');
+    setStatus('', '');
+    if (presetAmount) setAmount(presetAmount);
+    overlay.classList.add('is-open');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    window.setTimeout(() => {
+      if (amountInput) {
+        amountInput.focus();
+        amountInput.select();
+      }
+    }, 60);
+  }
+
+  function closeModal() {
+    if (!overlay) return;
+    overlay.classList.remove('is-open');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  // Exposed for pages that should open the form automatically (e.g. /donate
+  // reached from a cached homepage whose buttons still link to /donate).
+  (window as unknown as Record<string, unknown>).HFOpenDonate = (amt?: string) => openModal(amt);
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => setAmount(chip.dataset.amount || ''));
+  });
+
+  if (amountInput) amountInput.addEventListener('input', syncChips);
+
+  document.getElementById('dm-close')?.addEventListener('click', closeModal);
+  document.getElementById('dm-retry')?.addEventListener('click', () => showState('form'));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && overlay?.classList.contains('is-open')) closeModal();
+  });
+
+  document.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    const closer = target.closest?.('[data-dm-close]') as HTMLElement | null;
+    if (closer) {
+      closeModal();
+      return;
+    }
+    const trigger = target.closest?.('[data-donate-open]') as HTMLElement | null;
+    if (trigger) {
+      e.preventDefault();
+      openModal(trigger.dataset.donateAmount);
+    }
+  });
+
+  function loadRazorpayCheckout() {
+    return new Promise((resolve, reject) => {
+      const win = window as unknown as Record<string, unknown>;
+      if (win.Razorpay) {
+        resolve(true);
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.onload = () => resolve(true);
+      script.onerror = () => reject(new Error('Payment gateway could not be loaded. Please check your connection and try again.'));
+      document.body.appendChild(script);
+    });
+  }
+
+  if (form) {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      setStatus('', '');
+
+      const amount = amountInput ? parseFloat(amountInput.value) : NaN;
+      if (!amount || amount < 10) {
+        setStatus('Please enter a donation amount of at least ₹10.', 'err');
+        if (amountInput) amountInput.focus();
+        return;
+      }
+
+      const name = nameInput ? nameInput.value.trim() : '';
+      const email = emailInput ? emailInput.value.trim() : '';
+      const phone = phoneInput ? phoneInput.value.trim() : '';
+
+      if (phone && !/^[0-9+ -]{10,15}$/.test(phone)) {
+        setStatus('Please enter a valid phone number, or leave it blank.', 'err');
+        if (phoneInput) phoneInput.focus();
+        return;
+      }
+      if (email && !/^\S+@\S+\.\S+$/.test(email)) {
+        setStatus('Please enter a valid email for your challan, or leave it blank.', 'err');
+        if (emailInput) emailInput.focus();
+        return;
+      }
+
+      if (payBtn) {
+        payBtn.disabled = true;
+        payBtn.textContent = 'Opening secure payment…';
+      }
+      setStatus('Opening secure payment…', '');
+
+      try {
+        const orderRes = await fetch(DONATE_API + '/order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ amount, name: name || null, email: email || null, phone: phone || null }),
+        });
+        const order = await orderRes.json().catch(() => ({} as Record<string, unknown>));
+        if (!orderRes.ok) {
+          throw new Error(String(order.message || 'Could not start the payment. Please try again.'));
+        }
+
+        await loadRazorpayCheckout();
+        const RazorpayCtor = (window as unknown as Record<string, new (options: unknown) => {
+          open: () => void;
+          on: (event: string, handler: () => void) => void;
+        }>).Razorpay;
+
+        await new Promise<void>((resolve, reject) => {
+          const rzp = new RazorpayCtor({
+            key: order.key_id,
+            order_id: order.order_id,
+            amount: order.amount,
+            currency: order.currency || 'INR',
+            name: 'Humanity Foundation',
+            description: 'Donation to Humanity Foundation',
+            prefill: { name, email, contact: phone },
+            theme: { color: '#0a0f24' },
+            handler: async (resp: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
+              try {
+                const verifyRes = await fetch(DONATE_API + '/verify', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                  body: JSON.stringify({
+                    razorpay_order_id: resp.razorpay_order_id,
+                    razorpay_payment_id: resp.razorpay_payment_id,
+                    razorpay_signature: resp.razorpay_signature,
+                  }),
+                });
+                const verified = await verifyRes.json().catch(() => ({} as Record<string, unknown>));
+                if (!verifyRes.ok) {
+                  throw new Error(String(verified.message || 'Payment verification failed.'));
+                }
+                if (payIdEl) payIdEl.textContent = String(verified.payment_id || resp.razorpay_payment_id);
+                if (doneAmountEl) doneAmountEl.textContent = '₹' + Math.round(amount).toLocaleString('en-IN');
+                resolve();
+              } catch (err) {
+                reject(err instanceof Error ? err : new Error('Payment verification failed.'));
+              }
+            },
+            modal: {
+              ondismiss: () => reject(new Error('Payment cancelled. You have not been charged.')),
+            },
+          });
+          rzp.on('payment.failed', () => reject(new Error('Payment failed. Please try again or contact our donation desk.')));
+          rzp.open();
+        });
+
+        showState('success');
+        setAmount('1000');
+      } catch (err) {
+        showError(err instanceof Error ? err.message : 'Something went wrong. Please try again or contact our donation desk.');
+      } finally {
+        if (payBtn) {
+          payBtn.disabled = false;
+          payBtn.innerHTML = 'Donate via Razorpay';
+        }
+      }
+    });
+  }
+</script>

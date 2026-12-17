@@ -1,0 +1,526 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+
+const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.mapQuery)}`;
+// OpenStreetMap embed (no API key / cookies required). Marker sits on GT Road, Bardhaman 713104.
+const mapSrc =
+  'https://www.openstreetmap.org/export/embed.html?bbox=87.8326%2C23.2512%2C87.8566%2C23.2682&layer=mapnik&marker=23.2597%2C87.8446';
+---
+
+<BaseLayout
+  title="Contact Us"
+  description="Contact Humanity Foundation — Kendriyanagar, Keshabganj Chati, Purba Bardhaman, 713104, West Bengal. Call +91 97355 63157 or email info@hforg.in."
+>
+  <PageHero
+    eyebrow="Contact Us"
+    title="We would love to"
+    accent="hear from you."
+    lead="Please write or call us with your questions, ideas or comments — whether you want to donate, volunteer or bring our programmes to your community."
+    crumbs={[{ label: 'Contact Us' }]}
+  />
+
+  <section class="section">
+    <div class="container">
+      <div class="quick-tiles">
+        <a class="quick-tile" href={`tel:${site.phoneLinks[0]}`}>
+          <Icon name="phone" size={20} /> Call Us
+        </a>
+        <a class="quick-tile" href={site.whatsappChannel} target="_blank" rel="noopener">
+          <Icon name="whatsapp" size={20} /> WhatsApp
+        </a>
+        <a class="quick-tile" href={`mailto:${site.email}`}>
+          <Icon name="mail" size={20} /> Email
+        </a>
+      </div>
+    </div>
+
+    <div class="container contact-grid">
+      <!-- Info column -->
+      <div class="contact-info" data-reveal>
+        <div class="info-card">
+          <span class="ic-icon"><Icon name="pin" size={22} /></span>
+          <div>
+            <h3>Our Address</h3>
+            <p>{site.address.line1},<br />{site.address.line2}</p>
+            <a href={mapLink} target="_blank" rel="noopener" class="link-arrow">Open in Google Maps <Icon name="arrow-up-right" size={15} /></a>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <span class="ic-icon"><Icon name="phone" size={22} /></span>
+          <div>
+            <h3>Call Us</h3>
+            <p class="stack">
+              {site.phones.map((p, i) => (
+                <a href={`tel:${site.phoneLinks[i]}`}>{p}</a>
+              ))}
+            </p>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <span class="ic-icon"><Icon name="mail" size={22} /></span>
+          <div>
+            <h3>Email Us</h3>
+            <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <span class="ic-icon"><Icon name="whatsapp" size={22} /></span>
+          <div>
+            <h3>WhatsApp Channel</h3>
+            <p>Follow our daily updates from the field.</p>
+            <a href={site.whatsappChannel} target="_blank" rel="noopener" class="link-arrow">Join Channel <Icon name="arrow-up-right" size={15} /></a>
+          </div>
+        </div>
+
+        <div class="reg-note">
+          <Icon name="shield" size={18} />
+          <span>Govt. Registration: <strong>{site.regNo}</strong></span>
+        </div>
+      </div>
+
+      <!-- Form column -->
+      <div class="form-wrap" id="form" data-reveal style="--d:120ms">
+        <span class="eyebrow">Send a Message</span>
+        <h2 class="section-title">Get in <em>touch.</em></h2>
+
+        <div class="status-banner" id="statusBanner" role="status" hidden></div>
+
+        <form action="/contact.php" method="post" class="contact-form" id="contactForm">
+          <div class="field-row">
+            <div class="field">
+              <label for="name">Full Name <span>*</span></label>
+              <input id="name" name="name" type="text" required maxlength="100" autocomplete="name" placeholder="Your name" />
+            </div>
+            <div class="field">
+              <label for="email">Email <span>*</span></label>
+              <input id="email" name="email" type="email" required maxlength="120" autocomplete="email" placeholder="you@example.com" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="phone">Phone</label>
+              <input id="phone" name="phone" type="tel" maxlength="20" autocomplete="tel" placeholder="+91 00000 00000" />
+            </div>
+            <div class="field">
+              <label for="subject">Subject</label>
+              <select id="subject" name="subject">
+                <option value="General enquiry">General enquiry</option>
+                <option value="Donate">Donate</option>
+                <option value="Volunteer">Volunteer</option>
+                <option value="Partner with us">Partner with us</option>
+                <option value="Bring a programme to my area">Bring a programme to my area</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="message">Message <span>*</span></label>
+            <textarea id="message" name="message" rows="5" required maxlength="3000" placeholder="How can we help?"></textarea>
+          </div>
+
+          <!-- honeypot -->
+          <div class="hp-field" aria-hidden="true">
+            <label for="website">Website</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <button type="submit" class="btn btn-navy">Send Message <Icon name="arrow-right" size={18} /></button>
+          <p class="form-note">We usually reply within 1–2 working days.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Map -->
+  <section class="section--tight map-section">
+    <div class="container">
+      <div class="map-frame" data-reveal>
+        <iframe
+          src={mapSrc}
+          title="Humanity Foundation location — Purba Bardhaman, West Bengal"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <div class="map-chip">
+          <span class="map-chip-icon"><Icon name="pin" size={18} /></span>
+          <div>
+            <strong>Humanity Foundation</strong>
+            <span>{site.address.line1}, {site.address.line2}</span>
+          </div>
+          <a href={mapLink} target="_blank" rel="noopener" class="btn btn-navy btn-sm">
+            Directions <Icon name="arrow-up-right" size={15} />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const banner = document.getElementById('statusBanner');
+  const showBanner = (ok: boolean) => {
+    if (!banner) return;
+    banner.hidden = false;
+    banner.className = 'status-banner ' + (ok ? 'ok' : 'err');
+    banner.textContent = ok
+      ? 'Thank you! Your message has been sent. Our team will get back to you soon.'
+      : 'Sorry, your message could not be sent. Please call us or email info@hforg.in directly.';
+  };
+
+  const params = new URLSearchParams(window.location.search);
+  const status = params.get('status');
+  if (status) showBanner(status === 'sent');
+
+  /* AJAX submit — no page reload; contact.php redirects with ?status= */
+  const contactForm = document.getElementById('contactForm') as HTMLFormElement | null;
+  contactForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = contactForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const original = btn?.innerHTML ?? '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+    try {
+      const res = await fetch(contactForm.action, {
+        method: 'POST',
+        body: new FormData(contactForm),
+        credentials: 'same-origin',
+      });
+      const finalStatus = new URLSearchParams(new URL(res.url).search).get('status');
+      const ok = finalStatus ? finalStatus === 'sent' : res.ok;
+      showBanner(ok);
+      if (ok) contactForm.reset();
+    } catch {
+      showBanner(false);
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerHTML = original; }
+    }
+  });
+</script>
+
+<style>
+  .quick-tiles {
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .quick-tiles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .quick-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      padding: 16px 8px;
+      border-radius: 18px;
+      background: #fff;
+      border: 1px solid var(--line);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .quick-tile :global(.icon) {
+      color: var(--gold-600);
+    }
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: clamp(32px, 5vw, 64px);
+    align-items: start;
+  }
+
+  .contact-info {
+    display: grid;
+    gap: 14px;
+  }
+
+  .info-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 20px 22px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+  }
+
+  .info-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .ic-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--cream);
+    color: var(--gold-600);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .info-card h3 {
+    font-size: 1.05rem;
+    margin-bottom: 4px;
+  }
+
+  .info-card p {
+    font-size: 0.94rem;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  .info-card p.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .info-card p a {
+    color: var(--ink-soft);
+    transition: color 0.25s;
+  }
+
+  .info-card p a:hover {
+    color: var(--navy-700);
+  }
+
+  .info-card .link-arrow {
+    margin-top: 8px;
+    font-size: 0.86rem;
+  }
+
+  .reg-note {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: rgba(212, 164, 55, 0.1);
+    border: 1px solid rgba(212, 164, 55, 0.28);
+    font-size: 0.9rem;
+    color: var(--gold-600);
+  }
+
+  .reg-note strong {
+    color: var(--navy-900);
+  }
+
+  /* Form */
+  .form-wrap {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    padding: clamp(26px, 3.6vw, 44px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .contact-form {
+    margin-top: 26px;
+    display: grid;
+    gap: 18px;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .field {
+    display: grid;
+    gap: 7px;
+  }
+
+  .field label {
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .field label span {
+    color: #d04848;
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    padding: 0.82rem 1rem;
+    border-radius: 13px;
+    border: 1.5px solid var(--line-strong);
+    background: var(--cream);
+    font-size: 0.95rem;
+    color: var(--ink);
+    transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+  }
+
+  .field textarea {
+    resize: vertical;
+    min-height: 120px;
+  }
+
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--navy-700);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(22, 38, 128, 0.1);
+  }
+
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: #9aa1b8;
+  }
+
+  .hp-field {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .contact-form .btn {
+    justify-self: start;
+    margin-top: 4px;
+  }
+
+  .form-note {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .status-banner {
+    margin-top: 20px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    font-size: 0.92rem;
+    font-weight: 500;
+    line-height: 1.55;
+  }
+
+  .status-banner.ok {
+    background: var(--emerald-100);
+    border: 1px solid rgba(14, 138, 104, 0.3);
+    color: var(--emerald-800);
+  }
+
+  .status-banner.err {
+    background: #fdecec;
+    border: 1px solid rgba(208, 72, 72, 0.3);
+    color: #a83232;
+  }
+
+  /* Map */
+  .map-section {
+    background: var(--cream);
+  }
+
+  .map-frame {
+    position: relative;
+    border-radius: 26px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-md);
+    height: clamp(320px, 40vw, 460px);
+    background: #e8e4da;
+  }
+
+  .map-frame iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    filter: saturate(0.9);
+  }
+
+  .map-chip {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 12px 14px;
+    box-shadow: 0 18px 40px -18px rgba(10, 18, 56, 0.45);
+  }
+
+  .map-chip-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--gold-100);
+    color: var(--gold-600);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .map-chip strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    color: var(--navy-900);
+    line-height: 1.2;
+  }
+
+  .map-chip span:not(.map-chip-icon) {
+    display: block;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .map-chip .btn {
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 640px) {
+    .map-chip {
+      flex-wrap: wrap;
+    }
+
+    .map-chip .btn {
+      margin-left: 52px;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .field-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

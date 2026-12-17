@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<BaseLayout title="Page Not Found" description="The page you are looking for could not be found.">
+  <section class="not-found">
+    <div class="container">
+      <span class="nf-code">404</span>
+      <span class="eyebrow eyebrow--light eyebrow--center">Page Not Found</span>
+      <h1>This page has moved <em>or never existed.</em></h1>
+      <p>The link may be broken, or the page may have been moved. Let's get you back to familiar ground.</p>
+      <div class="nf-actions">
+        <a href="/" class="btn btn-gold">Back to Home <Icon name="arrow-right" size={18} /></a>
+        <a href="/contact" class="btn btn-ghost">Contact Us</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    padding-block: clamp(72px, 10vw, 140px);
+    background:
+      radial-gradient(820px 420px at 88% -20%, rgba(47, 75, 208, 0.45), transparent 62%),
+      radial-gradient(620px 380px at 0% 120%, rgba(14, 138, 104, 0.36), transparent 60%),
+      linear-gradient(155deg, var(--navy-950), var(--navy-800));
+    color: rgba(255, 255, 255, 0.76);
+  }
+
+  .nf-code {
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 14vw, 10rem);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    color: rgba(255, 255, 255, 0.08);
+    margin-bottom: -28px;
+  }
+
+  .not-found h1 {
+    color: #fff;
+    font-size: clamp(1.9rem, 4vw, 3rem);
+    margin-top: 14px;
+  }
+
+  .not-found h1 em {
+    font-style: normal;
+    color: var(--gold-400);
+  }
+
+  .not-found p {
+    max-width: 520px;
+    margin: 16px auto 0;
+  }
+
+  .nf-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+</style>

@@ -1,0 +1,391 @@
+---
+import Icon from './Icon.astro';
+import { gallery } from '../data/gallery';
+
+const rowA = [36, 28, 40, 0, 11, 21, 25, 29, 37, 1].map((i) => gallery[i]);
+const rowB = [13, 32, 2, 17, 30, 8, 34, 22, 39, 6].map((i) => gallery[i]);
+---
+
+<section class="ghome" id="moments">
+  <div class="container gh-head">
+    <div data-reveal>
+      <span class="idx"><b>05</b> Moments</span>
+      <h2 class="gh-title">Smiles we've <em>shared.</em></h2>
+    </div>
+    <div class="gh-side" data-reveal="fade" style="--d:120ms">
+      <p>
+        Camps, certificates, classrooms and conversations — a look at the people and places behind our
+        work across West Bengal.
+      </p>
+      <a href="/gallery" class="btn btn-outline" data-magnetic="0.14">Open Full Gallery <Icon name="arrow-right" size={17} /></a>
+    </div>
+  </div>
+
+  <div class="gh-marquee" aria-label="Photo highlights from the Humanity Foundation gallery" data-reveal="fade">
+    <div class="gm-row" data-gm-row>
+      <div class="gm-track" style="--dur: 62s" data-gm-track>
+        {[0, 1].map((g) => (
+          <div class="gm-group" aria-hidden={g === 1 ? 'true' : undefined}>
+            {rowA.map((img) => (
+              <a href="/gallery" class="gm-item" tabindex={g === 1 ? -1 : undefined}>
+                <img src={`/images/mq/${img.src.replace('/images/', '')}`} alt={g === 0 ? img.alt : ''} width="520" height="372" loading="lazy" decoding="async" fetchpriority="low" />
+                <span class="gm-cap" aria-hidden="true">View gallery</span>
+              </a>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="gm-row" data-gm-row>
+      <div class="gm-track gm-track--rev" style="--dur: 74s" data-gm-track>
+        {[0, 1].map((g) => (
+          <div class="gm-group" aria-hidden={g === 1 ? 'true' : undefined}>
+            {rowB.map((img) => (
+              <a href="/gallery" class="gm-item" tabindex={g === 1 ? -1 : undefined}>
+                <img src={`/images/mq/${img.src.replace('/images/', '')}`} alt={g === 0 ? img.alt : ''} width="520" height="372" loading="lazy" decoding="async" fetchpriority="low" />
+                <span class="gm-cap" aria-hidden="true">View gallery</span>
+              </a>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <div class="container gh-foot" data-reveal="fade">
+    <span class="gh-tip"><i aria-hidden="true"></i> 42 moments and counting</span>
+    <a href="/gallery" class="link-arrow">See every moment <Icon name="arrow-right" size={16} /></a>
+  </div>
+</section>
+
+<script>
+  const section = document.querySelector<HTMLElement>('.ghome');
+  if (section) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* Perf: only animate while the section is near the viewport.
+       Offscreen the tracks are paused and get no will-change layer. */
+    if (!reduce) {
+      let ticking = false;
+      const update = () => {
+        ticking = false;
+        const r = section.getBoundingClientRect();
+        const inView = r.bottom > -240 && r.top < window.innerHeight + 240;
+        section.classList.toggle('is-inview', inView);
+      };
+      const request = () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(update); }
+      };
+      update();
+      window.addEventListener('scroll', request, { passive: true });
+      window.addEventListener('resize', request);
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => entries.forEach((en) => section.classList.toggle('is-inview', en.isIntersecting)),
+          { rootMargin: '240px 0px' }
+        );
+        io.observe(section);
+      }
+    }
+
+    /* Pause while a finger/mouse is pressing on a row (touch friendly) */
+    section.querySelectorAll<HTMLElement>('[data-gm-row]').forEach((row) => {
+      const track = row.querySelector<HTMLElement>('[data-gm-track]');
+      if (!track) return;
+      const pause = () => { track.style.animationPlayState = 'paused'; };
+      const resume = () => { track.style.animationPlayState = ''; };
+      row.addEventListener('pointerdown', pause);
+      row.addEventListener('pointerup', resume);
+      row.addEventListener('pointercancel', resume);
+      row.addEventListener('pointerleave', resume);
+    });
+  }
+</script>
+
+<style>
+  .ghome {
+    position: relative;
+    background: var(--paper);
+    padding-block: clamp(72px, 9vw, 132px) clamp(56px, 7vw, 96px);
+    overflow: clip;
+  }
+
+  .gh-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px 48px;
+    flex-wrap: wrap;
+    margin-bottom: clamp(34px, 4.5vw, 58px);
+  }
+
+  .gh-title {
+    margin-top: 14px;
+    font-size: clamp(2.2rem, 4.8vw, 4.4rem);
+    line-height: 0.97;
+    letter-spacing: -0.05em;
+  }
+
+  .gh-title em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    color: var(--gold-600);
+    font-size: 1.07em;
+    line-height: 0.9;
+  }
+
+  .gh-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    max-width: 360px;
+  }
+
+  .gh-side p {
+    font-size: 0.96rem;
+    line-height: 1.72;
+    color: var(--muted);
+  }
+
+  .gh-marquee {
+    display: grid;
+    gap: clamp(10px, 1.2vw, 16px);
+    mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
+    perspective: 1400px;
+  }
+
+  .gm-row {
+    overflow: hidden;
+    transform-style: preserve-3d;
+  }
+
+  .gm-track {
+    display: flex;
+    width: max-content;
+    animation: gmMove var(--dur, 64s) linear infinite;
+    animation-play-state: paused;
+  }
+
+  .ghome.is-inview .gm-track {
+    will-change: transform;
+    animation-play-state: running;
+  }
+
+  .gm-track--rev {
+    animation-direction: reverse;
+  }
+
+  .gm-row:hover .gm-track {
+    animation-play-state: paused;
+  }
+
+  .gm-group {
+    display: flex;
+    gap: clamp(10px, 1.2vw, 16px);
+    padding-right: clamp(10px, 1.2vw, 16px);
+    flex-shrink: 0;
+  }
+
+  .gm-item {
+    position: relative;
+    flex-shrink: 0;
+    width: clamp(210px, 22vw, 310px);
+    aspect-ratio: 7 / 5;
+    border-radius: 18px;
+    overflow: hidden;
+    background: var(--cream-deep);
+    box-shadow: 0 18px 36px -22px rgba(11, 14, 26, 0.4);
+    transform-style: preserve-3d;
+    transition: transform 0.6s var(--ease-out), box-shadow 0.5s ease;
+  }
+
+  .gm-item::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(6, 9, 23, 0.55), transparent 55%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+  }
+
+  .gm-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s var(--ease-out), filter 0.5s ease;
+    filter: saturate(0.9);
+  }
+
+  .gm-item:hover {
+    transform: translateZ(36px) rotateY(-3deg) rotateX(2deg);
+    box-shadow: 0 32px 60px -24px rgba(11, 14, 26, 0.6);
+  }
+
+  .gm-item:hover img {
+    transform: scale(1.08);
+    filter: saturate(1.08);
+  }
+
+  .gm-item:hover::after {
+    opacity: 1;
+  }
+
+  .gm-cap {
+    position: absolute;
+    left: 14px;
+    bottom: 12px;
+    z-index: 1;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #fff;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.35s ease, transform 0.45s var(--ease-out);
+  }
+
+  .gm-item:hover .gm-cap {
+    opacity: 1;
+    transform: none;
+  }
+
+  @keyframes gmMove {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  .gh-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-top: clamp(30px, 4vw, 48px);
+    padding-top: clamp(18px, 2.4vw, 26px);
+    border-top: 1px solid var(--line);
+  }
+
+  .gh-tip {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .gh-tip i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--emerald-500);
+    box-shadow: 0 0 0 4px rgba(23, 160, 116, 0.16);
+  }
+
+  @media (max-width: 720px) {
+    .gh-marquee {
+      mask-image: linear-gradient(to right, transparent 0, #000 5%, #000 95%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 5%, #000 95%, transparent 100%);
+    }
+
+    .gm-item {
+      border-radius: 14px;
+    }
+
+    /* Phones: single lightweight row */
+    .gh-marquee .gm-row:nth-child(2) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .ghome {
+      padding-block: clamp(56px, 12vw, 80px) clamp(40px, 9vw, 64px);
+    }
+
+    .gh-head {
+      gap: 18px;
+      margin-bottom: 26px;
+    }
+
+    .gh-title {
+      font-size: clamp(1.9rem, 9vw, 2.6rem);
+    }
+
+    .gh-side {
+      max-width: 100%;
+      gap: 14px;
+    }
+
+    .gh-side p {
+      font-size: 0.92rem;
+    }
+
+    .gh-marquee {
+      gap: 8px;
+    }
+
+    .gm-group {
+      gap: 8px;
+      padding-right: 8px;
+    }
+
+    .gm-item {
+      width: clamp(160px, 46vw, 210px);
+    }
+
+    .gm-cap {
+      display: none;
+    }
+
+    .gh-foot {
+      margin-top: 24px;
+      padding-top: 16px;
+      gap: 10px;
+    }
+
+    .gh-tip {
+      font-size: 0.58rem;
+      letter-spacing: 0.1em;
+    }
+  }
+
+  @media (hover: none) {
+    .gm-item:hover {
+      transform: none;
+    }
+
+    .gm-item:hover img {
+      transform: none;
+      filter: saturate(0.9);
+    }
+
+    .gm-item:hover::after {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gm-track {
+      animation: none;
+    }
+
+    .gm-row {
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+  }
+</style>

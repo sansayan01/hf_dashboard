@@ -1,0 +1,233 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { partners } from '../data/partners';
+
+const [featured, ...others] = partners;
+---
+
+<BaseLayout
+  title="Our Partners"
+  description="Meet the partners of Humanity Foundation — Suvida, Kotak Mahindra Bank and Dr Lal PathLabs — working together for healthier communities in West Bengal."
+>
+  <PageHero
+    eyebrow="Our Partners"
+    title="Heroes with the passion to"
+    accent="transform communities."
+    lead="No one changes a community alone. We are grateful to work alongside organisations that share our commitment to health, dignity and opportunity."
+    crumbs={[{ label: 'About Us', href: '/about' }, { label: 'Our Partners' }]}
+  />
+
+  <section class="section">
+    <div class="container">
+      {featured && (
+        <article class="featured-partner" data-reveal>
+          <div class="fp-logo">
+            <span class="fp-tag">{featured.category}</span>
+            <div class="fp-logo-box">
+              <img src={featured.logo} alt={`${featured.name} logo`} width="201" height="120" loading="lazy" />
+            </div>
+          </div>
+          <div class="fp-body">
+            <span class="eyebrow">Featured Partner</span>
+            <h2>{featured.name}</h2>
+            <p>{featured.description}</p>
+          </div>
+        </article>
+      )}
+
+      {others.length > 0 && (
+        <div class="other-grid">
+          {others.map((p, i) => (
+            <article class="partner-card" data-reveal style={`--d:${i * 100}ms`}>
+              <div class="pc-logo">
+                <img src={p.logo} alt={`${p.name} logo`} width="200" height="90" loading="lazy" />
+              </div>
+              <span class="pc-cat">{p.category}</span>
+              <h3>{p.name}</h3>
+              <p>{p.description}</p>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="section section--cream">
+    <div class="container partner-cta" data-reveal>
+      <div>
+        <span class="eyebrow">Partner With Us</span>
+        <h2 class="section-title">Let's create impact, <em>together.</em></h2>
+        <p>
+          We are always looking for healthcare providers, diagnostic labs, financial institutions, CSR teams and
+          grassroots organisations who want to serve communities alongside us.
+        </p>
+      </div>
+      <div class="partner-cta-actions">
+        <a href="/contact" class="btn btn-navy">Become a Partner <Icon name="arrow-right" size={17} /></a>
+        <a href={`mailto:info@hforg.in`} class="btn btn-outline"><Icon name="mail" size={17} /> info@hforg.in</a>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    title="Your support powers"
+    accent="every camp."
+    text="Every contribution — big or small — helps us bring care to one more family."
+  />
+</BaseLayout>
+
+<style>
+  .featured-partner {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: clamp(28px, 5vw, 64px);
+    align-items: center;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    padding: clamp(26px, 4vw, 48px);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 24px;
+  }
+
+  .fp-logo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .fp-tag {
+    display: inline-flex;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--emerald-800);
+    background: var(--emerald-100);
+    border: 1px solid rgba(14, 138, 104, 0.22);
+  }
+
+  .fp-logo-box {
+    width: 100%;
+    display: grid;
+    place-items: center;
+    padding: 26px;
+    border-radius: 22px;
+    background: var(--cream);
+  }
+
+  .fp-logo-box img {
+    max-width: 240px;
+    width: 100%;
+    height: auto;
+  }
+
+  .fp-body h2 {
+    font-size: clamp(1.7rem, 3vw, 2.3rem);
+    margin-top: 12px;
+  }
+
+  .fp-body p {
+    margin-top: 16px;
+    font-size: 1.02rem;
+    line-height: 1.85;
+  }
+
+  .other-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+
+  .partner-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 30px 28px;
+    transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
+  }
+
+  .partner-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .pc-logo {
+    height: 90px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .pc-logo img {
+    max-height: 76px;
+    max-width: 200px;
+    object-fit: contain;
+  }
+
+  .pc-cat {
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold-600);
+  }
+
+  .partner-card h3 {
+    font-size: 1.35rem;
+    margin-top: 6px;
+  }
+
+  .partner-card p {
+    margin-top: 10px;
+    font-size: 0.94rem;
+    line-height: 1.75;
+    color: var(--muted);
+  }
+
+  .partner-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 34px;
+    flex-wrap: wrap;
+  }
+
+  .partner-cta > div:first-child {
+    max-width: 620px;
+  }
+
+  .partner-cta p {
+    margin-top: 16px;
+    font-size: 1.02rem;
+    line-height: 1.8;
+  }
+
+  .partner-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  @media (max-width: 900px) {
+    .featured-partner {
+      grid-template-columns: 1fr;
+    }
+
+    .fp-logo {
+      max-width: 360px;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .other-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

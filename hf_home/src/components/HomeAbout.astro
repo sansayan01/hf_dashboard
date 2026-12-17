@@ -1,0 +1,619 @@
+---
+import Icon from './Icon.astro';
+
+const milestones = [
+  { year: '2024', label: 'Registered', detail: '24 September · Purba Bardhaman' },
+  { year: '2025', label: 'Expanded', detail: '8 districts of West Bengal' },
+  { year: 'Now', label: 'Growing', detail: '27+ blocks · thousands served' },
+];
+---
+
+<section class="ahome" id="about">
+  <div class="container">
+    <div class="ah-head">
+      <span class="idx" data-reveal="fade"><b>01</b> Who we are</span>
+      <h2 class="ah-title" data-reveal data-split>
+        We show up where <em>care doesn't reach.</em>
+      </h2>
+      <div class="ah-head-side" data-reveal="fade" style="--d:120ms">
+        <span>Kendriyanagar, Purba Bardhaman</span>
+        <span>Est. 24 September 2024</span>
+      </div>
+    </div>
+
+    <div class="ah-grid">
+      <div class="ah-media" data-tilt="6">
+        <figure class="ah-main" data-reveal="clip">
+          <img
+            src="/images/about-main.webp"
+            alt="Community members gathered at a Humanity Foundation awareness programme"
+            width="1100"
+            height="820"
+            loading="lazy"
+            data-parallax="0.26"
+          />
+          <span class="ah-main-sheen" aria-hidden="true"></span>
+        </figure>
+
+        <figure class="ah-side" data-reveal="scale" style="--d:160ms" data-parallax="-0.18">
+          <img
+            src="/images/about-side.webp"
+            alt="Humanity Foundation volunteers with families in a village"
+            width="900"
+            height="560"
+            loading="lazy"
+          />
+        </figure>
+
+        <div class="ah-stamp" data-reveal="scale" style="--d:280ms" data-tilt="12">
+          <span class="ah-stamp-num">24<span>09</span></span>
+          <span class="ah-stamp-txt">Registered<br />2024</span>
+        </div>
+
+        <span class="ah-orbit" aria-hidden="true"></span>
+      </div>
+
+      <div class="ah-copy">
+        <p class="ah-lead" data-reveal>
+          Humanity Foundation is a non-government organisation registered on 24 September 2024 at
+          Kendriyanagar, Keshabganj Chati, Purba Bardhaman.
+        </p>
+        <p data-reveal style="--d:80ms">
+          Our endeavour is to reach every remote rural and semi-urban locality where people cannot get
+          their basic health care needs. From medical camps and patient care to financial inclusion and
+          government welfare projects, anyone can join us and enjoy all kinds of services.
+        </p>
+
+        <ul class="ah-mv">
+          <li data-reveal style="--d:120ms">
+            <span class="ah-mv-num">01</span>
+            <div>
+              <h3><Icon name="target" size={18} /> Our Mission</h3>
+              <p>
+                Empowering communities to build a healthier, more compassionate world — championing
+                human rights and sustainable development for all.
+              </p>
+            </div>
+          </li>
+          <li data-reveal style="--d:200ms">
+            <span class="ah-mv-num">02</span>
+            <div>
+              <h3><Icon name="eye" size={18} /> Our Vision</h3>
+              <p>A world where every human has the opportunity to lead a healthy, dignified and productive life.</p>
+            </div>
+          </li>
+        </ul>
+
+        <div class="ah-actions" data-reveal="fade" style="--d:220ms">
+          <a href="/about" class="btn btn-navy" data-magnetic="0.16">More About Us <Icon name="arrow-right" size={17} /></a>
+          <a href="/certifications" class="link-arrow">View our certifications <Icon name="arrow-up-right" size={16} /></a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Milestone rail -->
+    <ol class="ah-rail" data-reveal="fade">
+      {milestones.map((m, i) => (
+        <li class="ah-rail-item" style={`--i:${i}`}>
+          <span class="ah-rail-dot" aria-hidden="true"></span>
+          <strong>{m.year}</strong>
+          <span class="ah-rail-label">{m.label}</span>
+          <small>{m.detail}</small>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .ahome {
+    position: relative;
+    background: var(--paper);
+    padding-block: clamp(72px, 9vw, 136px) clamp(56px, 7vw, 96px);
+    overflow: clip;
+  }
+
+  .ahome::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(11, 14, 26, 0.055) 1px, transparent 1px);
+    background-size: 26px 26px;
+    mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 70%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 70%, transparent);
+    pointer-events: none;
+  }
+
+  .ah-head,
+  .ah-grid,
+  .ah-rail {
+    position: relative;
+  }
+
+  .ah-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 18px 40px;
+    margin-bottom: clamp(40px, 5vw, 72px);
+  }
+
+  .ah-head .idx {
+    grid-column: 1 / -1;
+  }
+
+  .ah-title {
+    font-size: clamp(2.3rem, 5.4vw, 4.9rem);
+    line-height: 0.96;
+    letter-spacing: -0.05em;
+    max-width: 860px;
+  }
+
+  .ah-title em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--emerald-700);
+    font-size: 1.06em;
+    line-height: 0.9;
+    padding-right: 0.04em;
+  }
+
+  .ah-head-side {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .ah-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(36px, 6vw, 88px);
+    align-items: center;
+  }
+
+  /* ---------------- Media ---------------- */
+  .ah-media {
+    position: relative;
+    padding-bottom: 86px;
+    padding-right: 34px;
+    transform-style: preserve-3d;
+  }
+
+  .ah-main {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 4 / 4.5;
+    border-radius: 26px;
+    overflow: hidden;
+    background: var(--cream-deep);
+    box-shadow: var(--shadow-md);
+  }
+
+  .ah-main img {
+    position: absolute;
+    left: 0;
+    top: -9%;
+    width: 100%;
+    height: 118%;
+    object-fit: cover;
+    will-change: transform;
+    transition: transform 0.9s var(--ease-out);
+  }
+
+  .ah-media:hover .ah-main img {
+    transform: scale(1.04);
+  }
+
+  .ah-main-sheen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, transparent 35%, rgba(255, 255, 255, 0.16) 50%, transparent 65%);
+    transform: translateX(-60%);
+    transition: transform 1.1s ease;
+    pointer-events: none;
+  }
+
+  .ah-media:hover .ah-main-sheen {
+    transform: translateX(60%);
+  }
+
+  .ah-side {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 46%;
+    aspect-ratio: 4 / 3.1;
+    margin: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 6px solid var(--paper);
+    box-shadow: var(--shadow-md);
+    background: var(--cream-deep);
+    transform: translateZ(40px);
+    transition: transform 0.6s var(--ease-out);
+  }
+
+  .ah-side img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ah-stamp {
+    position: absolute;
+    left: 22px;
+    bottom: 18px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px 12px 14px;
+    border-radius: 16px;
+    background: var(--ink);
+    color: #fff;
+    box-shadow: 0 24px 48px -18px rgba(6, 9, 23, 0.6);
+    transform: translateZ(70px);
+    transform-style: preserve-3d;
+  }
+
+  .ah-stamp-num {
+    position: relative;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.9rem;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    color: var(--gold-400);
+  }
+
+  .ah-stamp-num span {
+    position: absolute;
+    right: -0.62em;
+    top: 0.08em;
+    font-size: 0.46em;
+    letter-spacing: 0;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .ah-stamp-txt {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    line-height: 1.45;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.66);
+  }
+
+  .ah-orbit {
+    position: absolute;
+    right: -22px;
+    top: 8%;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 1px solid rgba(180, 126, 23, 0.3);
+    pointer-events: none;
+    animation: orbitPulse 9s ease-in-out infinite;
+  }
+
+  .ah-orbit::after {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
+    border-radius: 50%;
+    background: var(--gold-500);
+    box-shadow: 0 0 0 5px rgba(224, 165, 46, 0.18);
+  }
+
+  @keyframes orbitPulse {
+    0%,
+    100% {
+      transform: rotate(0deg) scale(1);
+      opacity: 0.9;
+    }
+    50% {
+      transform: rotate(180deg) scale(1.06);
+      opacity: 0.55;
+    }
+  }
+
+  /* ---------------- Copy ---------------- */
+  .ah-copy {
+    padding-top: clamp(4px, 1vw, 18px);
+  }
+
+  .ah-lead {
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 2vw, 1.68rem);
+    font-weight: 500;
+    line-height: 1.32;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+
+  .ah-copy > p + p {
+    margin-top: 20px;
+    font-size: 1.02rem;
+    line-height: 1.82;
+    color: var(--muted);
+  }
+
+  .ah-mv {
+    list-style: none;
+    padding: 0;
+    margin: 34px 0 32px;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .ah-mv li {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 8px;
+    padding: 22px 4px 22px 0;
+    border-bottom: 1px solid var(--line);
+    transition: padding-left 0.4s var(--ease), background 0.3s;
+  }
+
+  .ah-mv li:hover {
+    padding-left: 10px;
+  }
+
+  .ah-mv-num {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    color: var(--gold-600);
+    padding-top: 5px;
+  }
+
+  .ah-mv h3 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 1.14rem;
+    letter-spacing: -0.025em;
+  }
+
+  .ah-mv h3 :global(.icon) {
+    color: var(--emerald-600);
+  }
+
+  .ah-mv p {
+    margin-top: 8px;
+    font-size: 0.93rem;
+    line-height: 1.7;
+    color: var(--muted);
+    max-width: 460px;
+  }
+
+  .ah-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px 26px;
+  }
+
+  /* ---------------- Milestone rail ---------------- */
+  .ah-rail {
+    list-style: none;
+    margin: clamp(56px, 7vw, 100px) 0 0;
+    padding: clamp(22px, 2.6vw, 34px) 0 0;
+    border-top: 1px solid var(--line-strong);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(16px, 2.4vw, 32px);
+    counter-reset: rail;
+  }
+
+  .ah-rail-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-left: 22px;
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+    transition-delay: calc(var(--i) * 120ms + 120ms);
+  }
+
+  .ah-rail.is-visible .ah-rail-item,
+  .ah-rail-item.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .ah-rail-dot {
+    position: absolute;
+    left: 0;
+    top: 6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 2px solid var(--gold-500);
+  }
+
+  .ah-rail-dot::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 11px;
+    width: 1px;
+    height: 34px;
+    background: linear-gradient(to bottom, var(--gold-500), transparent);
+    transform: translateX(-50%);
+    opacity: 0.5;
+  }
+
+  .ah-rail-item strong {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+
+  .ah-rail-label {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--emerald-700);
+  }
+
+  .ah-rail-item small {
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 980px) {
+    .ah-grid {
+      grid-template-columns: 1fr;
+      gap: 48px;
+    }
+
+    .ah-media {
+      max-width: 560px;
+      width: 100%;
+    }
+
+    .ah-head {
+      grid-template-columns: 1fr;
+    }
+
+    .ah-head-side {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 6px 22px;
+      text-align: left;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .ahome {
+      padding-block: clamp(56px, 12vw, 84px) clamp(40px, 9vw, 64px);
+    }
+
+    .ah-head {
+      margin-bottom: 28px;
+    }
+
+    .ah-title {
+      font-size: clamp(1.9rem, 9vw, 2.7rem);
+    }
+
+    .ah-head-side {
+      font-size: 0.6rem;
+      gap: 5px 16px;
+    }
+
+    .ah-grid {
+      gap: 34px;
+    }
+
+    .ah-lead {
+      font-size: 1.12rem;
+    }
+
+    .ah-copy > p + p {
+      font-size: 0.95rem;
+      line-height: 1.72;
+    }
+
+    .ah-mv {
+      margin: 24px 0 24px;
+    }
+
+    .ah-mv li {
+      grid-template-columns: 32px 1fr;
+      padding: 16px 2px 16px 0;
+    }
+
+    .ah-mv h3 {
+      font-size: 1.02rem;
+    }
+
+    .ah-mv p {
+      font-size: 0.86rem;
+    }
+
+    .ah-actions {
+      gap: 14px 18px;
+    }
+
+    .ah-rail {
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin-top: 40px;
+      padding-top: 24px;
+    }
+
+    .ah-rail-item {
+      padding-left: 20px;
+    }
+
+    .ah-rail-item strong {
+      font-size: 1.2rem;
+    }
+
+    .ah-rail-dot::after {
+      display: none;
+    }
+
+    .ah-orbit {
+      display: none;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .ah-media {
+      padding-bottom: 64px;
+      padding-right: 18px;
+    }
+
+    .ah-side {
+      width: 52%;
+      border-width: 4px;
+    }
+
+    .ah-stamp {
+      left: 10px;
+      bottom: 8px;
+      padding: 10px 14px 10px 12px;
+    }
+
+    .ah-stamp-num {
+      font-size: 1.5rem;
+    }
+
+    .ah-stamp-txt {
+      font-size: 0.52rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ah-rail-item {
+      opacity: 1;
+      transform: none;
+    }
+
+    .ah-orbit {
+      animation: none;
+    }
+  }
+</style>

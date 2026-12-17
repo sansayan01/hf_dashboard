@@ -1,0 +1,621 @@
+---
+import Icon from './Icon.astro';
+import { programs } from '../data/programs';
+
+const themes = ['gold', 'emerald', 'navy', 'cream', 'blue', 'paper'];
+---
+
+<section class="pe" id="programmes" data-pe>
+  <div class="container">
+    <div class="pe-head">
+      <div data-reveal>
+        <span class="idx idx--light"><b>02</b> What we do</span>
+        <h2 class="pe-title">Six programmes. <em>One promise.</em></h2>
+      </div>
+      <div class="pe-intro" data-reveal="fade" style="--d:120ms">
+        <p>
+          From the first health camp to the last mile — pick a programme to see how it reaches the
+          people who need it most.
+        </p>
+        <a href="/programs" class="btn btn-gold btn-sm" data-magnetic="0.16">
+          All Programmes <Icon name="arrow-right" size={16} />
+        </a>
+      </div>
+    </div>
+
+    <div class="pe-wrap">
+      <!-- Programme list (tabs) -->
+      <div class="pe-list" role="tablist" aria-label="Programmes" data-reveal="left">
+        {programs.map((p, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`pe-tab-${p.id}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            aria-controls={`pe-panel-${p.id}`}
+            class:list={['pe-item', `pe-item--${themes[i % themes.length]}`, { 'is-active': i === 0 }]}
+            data-pe-btn={i}
+          >
+            <span class="pe-item-num">{p.num}</span>
+            <span class="pe-item-icon"><Icon name={p.icon} size={20} /></span>
+            <span class="pe-item-title">{p.title}</span>
+            <span class="pe-item-arrow"><Icon name="arrow-right" size={16} /></span>
+          </button>
+        ))}
+      </div>
+
+      <!-- Active programme panel -->
+      <div class="pe-stage" data-reveal="right">
+        <div class="pe-panels">
+          {programs.map((p, i) => (
+            <article
+              id={`pe-panel-${p.id}`}
+              role="tabpanel"
+              aria-labelledby={`pe-tab-${p.id}`}
+              class:list={['pe-card', `pe-card--${themes[i % themes.length]}`, { 'is-active': i === 0 }]}
+              data-pe-card={i}
+              hidden={i !== 0}
+            >
+              <span class="pe-ghost" aria-hidden="true">{p.num}</span>
+              <div class="pe-card-top">
+                <span class="pe-icon"><Icon name={p.icon} size={26} /></span>
+                <span class="pe-kicker">Programme {p.num} / 06</span>
+              </div>
+              <h3>{p.title}</h3>
+              <p class="pe-summary">{p.summary}</p>
+              <p class="pe-detail">{p.detail}</p>
+              <ul class="pe-points">
+                {p.points.map((pt) => (
+                  <li><span class="pe-check"><Icon name="check" size={13} /></span><span>{pt}</span></li>
+                ))}
+              </ul>
+              <div class="pe-card-foot">
+                <a href={`/services#${p.id}`} class="btn btn-navy btn-sm">
+                  Explore service <Icon name="arrow-right" size={15} />
+                </a>
+                <a href="/programs" class="link-arrow">All programmes <Icon name="arrow-up-right" size={15} /></a>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div class="pe-controls">
+          <button type="button" class="pe-nav" data-pe-prev aria-label="Previous programme">
+            <Icon name="arrow-right" size={17} class="pe-nav-prev-icon" />
+          </button>
+          <div class="pe-dots" role="tablist" aria-label="Choose programme">
+            {programs.map((p, i) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={i === 0 ? 'true' : 'false'}
+                aria-label={p.title}
+                class:list={['pe-dot', { 'is-active': i === 0 }]}
+                data-pe-dot={i}
+              ></button>
+            ))}
+          </div>
+          <span class="pe-count"><b data-pe-current>01</b> / 06</span>
+          <button type="button" class="pe-nav" data-pe-next aria-label="Next programme">
+            <Icon name="arrow-right" size={17} />
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const section = document.querySelector<HTMLElement>('[data-pe]');
+  if (section) {
+    const btns = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-pe-btn]'));
+    const cards = Array.from(section.querySelectorAll<HTMLElement>('[data-pe-card]'));
+    const dots = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-pe-dot]'));
+    const curEl = section.querySelector<HTMLElement>('[data-pe-current]');
+    const prevBtn = section.querySelector<HTMLButtonElement>('[data-pe-prev]');
+    const nextBtn = section.querySelector<HTMLButtonElement>('[data-pe-next]');
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const n = cards.length;
+    let current = 0;
+
+    const activate = (i: number, focusBtn = false) => {
+      current = ((i % n) + n) % n;
+      btns.forEach((b, j) => {
+        b.classList.toggle('is-active', j === current);
+        b.setAttribute('aria-selected', j === current ? 'true' : 'false');
+      });
+      cards.forEach((c, j) => {
+        const on = j === current;
+        c.classList.toggle('is-active', on);
+        if (on) c.removeAttribute('hidden');
+        else c.setAttribute('hidden', '');
+      });
+      dots.forEach((d, j) => {
+        d.classList.toggle('is-active', j === current);
+        d.setAttribute('aria-selected', j === current ? 'true' : 'false');
+      });
+      if (curEl) curEl.textContent = String(current + 1).padStart(2, '0');
+      if (focusBtn) btns[current]?.focus();
+    };
+
+    btns.forEach((b, i) => {
+      b.addEventListener('click', () => activate(i));
+      if (fine) b.addEventListener('mouseenter', () => activate(i));
+    });
+    dots.forEach((d, i) => d.addEventListener('click', () => activate(i)));
+    prevBtn?.addEventListener('click', () => activate(current - 1));
+    nextBtn?.addEventListener('click', () => activate(current + 1));
+
+    section.querySelector('.pe-list')?.addEventListener('keydown', (e) => {
+      const ke = e as KeyboardEvent;
+      if (ke.key === 'ArrowDown' || ke.key === 'ArrowRight') { ke.preventDefault(); activate(current + 1, true); }
+      if (ke.key === 'ArrowUp' || ke.key === 'ArrowLeft') { ke.preventDefault(); activate(current - 1, true); }
+    });
+
+    /* Touch swipe on the stage */
+    const stage = section.querySelector<HTMLElement>('.pe-stage');
+    let startX = 0;
+    stage?.addEventListener('touchstart', (e) => { startX = e.changedTouches[0]?.clientX ?? 0; }, { passive: true });
+    stage?.addEventListener('touchend', (e) => {
+      const dx = (e.changedTouches[0]?.clientX ?? 0) - startX;
+      if (Math.abs(dx) > 56) activate(current + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+  }
+</script>
+
+<style>
+  .pe {
+    position: relative;
+    background:
+      radial-gradient(900px 560px at 85% 8%, rgba(48, 73, 224, 0.3), transparent 62%),
+      radial-gradient(760px 500px at 4% 96%, rgba(15, 123, 92, 0.28), transparent 62%),
+      var(--navy-950);
+    color: rgba(255, 255, 255, 0.72);
+    padding-block: clamp(72px, 9vw, 132px);
+    overflow: clip;
+  }
+
+  .pe::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 70px 70px;
+    mask-image: radial-gradient(ellipse 100% 80% at 50% 50%, #000 10%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 100% 80% at 50% 50%, #000 10%, transparent 80%);
+    pointer-events: none;
+  }
+
+  .pe .container {
+    position: relative;
+  }
+
+  /* Head */
+  .pe-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px 48px;
+    flex-wrap: wrap;
+    margin-bottom: clamp(32px, 4.4vw, 56px);
+  }
+
+  .pe-title {
+    margin-top: 14px;
+    color: #fff;
+    font-size: clamp(2rem, 4.4vw, 4rem);
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+  }
+
+  .pe-title em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    color: var(--gold-400);
+    font-size: 1.07em;
+    line-height: 0.9;
+  }
+
+  .pe-intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    max-width: 400px;
+  }
+
+  .pe-intro p {
+    font-size: 0.98rem;
+    line-height: 1.75;
+    color: rgba(255, 255, 255, 0.64);
+  }
+
+  /* Layout */
+  .pe-wrap {
+    display: grid;
+    grid-template-columns: minmax(300px, 380px) 1fr;
+    gap: clamp(20px, 3vw, 40px);
+    align-items: start;
+  }
+
+  /* List / tabs */
+  .pe-list {
+    display: grid;
+    gap: 10px;
+    position: sticky;
+    top: 104px;
+  }
+
+  .pe-item {
+    --acc: var(--gold-400);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 16px 18px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.78);
+    font-family: var(--font-display);
+    font-size: 1.02rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.35s var(--ease), color 0.3s, border-color 0.3s, transform 0.35s var(--ease);
+  }
+
+  .pe-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateX(4px);
+  }
+
+  .pe-item.is-active {
+    background: var(--paper);
+    border-color: transparent;
+    color: var(--ink);
+    box-shadow: 0 26px 50px -22px rgba(0, 0, 0, 0.6);
+    transform: none;
+  }
+
+  .pe-item-num {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--gold-400);
+  }
+
+  .pe-item.is-active .pe-item-num {
+    color: var(--gold-600);
+  }
+
+  .pe-item-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--acc);
+    flex-shrink: 0;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  .pe-item.is-active .pe-item-icon {
+    background: var(--acc);
+    color: var(--navy-950);
+  }
+
+  .pe-item-title {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .pe-item-arrow {
+    opacity: 0;
+    transform: translateX(-6px);
+    transition: opacity 0.3s, transform 0.35s var(--ease);
+    color: var(--gold-600);
+    flex-shrink: 0;
+  }
+
+  .pe-item.is-active .pe-item-arrow,
+  .pe-item:hover .pe-item-arrow {
+    opacity: 1;
+    transform: none;
+  }
+
+  .pe-item--emerald { --acc: #2fbf8f; }
+  .pe-item--navy { --acc: #8fa6ff; }
+  .pe-item--cream { --acc: #e8dcc0; }
+  .pe-item--blue { --acc: #7dd3fc; }
+  .pe-item--paper { --acc: #f0be58; }
+
+  /* Stage + panels */
+  .pe-stage {
+    min-width: 0;
+  }
+
+  .pe-panels {
+    display: grid;
+  }
+
+  .pe-card {
+    --acc: var(--gold-500);
+    --acc-soft: var(--gold-100);
+    grid-area: 1 / 1;
+    position: relative;
+    padding: clamp(26px, 3.4vw, 46px);
+    border-radius: 26px;
+    background: var(--paper);
+    color: var(--ink);
+    overflow: hidden;
+    isolation: isolate;
+    box-shadow: 0 40px 80px -32px rgba(0, 0, 0, 0.65);
+    opacity: 0;
+    visibility: hidden;
+    transform: translate3d(0, 16px, 0) scale(0.995);
+    transition: opacity 0.45s var(--ease-out), transform 0.45s var(--ease-out), visibility 0.45s;
+  }
+
+  .pe-card.is-active {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .pe-card[hidden] {
+    display: none;
+  }
+
+  .pe-card--emerald { --acc: var(--emerald-600); --acc-soft: var(--emerald-100); }
+  .pe-card--navy { --acc: var(--navy-700); --acc-soft: #e3e8fb; }
+  .pe-card--cream { --acc: var(--gold-600); --acc-soft: var(--cream); }
+  .pe-card--blue { --acc: #0369a1; --acc-soft: #e0f2fe; }
+  .pe-card--paper { --acc: var(--gold-600); --acc-soft: var(--gold-100); }
+
+  .pe-ghost {
+    position: absolute;
+    right: 10px;
+    top: -0.18em;
+    z-index: -1;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(7rem, 12vw, 11rem);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    color: var(--acc);
+    opacity: 0.1;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .pe-card-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .pe-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 17px;
+    display: grid;
+    place-items: center;
+    background: var(--acc-soft);
+    color: var(--acc);
+    flex-shrink: 0;
+  }
+
+  .pe-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold-600);
+  }
+
+  .pe-card h3 {
+    margin-top: 22px;
+    font-size: clamp(1.7rem, 3vw, 2.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+
+  .pe-summary {
+    margin-top: 14px;
+    font-family: var(--font-display);
+    font-size: clamp(1.08rem, 1.6vw, 1.28rem);
+    font-weight: 500;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    color: var(--ink-soft);
+    max-width: 640px;
+  }
+
+  .pe-detail {
+    margin-top: 14px;
+    font-size: 0.98rem;
+    line-height: 1.8;
+    color: var(--muted);
+    max-width: 640px;
+  }
+
+  .pe-points {
+    list-style: none;
+    padding: 0;
+    margin-top: 24px;
+    display: grid;
+    gap: 12px;
+  }
+
+  .pe-points li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 0.96rem;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+
+  .pe-check {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--emerald-100);
+    color: var(--emerald-700);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .pe-card-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 24px;
+    margin-top: 30px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+
+  /* Controls */
+  .pe-controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  .pe-nav {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.3s, color 0.3s, transform 0.3s var(--ease);
+    flex-shrink: 0;
+  }
+
+  .pe-nav:hover {
+    background: var(--gold-500);
+    color: var(--ink);
+    transform: translateY(-2px);
+  }
+
+  .pe-nav-prev-icon {
+    transform: rotate(180deg);
+  }
+
+  .pe-dots {
+    display: flex;
+    gap: 6px;
+    margin-inline: auto;
+  }
+
+  .pe-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    border: none;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.35);
+    cursor: pointer;
+    transition: width 0.35s var(--ease), background 0.3s;
+  }
+
+  .pe-dot.is-active {
+    width: 26px;
+    background: var(--gold-400);
+  }
+
+  .pe-count {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.5);
+    white-space: nowrap;
+  }
+
+  .pe-count b {
+    color: var(--gold-400);
+    font-weight: 600;
+  }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .pe-wrap {
+      grid-template-columns: 1fr;
+    }
+
+    .pe-list {
+      position: static;
+      display: flex;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .pe-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pe-item {
+      flex-shrink: 0;
+      width: auto;
+      padding: 12px 16px;
+    }
+
+    .pe-item:hover {
+      transform: none;
+    }
+
+    .pe-item-arrow {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .pe {
+      padding-block: clamp(56px, 12vw, 84px);
+    }
+
+    .pe-title {
+      font-size: clamp(1.8rem, 8.6vw, 2.5rem);
+    }
+
+    .pe-card {
+      border-radius: 22px;
+    }
+
+    .pe-dots {
+      display: none;
+    }
+
+    .pe-count {
+      margin-inline: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pe-card,
+    .pe-item,
+    .pe-dot {
+      transition: none;
+    }
+  }
+</style>

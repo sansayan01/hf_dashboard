@@ -1,0 +1,492 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+import { team } from '../data/team';
+
+const barriers = [
+  'Lack of health awareness',
+  'Lack of availability of medical services',
+  'Low nutrition and low immunity',
+  'High cost of hospital charges and tests',
+  'High cost of medicines',
+];
+---
+
+<BaseLayout
+  title="About Us"
+  description="Humanity Foundation is a non-government organisation registered on 24 September 2024 in Purba Bardhaman, West Bengal — working for healthcare, awareness and community welfare."
+>
+  <PageHero
+    eyebrow="About Us"
+    title="United in our dedication to"
+    accent="healthy communities."
+    lead="Humanity Foundation is a platform where anyone can contribute — and benefit. Together we are building a world where all people are healthy, safe, strong and valued."
+    crumbs={[{ label: 'About Us' }]}
+  />
+
+  <!-- Who We Are -->
+  <section class="section">
+    <div class="container story-grid">
+      <div class="story-visual" data-reveal>
+        <figure class="sv-main">
+          <img src="/images/about-main.webp" alt="Community members at a Humanity Foundation awareness programme" width="1100" height="820" loading="lazy" />
+        </figure>
+        <figure class="sv-side">
+          <img src="/images/about-side.webp" alt="Humanity Foundation volunteers with families in a village" width="900" height="560" loading="lazy" />
+        </figure>
+        <div class="sv-card">
+          <strong>24 Sep 2024</strong>
+          <span>Registered as an NGO</span>
+        </div>
+      </div>
+
+      <div class="story-copy">
+        <span class="eyebrow">Who We Are</span>
+        <h2 class="section-title">Partnering to build a world where <em>all stay healthy.</em></h2>
+        <p>
+          Humanity Foundation is a non-government organisation registered on 24 September 2024 at Kendriyanagar,
+          Keshabganj Chati, Purba Bardhaman, 713104, West Bengal, India. We provide health care services and
+          health awareness programmes across different blocks and districts.
+        </p>
+        <p>
+          Our endeavour is to reach every remote rural and semi-urban locality where people cannot get their
+          basic health care needs. Our mission is to make marginalised communities aware of health consciousness
+          — because only together we can build a healthy society.
+        </p>
+        <ul class="fact-list">
+          <li><span><Icon name="shield" size={18} /></span> Govt. Registration <strong>{site.regNo}</strong></li>
+          <li><span><Icon name="pin" size={18} /></span> Head office <strong>Purba Bardhaman, West Bengal</strong></li>
+          <li><span><Icon name="calendar" size={18} /></span> Established <strong>{site.registeredOn}</strong></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Approach -->
+  <section class="section section--cream">
+    <div class="container approach-grid">
+      <div data-reveal>
+        <span class="eyebrow">Our Approach</span>
+        <h2 class="section-title">We facilitate healthy and <em>peaceful living.</em></h2>
+        <p class="approach-lead">
+          Access to comprehensive, quality health care services is important for promoting and maintaining health,
+          preventing and managing disease, reducing unnecessary disability and premature death, and achieving
+          health equity for all. Yet many families in India still face barriers that keep care out of reach.
+        </p>
+      </div>
+      <ul class="barrier-list" data-reveal style="--d:120ms">
+        {barriers.map((b) => (
+          <li><span class="barrier-x"><Icon name="close" size={15} /></span> {b}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Mission & Vision -->
+  <section class="section">
+    <div class="container mv-grid">
+      <article class="mv-panel mv-panel--navy" data-reveal>
+        <span class="mv-icon"><Icon name="target" size={26} /></span>
+        <h3>Our Mission</h3>
+        <ul>
+          <li>Empowering communities to build a healthier, more compassionate world.</li>
+          <li>Championing human rights and fostering sustainable development for all.</li>
+          <li>Creating opportunities for every individual to thrive and contribute to society.</li>
+        </ul>
+      </article>
+      <article class="mv-panel mv-panel--light" data-reveal style="--d:120ms">
+        <span class="mv-icon"><Icon name="eye" size={26} /></span>
+        <h3>Our Vision</h3>
+        <ul>
+          <li>A world where every human has the opportunity to lead a healthy, dignified and productive life.</li>
+          <li>A future where equity, compassion and sustainability guide our shared human experience.</li>
+          <li>A global community where every person is valued, respected and empowered.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- Board Members -->
+  <section class="section section--cream">
+    <div class="container">
+      <div class="section-head section-head--center" data-reveal>
+        <span class="eyebrow eyebrow--center">Leadership</span>
+        <h2 class="section-title">Meet our <em>board members.</em></h2>
+        <p>Stewards of our mission — guiding Humanity Foundation with integrity, empathy and dedication.</p>
+      </div>
+
+      <div class="team-grid">
+        {team.map((m, i) => (
+          <article class="team-card" data-reveal style={`--d:${(i % 3) * 90}ms`}>
+            <div class="team-photo">
+              {m.image ? (
+                <img src={m.image} alt={`${m.name} — ${m.role}`} width="520" height="560" loading="lazy" />
+              ) : (
+                <span class="team-monogram" aria-hidden="true">{m.monogram}</span>
+              )}
+            </div>
+            <div class="team-body">
+              <h3>{m.name}</h3>
+              <span>{m.role}</span>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    eyebrow="Join Us"
+    title="Be a part of our"
+    accent="mission."
+    text="Volunteer with us, partner with us, or support a health camp — every contribution helps a community live healthier."
+  />
+</BaseLayout>
+
+<style>
+  /* Story */
+  .story-grid {
+    display: grid;
+    grid-template-columns: 0.95fr 1.05fr;
+    gap: clamp(40px, 6vw, 84px);
+    align-items: center;
+  }
+
+  .story-visual {
+    position: relative;
+    aspect-ratio: 1 / 0.94;
+    max-width: 540px;
+  }
+
+  .story-visual figure {
+    position: absolute;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 26px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .story-visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .sv-main {
+    top: 0;
+    left: 0;
+    width: 82%;
+    height: 78%;
+  }
+
+  .sv-side {
+    right: 0;
+    bottom: 0;
+    width: 52%;
+    height: 42%;
+    border: 6px solid #fff;
+  }
+
+  .sv-card {
+    position: absolute;
+    left: 2%;
+    bottom: 7%;
+    background: var(--navy-900);
+    color: #fff;
+    border-radius: 16px;
+    padding: 12px 18px;
+    box-shadow: 0 22px 48px -18px rgba(6, 11, 38, 0.65);
+  }
+
+  .sv-card strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1rem;
+  }
+
+  .sv-card span {
+    font-size: 0.76rem;
+    color: rgba(255, 255, 255, 0.65);
+  }
+
+  .story-copy p {
+    margin-top: 18px;
+    font-size: 1.01rem;
+    line-height: 1.82;
+  }
+
+  .fact-list {
+    list-style: none;
+    padding: 0;
+    margin-top: 28px;
+    display: grid;
+    gap: 12px;
+  }
+
+  .fact-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+
+  .fact-list li > span {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: var(--cream);
+    color: var(--gold-600);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .fact-list strong {
+    margin-left: auto;
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--navy-900);
+    font-size: 0.94rem;
+  }
+
+  /* Approach */
+  .approach-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: clamp(36px, 5vw, 72px);
+    align-items: center;
+  }
+
+  .approach-lead {
+    margin-top: 20px;
+    font-size: 1.02rem;
+    line-height: 1.82;
+  }
+
+  .barrier-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+  }
+
+  .barrier-list li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 15px 18px;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 0.98rem;
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .barrier-x {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(220, 68, 68, 0.1);
+    color: #c0392b;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  /* Mission & Vision */
+  .mv-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .mv-panel {
+    border-radius: 26px;
+    padding: clamp(28px, 4vw, 44px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mv-panel--navy {
+    background:
+      radial-gradient(500px 300px at 100% 0%, rgba(47, 75, 208, 0.4), transparent 60%),
+      linear-gradient(150deg, var(--navy-950), var(--navy-800));
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .mv-panel--light {
+    background: #fff;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .mv-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    background: rgba(230, 188, 85, 0.14);
+    color: var(--gold-400);
+    margin-bottom: 22px;
+  }
+
+  .mv-panel--light .mv-icon {
+    background: var(--gold-100);
+    color: var(--gold-600);
+  }
+
+  .mv-panel h3 {
+    font-size: clamp(1.4rem, 2.2vw, 1.8rem);
+    margin-bottom: 16px;
+  }
+
+  .mv-panel--light h3 {
+    color: var(--navy-900);
+  }
+
+  .mv-panel ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 12px;
+  }
+
+  .mv-panel li {
+    position: relative;
+    padding-left: 24px;
+    font-size: 0.97rem;
+    line-height: 1.7;
+  }
+
+  .mv-panel li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--gold-400);
+  }
+
+  .mv-panel--light li::before {
+    background: var(--emerald-500);
+  }
+
+  /* Team */
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+
+  .team-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    overflow: hidden;
+    transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
+  }
+
+  .team-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .team-photo {
+    aspect-ratio: 1 / 1.02;
+    background: linear-gradient(155deg, var(--cream-deep), var(--cream));
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+
+  .team-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s var(--ease);
+  }
+
+  .team-card:hover .team-photo img {
+    transform: scale(1.05);
+  }
+
+  .team-monogram {
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    background: linear-gradient(150deg, var(--navy-900), var(--navy-700));
+    color: var(--gold-400);
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 2.5rem;
+    letter-spacing: 0.02em;
+    box-shadow: 0 18px 40px -14px rgba(10, 18, 56, 0.5), 0 0 0 6px rgba(212, 164, 55, 0.25);
+  }
+
+  .team-body {
+    padding: 20px 22px 22px;
+  }
+
+  .team-body h3 {
+    font-size: 1.18rem;
+  }
+
+  .team-body span {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--emerald-700);
+  }
+
+  @media (max-width: 1024px) {
+    .story-grid,
+    .approach-grid {
+      grid-template-columns: 1fr;
+      gap: 44px;
+    }
+
+    .story-visual {
+      max-width: 500px;
+    }
+
+    .team-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .mv-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .fact-list li {
+      flex-wrap: wrap;
+    }
+
+    .fact-list strong {
+      margin-left: 50px;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .team-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

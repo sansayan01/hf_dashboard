@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import Ticker from '../components/Ticker.astro';
+import StatsBand from '../components/StatsBand.astro';
+import HomeAbout from '../components/HomeAbout.astro';
+import HomePrograms from '../components/HomePrograms.astro';
+import HomeMembership from '../components/HomeMembership.astro';
+import HomeDistricts from '../components/HomeDistricts.astro';
+import HomeStories from '../components/HomeStories.astro';
+import HomeGallery from '../components/HomeGallery.astro';
+import HomePartners from '../components/HomePartners.astro';
+import CtaBand from '../components/CtaBand.astro';
+import DownloadApp from '../components/DownloadApp.astro';
+import { site } from '../data/site';
+import { getTotalBlocks } from '../data/districts';
+
+const totalBlocks = await getTotalBlocks();
+const tickerItems = [
+  '80G Tax-exempt',
+  '12A Registered',
+  'NGO Darpan',
+  '8 Districts',
+  `${totalBlocks}+ Blocks`,
+  'Health Camps',
+  'Patient Care',
+  'Financial Inclusion',
+  'Legal Guidance',
+  'Since 2024',
+];
+---
+
+<BaseLayout
+  title="Humanity Foundation — Registered NGO in Bardhaman, West Bengal"
+  noSuffix
+  description={site.description}
+>
+  <Hero />
+  <DownloadApp />
+  <Ticker items={tickerItems} variant="gold" duration={42} />
+  <StatsBand />
+  <HomeAbout />
+  <HomePrograms />
+  <HomeMembership />
+  <HomeDistricts />
+  <HomeStories />
+  <HomeGallery />
+  <HomePartners />
+  <CtaBand />
+</BaseLayout>

@@ -1,0 +1,439 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+
+const benefits = [
+  { icon: 'pill', title: 'Medicine', badge: 'Up to 25% OFF' },
+  { icon: 'vial', title: 'Pathology', badge: 'Up to 30% OFF' },
+  { icon: 'hospital-cross', title: 'Hospital Services', badge: 'Big Savings' },
+  { icon: 'globe', title: 'Free Registration', badge: '₹0 Fee' },
+  { icon: 'car', title: 'Free Pickup & Drop', badge: 'No Charge' },
+  { icon: 'stethoscope', title: 'Free Doctor Service', badge: 'Included' },
+  { icon: 'users', title: 'Bangalore Doctor Service', badge: 'Specialist Access' },
+  { icon: 'heart-pulse', title: 'Patient Care Unit', badge: '24×7 Support' },
+  { icon: 'clipboard-check', title: 'Health Checkups', badge: 'Scheduled' },
+];
+---
+
+<section class="hm">
+  <div class="container">
+    <div class="hm-card" data-reveal>
+      <div class="hm-glow" aria-hidden="true"></div>
+
+      <div class="hm-top">
+        <div class="hm-copy">
+          <span class="eyebrow eyebrow--light">Health Membership Card</span>
+          <h2>One card. <em>Nine ways we care.</em></h2>
+          <p>
+            Become a Premium Health Member and unlock discounts on medicine, pathology and hospital
+            services — plus free doctor consultations, free pickup &amp; drop and round-the-clock patient
+            care, valid for a full year.
+          </p>
+          <div class="hm-actions">
+            <a href="/membership/apply" class="btn btn-gold" data-magnetic="0.18">
+              Apply Online — ₹200 <Icon name="arrow-right" size={17} />
+            </a>
+            <a href="/membership" class="btn btn-ghost">
+              See All Benefits
+            </a>
+            <a href={`tel:${site.phoneLinks[0]}`} class="btn btn-ghost">
+              <Icon name="phone" size={16} /> {site.phones[0]}
+            </a>
+          </div>
+          <p class="hm-price">
+            <Icon name="shield" size={14} /> ₹200/year · Instant PDF card on email
+          </p>
+        </div>
+
+        <div class="hm-visual" data-reveal="scale" style="--d:120ms">
+          <div class="hm-mcard" data-tilt="10">
+            <div class="hm-mcard-glow" aria-hidden="true"></div>
+            <div class="hm-mcard-top">
+              <span class="hm-mcard-brand">Humanity Foundation</span>
+              <span class="hm-mcard-chip" aria-hidden="true"></span>
+            </div>
+            <p class="hm-mcard-title">Health Membership Card</p>
+            <p class="hm-mcard-num" aria-hidden="true">••••&ensp;••••&ensp;••••</p>
+            <div class="hm-mcard-foot">
+              <span>Premium Health Member</span>
+              <span>Valid 1 Year</span>
+            </div>
+          </div>
+          <div class="hm-mbadges">
+            <span class="hm-mbadge hm-mbadge--gold"><strong>25%</strong><small>Off medicines</small></span>
+            <span class="hm-mbadge hm-mbadge--light"><strong>30%</strong><small>Off pathology</small></span>
+          </div>
+        </div>
+      </div>
+
+      <ul class="hm-grid">
+        {benefits.map((b, i) => (
+          <li class="hm-item" data-reveal style={`--d:${i * 60}ms`}>
+            <span class="hm-icon"><Icon name={b.icon} size={20} /></span>
+            <span class="hm-text">
+              <strong>{b.title}</strong>
+              <small>{b.badge}</small>
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      <p class="hm-note">
+        <Icon name="shield" size={15} />
+        <span>
+          Valid 1 year, renewable · Non-transferable · Present your card at affiliated centres to avail
+          benefits.
+        </span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hm {
+    background: var(--paper);
+    padding-block: clamp(48px, 6vw, 84px);
+  }
+
+  .hm-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 30px;
+    padding: clamp(28px, 4.4vw, 54px);
+    background:
+      radial-gradient(640px 340px at 92% 0%, rgba(48, 73, 224, 0.34), transparent 62%),
+      radial-gradient(520px 300px at 0% 110%, rgba(15, 123, 92, 0.28), transparent 62%),
+      linear-gradient(150deg, var(--navy-800) 0%, var(--navy-950) 100%);
+    color: rgba(255, 255, 255, 0.74);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .hm-glow {
+    position: absolute;
+    right: -120px;
+    top: -140px;
+    width: 380px;
+    height: 380px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(240, 190, 88, 0.22), transparent 65%);
+    pointer-events: none;
+  }
+
+  .hm-top {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: clamp(24px, 4vw, 52px);
+    align-items: center;
+  }
+
+  .hm-copy h2 {
+    margin-top: 14px;
+    color: #fff;
+    font-size: clamp(2rem, 4vw, 3.35rem);
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+  }
+
+  .hm-copy h2 em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    color: var(--gold-400);
+    font-size: 1.07em;
+    line-height: 0.9;
+  }
+
+  .hm-copy p {
+    margin-top: 18px;
+    max-width: 540px;
+    font-size: 0.99rem;
+    line-height: 1.78;
+    color: rgba(255, 255, 255, 0.68);
+  }
+
+  .hm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 26px;
+  }
+
+  /* Membership card visual */
+  .hm-visual {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    justify-self: end;
+  }
+
+  .hm-mcard {
+    position: relative;
+    aspect-ratio: 1.58;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(20px, 2.6vw, 30px);
+    border-radius: 24px;
+    background: linear-gradient(145deg, #2238b8 0%, #111a44 48%, #060917 100%);
+    border: 1px solid rgba(240, 190, 88, 0.5);
+    box-shadow: 0 44px 80px -30px rgba(0, 0, 0, 0.75);
+    color: #fff;
+    overflow: hidden;
+  }
+
+  .hm-mcard-glow {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(420px 220px at 88% -10%, rgba(240, 190, 88, 0.35), transparent 62%),
+      radial-gradient(340px 200px at 0% 115%, rgba(15, 123, 92, 0.4), transparent 62%);
+    pointer-events: none;
+  }
+
+  .hm-mcard-top {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .hm-mcard-brand {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(0.92rem, 1.4vw, 1.08rem);
+    letter-spacing: -0.01em;
+  }
+
+  .hm-mcard-chip {
+    width: 44px;
+    height: 32px;
+    border-radius: 9px;
+    flex-shrink: 0;
+    background: linear-gradient(150deg, var(--gold-300, #f6d488), var(--gold-500) 60%, var(--gold-600));
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: inset 0 0 0 5px rgba(11, 14, 26, 0.12);
+  }
+
+  .hm-mcard-title {
+    position: relative;
+    margin-top: auto;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+    line-height: 1.05;
+    color: var(--gold-400);
+  }
+
+  .hm-mcard-num {
+    position: relative;
+    margin-top: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.34em;
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  .hm-mcard-foot {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 13px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.62);
+  }
+
+  .hm-mbadges {
+    display: flex;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .hm-mbadge {
+    flex: 1 1 0;
+    display: grid;
+    gap: 2px;
+    padding: 14px 10px 12px;
+    border-radius: 16px;
+    text-align: center;
+  }
+
+  .hm-mbadge strong {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hm-mbadge small {
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+
+  .hm-mbadge--gold {
+    background: linear-gradient(155deg, var(--gold-400), var(--gold-500));
+    color: var(--navy-950);
+    box-shadow: 0 22px 44px -18px rgba(224, 165, 46, 0.7);
+  }
+
+  .hm-mbadge--light {
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 22px 44px -20px rgba(0, 0, 0, 0.55);
+  }
+
+  .hm-price {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold-400);
+  }
+
+  .hm-price :global(.icon) {
+    flex-shrink: 0;
+  }
+
+  /* Benefits strip */
+  .hm-grid {
+    position: relative;
+    list-style: none;
+    padding: 28px 0 0;
+    margin: 34px 0 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .hm-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: transform 0.35s var(--ease), background 0.3s, border-color 0.3s;
+  }
+
+  .hm-item:hover {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(240, 190, 88, 0.45);
+  }
+
+  .hm-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    background: rgba(240, 190, 88, 0.14);
+    color: var(--gold-400);
+    flex-shrink: 0;
+  }
+
+  .hm-text {
+    min-width: 0;
+  }
+
+  .hm-text strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    color: #fff;
+  }
+
+  .hm-text small {
+    display: block;
+    margin-top: 3px;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-400);
+  }
+
+  .hm-note {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: 22px;
+    font-size: 0.82rem;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.58);
+  }
+
+  .hm-note :global(.icon) {
+    color: var(--gold-400);
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+
+  @media (max-width: 920px) {
+    .hm-top {
+      grid-template-columns: 1fr;
+    }
+
+    .hm-visual {
+      max-width: 440px;
+      justify-self: start;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hm-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .hm-item {
+      padding: 12px 12px;
+      gap: 10px;
+    }
+
+    .hm-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+    }
+
+    .hm-text strong {
+      font-size: 0.84rem;
+    }
+
+    .hm-text small {
+      font-size: 0.52rem;
+    }
+
+    .hm-card {
+      border-radius: 22px;
+    }
+  }
+</style>

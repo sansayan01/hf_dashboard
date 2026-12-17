@@ -1,0 +1,650 @@
+---
+import Icon from './Icon.astro';
+import { getDistricts } from '../data/districts';
+
+const districts = await getDistricts();
+
+/* Schematic node positions on the West Bengal silhouette (percentages) */
+const nodePos: Record<string, { x: string; y: string }> = {
+  malda: { x: '63%', y: '12%' },
+  murshidabad: { x: '62%', y: '29%' },
+  birbhum: { x: '36%', y: '29%' },
+  nadia: { x: '61%', y: '47%' },
+  burdwan: { x: '35%', y: '47%' },
+  bankura: { x: '29%', y: '64%' },
+  'north-24-parganas': { x: '68%', y: '64%' },
+  'south-24-parganas': { x: '64%', y: '83%' },
+  hooghly: { x: '49%', y: '58%' },
+};
+---
+
+<section class="dhome">
+  <div class="container">
+    <div class="dh-head">
+      <div data-reveal>
+        <span class="idx"><b>03</b> Where we work</span>
+        <h2 class="dh-title">Rooted in the <em>districts</em> of West Bengal.</h2>
+      </div>
+      <a href="/district-info" class="btn btn-outline" data-reveal="fade" data-magnetic="0.14">
+        All District Info <Icon name="arrow-right" size={17} />
+      </a>
+    </div>
+
+    <div class="dh-wrap">
+      <aside class="dh-map" data-reveal="left" aria-label="Schematic map of our districts in West Bengal">
+        <div class="dh-map-head">
+          <span>West Bengal</span>
+          <small>Schematic — tap a district</small>
+        </div>
+        <div class="dh-map-stage">
+          <svg class="dh-map-svg" viewBox="55 140 290 360" aria-hidden="true" focusable="false">
+            <path d="M168,12 L208,18 L234,42 L264,54 L302,68 L332,94 L340,122 L320,152 L302,170 L290,206 L302,246 L288,300 L294,350 L280,396 L288,432 L242,456 L188,470 L142,456 L106,426 L96,386 L110,330 L120,286 L106,240 L128,214 L152,184 L160,140 L152,96 L160,52 Z" />
+          </svg>
+          {districts.map((d) => (
+            <a
+              href={`/district-info/${d.slug}`}
+              class:list={['dh-node', { 'is-hq': d.slug === 'burdwan', 'is-soon': d.status === 'upcoming' }]}
+              style={`--x:${nodePos[d.slug]?.x ?? '50%'};--y:${nodePos[d.slug]?.y ?? '50%'}`}
+              aria-label={`${d.name} — view district`}
+            >
+              <i aria-hidden="true"></i><span>{d.short}</span>
+            </a>
+          ))}
+        </div>
+        <p class="dh-map-foot"><i class="dh-map-dot dh-map-dot--hq" aria-hidden="true"></i> Headquarters · Purba Bardhaman</p>
+      </aside>
+
+      <div class="dh-grid">
+      {districts.map((d, i) => (
+        <a
+          href={`/district-info/${d.slug}`}
+          class:list={['dh-card', { 'is-hq': d.slug === 'burdwan', 'is-soon': d.status === 'upcoming' }]}
+          data-dh-card={d.slug}
+          data-tilt="10"
+          data-reveal
+          style={`--d:${(i % 4) * 70}ms`}
+        >
+          <span class="dh-glow" aria-hidden="true"></span>
+          <span class="dh-blocks" aria-hidden="true">
+            {Array.from({ length: 5 }).map(() => <i></i>)}
+          </span>
+          <div class="dh-top">
+            <span class="dh-idx">{String(i + 1).padStart(2, '0')}</span>
+            <span class="dh-arrow"><Icon name="arrow-up-right" size={18} /></span>
+          </div>
+
+          <div class="dh-body">
+            <h3>{d.short}</h3>
+            <span class="dh-tag">
+              {d.slug === 'burdwan' ? 'Headquarters' : d.status === 'upcoming' ? 'Expanding soon' : 'Active district'}
+            </span>
+          </div>
+
+          <div class="dh-foot">
+            {d.blocks ? (
+              <span class="dh-meta"><Icon name="building" size={14} /> <span data-dh-blocks>{d.blocks}</span> blocks</span>
+            ) : d.status === 'upcoming' ? (
+              <span class="dh-meta"><Icon name="sparkle" size={14} /> Coming soon</span>
+            ) : (
+              <span class="dh-meta"><Icon name="check" size={14} /> Care network live</span>
+            )}
+            <span class="dh-dot" aria-hidden="true"></span>
+          </div>
+        </a>
+      ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  /* Runtime refresh: block counts straight from the dashboard API,
+     so homepage numbers stay current even between deploys. */
+  const dhCards = Array.from(document.querySelectorAll<HTMLElement>('[data-dh-card]'));
+  if (dhCards.length) {
+    const slugOf = (name: string) => {
+      const base = name.toLowerCase().replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim();
+      if (base.includes('bardhaman') || base.includes('burdwan')) return 'burdwan';
+      return base.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    };
+    fetch('https://dashboard.hforg.in/api/public/districts', { headers: { Accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: any) => {
+        if (!data || !Array.isArray(data.districts)) return;
+        const bySlug = new Map<string, number>();
+        data.districts.forEach((d: { name: string; blocks: number }) => {
+          if (d && d.name) bySlug.set(slugOf(d.name), d.blocks || 0);
+        });
+        dhCards.forEach((card) => {
+          const slug = card.dataset.dhCard || '';
+          const blocks = bySlug.get(slug);
+          const el = card.querySelector<HTMLElement>('[data-dh-blocks]');
+          if (el && typeof blocks === 'number' && blocks > 0) el.textContent = String(blocks);
+        });
+      })
+      .catch(() => { /* keep build-time values */ });
+  }
+</script>
+
+<style>
+  .dhome {
+    position: relative;
+    background: var(--cream);
+    padding-block: clamp(72px, 9vw, 132px);
+    overflow: clip;
+  }
+
+  .dh-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 22px 40px;
+    flex-wrap: wrap;
+    margin-bottom: clamp(34px, 4.4vw, 56px);
+  }
+
+  .dh-title {
+    margin-top: 14px;
+    font-size: clamp(2.1rem, 4.6vw, 4.2rem);
+    line-height: 0.97;
+    letter-spacing: -0.05em;
+    max-width: 760px;
+  }
+
+  .dh-title em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    color: var(--gold-600);
+    font-size: 1.07em;
+    line-height: 0.9;
+  }
+
+  .dh-wrap {
+    display: grid;
+    grid-template-columns: minmax(300px, 400px) 1fr;
+    gap: clamp(20px, 3vw, 40px);
+    align-items: start;
+  }
+
+  .dh-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: clamp(12px, 1.4vw, 18px);
+  }
+
+  /* Schematic district map */
+  .dh-map {
+    position: sticky;
+    top: 104px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    padding: 20px 20px 16px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .dh-map-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .dh-map-head span {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .dh-map-head small {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .dh-map-stage {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    margin-top: 8px;
+  }
+
+  .dh-map-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .dh-map-svg path {
+    fill: var(--cream-deep);
+    stroke: rgba(11, 14, 26, 0.3);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  .dh-node {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    z-index: 1;
+  }
+
+  .dh-node i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--emerald-600);
+    border: 2px solid var(--paper);
+    box-shadow: 0 2px 8px rgba(11, 14, 26, 0.35);
+    transition: transform 0.3s var(--ease), background 0.3s;
+  }
+
+  .dh-node span {
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(251, 250, 246, 0.92);
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    transition: background 0.3s, color 0.3s;
+  }
+
+  .dh-node:hover i,
+  .dh-node:focus-visible i {
+    transform: scale(1.35);
+    background: var(--gold-500);
+  }
+
+  .dh-node:hover span,
+  .dh-node:focus-visible span {
+    background: var(--navy-900);
+    color: #fff;
+  }
+
+  .dh-node.is-hq i {
+    width: 15px;
+    height: 15px;
+    background: var(--gold-500);
+    box-shadow: 0 0 0 5px rgba(224, 165, 46, 0.28);
+  }
+
+  .dh-node.is-soon i {
+    background: var(--paper);
+    border: 2px dashed var(--gold-600);
+  }
+
+  .dh-map-foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .dh-map-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .dh-map-dot--hq {
+    background: var(--gold-500);
+    box-shadow: 0 0 0 3px rgba(224, 165, 46, 0.25);
+  }
+
+  .dh-card {
+    --fg: var(--ink);
+    --mut: var(--muted);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 218px;
+    padding: 22px 22px 20px;
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--fg);
+    overflow: hidden;
+    isolation: isolate;
+    transform-style: preserve-3d;
+    transition: transform 0.7s var(--ease-out), box-shadow 0.45s var(--ease), background 0.4s ease,
+      border-color 0.4s ease, color 0.4s ease;
+  }
+
+  .dh-card.is-hq {
+    background: var(--gold-500);
+    border-color: transparent;
+  }
+
+  .dh-glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(240, 190, 88, 0.26), transparent 62%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+  }
+
+  .dh-blocks {
+    position: absolute;
+    right: 16px;
+    bottom: 46px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    opacity: 0.22;
+    transform: translateZ(14px);
+    transition: opacity 0.4s, transform 0.5s var(--ease-out);
+    pointer-events: none;
+  }
+
+  .dh-blocks i {
+    display: block;
+    height: 3px;
+    width: 26px;
+    border-radius: 2px;
+    background: var(--fg);
+    transform-origin: right;
+    transition: transform 0.45s var(--ease-out);
+  }
+
+  .dh-blocks i:nth-child(2) { width: 18px; }
+  .dh-blocks i:nth-child(3) { width: 24px; }
+  .dh-blocks i:nth-child(4) { width: 14px; }
+  .dh-blocks i:nth-child(5) { width: 20px; }
+
+  .dh-card:hover .dh-blocks {
+    opacity: 0.55;
+    transform: translateZ(26px);
+  }
+
+  .dh-card:hover {
+    background: var(--navy-900);
+    border-color: rgba(255, 255, 255, 0.08);
+    --fg: #fff;
+    --mut: rgba(255, 255, 255, 0.62);
+    box-shadow: 0 40px 70px -28px rgba(6, 9, 23, 0.65);
+  }
+
+  .dh-card.is-hq:hover {
+    background: var(--navy-900);
+  }
+
+  .dh-card:hover .dh-glow {
+    opacity: 1;
+  }
+
+  .dh-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    transform: translateZ(28px);
+  }
+
+  .dh-idx {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--mut);
+    transition: color 0.4s;
+  }
+
+  .dh-card.is-hq .dh-idx,
+  .dh-card.is-hq .dh-tag,
+  .dh-card.is-hq .dh-meta {
+    color: rgba(11, 14, 26, 0.72);
+  }
+
+  .dh-card.is-hq:hover .dh-idx {
+    color: var(--gold-400);
+  }
+
+  .dh-arrow {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(11, 14, 26, 0.06);
+    color: var(--fg);
+    transition: background 0.35s, color 0.35s, transform 0.4s var(--ease);
+  }
+
+  .dh-card.is-hq .dh-arrow {
+    background: rgba(11, 14, 26, 0.12);
+    color: var(--ink);
+  }
+
+  .dh-card:hover .dh-arrow {
+    background: var(--gold-400);
+    color: var(--ink);
+    transform: rotate(45deg);
+  }
+
+  .dh-body {
+    margin-top: auto;
+    padding-top: 28px;
+    transform: translateZ(38px);
+  }
+
+  .dh-body h3 {
+    font-size: clamp(1.18rem, 1.5vw, 1.42rem);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    color: var(--fg);
+    transition: color 0.4s;
+  }
+
+  .dh-tag {
+    display: inline-block;
+    margin-top: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--mut);
+    transition: color 0.4s;
+  }
+
+  .dh-foot {
+    margin-top: 16px;
+    padding-top: 13px;
+    border-top: 1px solid rgba(11, 14, 26, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    transition: border-color 0.4s;
+    transform: translateZ(24px);
+  }
+
+  .dh-card:hover .dh-foot {
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+
+  .dh-card.is-hq .dh-foot {
+    border-color: rgba(11, 14, 26, 0.18);
+  }
+
+  .dh-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--mut);
+    transition: color 0.4s;
+  }
+
+  .dh-meta :global(.icon) {
+    color: var(--emerald-600);
+  }
+
+  .dh-card.is-hq .dh-meta :global(.icon) {
+    color: var(--emerald-800);
+  }
+
+  .dh-card:hover .dh-meta :global(.icon) {
+    color: var(--gold-400);
+  }
+
+  .dh-card.is-soon .dh-meta :global(.icon) {
+    color: var(--gold-500);
+  }
+
+  .dh-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--emerald-500);
+    box-shadow: 0 0 0 4px rgba(23, 160, 116, 0.16);
+    flex-shrink: 0;
+  }
+
+  .dh-card.is-hq .dh-dot {
+    background: var(--emerald-800);
+    box-shadow: none;
+  }
+
+  .dh-card.is-soon .dh-dot {
+    background: var(--gold-500);
+    box-shadow: 0 0 0 4px rgba(224, 165, 46, 0.2);
+  }
+
+  @media (max-width: 1080px) {
+    .dh-wrap {
+      grid-template-columns: 1fr;
+    }
+
+    .dh-map {
+      position: static;
+      width: 100%;
+      max-width: 440px;
+      margin-inline: auto;
+    }
+
+    .dh-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 780px) {
+    .dh-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .dhome {
+      padding-block: clamp(56px, 12vw, 84px);
+    }
+
+    .dh-head {
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .dh-title {
+      font-size: clamp(1.8rem, 8.6vw, 2.5rem);
+    }
+
+    .dh-map {
+      max-width: 330px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .dh-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .dh-card {
+      min-height: 158px;
+      padding: 14px 13px 12px;
+      border-radius: 18px;
+    }
+
+    .dh-arrow {
+      width: 30px;
+      height: 30px;
+    }
+
+    .dh-body {
+      padding-top: 16px;
+    }
+
+    .dh-body h3 {
+      font-size: 1.02rem;
+      line-height: 1.1;
+    }
+
+    .dh-tag {
+      font-size: 0.5rem;
+      letter-spacing: 0.1em;
+    }
+
+    .dh-foot {
+      margin-top: 10px;
+      padding-top: 9px;
+    }
+
+    .dh-meta {
+      font-size: 0.64rem;
+      gap: 4px;
+    }
+
+    .dh-blocks {
+      right: 10px;
+      bottom: 40px;
+      opacity: 0.16;
+    }
+
+    .dh-blocks i {
+      width: 18px;
+      height: 2.5px;
+    }
+
+    .dh-blocks i:nth-child(2) { width: 12px; }
+    .dh-blocks i:nth-child(3) { width: 17px; }
+    .dh-blocks i:nth-child(4) { width: 10px; }
+    .dh-blocks i:nth-child(5) { width: 14px; }
+  }
+
+  @media (max-width: 360px) {
+    .dh-card {
+      min-height: 146px;
+      padding: 12px 11px 10px;
+    }
+
+    .dh-body h3 {
+      font-size: 0.92rem;
+    }
+  }
+</style>
