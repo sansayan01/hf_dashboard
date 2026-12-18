@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offer Letter — Relationship Officer (RO) | Humanity Foundation (Draft)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-950:#070b1d; --navy-900:#0a0f24; --navy-800:#131b3d; --navy-700:#1c2757;
+    --gold-600:#b47e14; --gold-500:#e0a52e; --gold-400:#f0be58;
+    --emerald:#0e7a5f;
+    --ink:#1c2434; --ink-soft:#3c4a63; --muted:#66738c;
+    --line:#dde3ec; --line-soft:#e8edf5; --cream:#fbf7ee;
+    --paper:#ffffff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html{background:#e9e4d8}
+  body{font-family:'Manrope',system-ui,sans-serif;color:var(--ink);background:radial-gradient(900px 500px at 15% -10%,#f3ead3 0%,transparent 60%),radial-gradient(800px 500px at 100% 0%,#e3e8f5 0%,transparent 55%),#e9e4d8;padding:26px 16px 56px}
+
+  /* ---- Screen-only draft toolbar ---- */
+  .draft-bar{max-width:210mm;margin:0 auto 18px;background:var(--navy-900);color:#fff;border-radius:14px;padding:13px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 18px 40px -22px rgba(7,11,29,.55)}
+  .draft-bar .tag{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.16em;color:var(--navy-900);background:var(--gold-400);padding:5px 10px;border-radius:999px}
+  .draft-bar p{font-size:12.5px;color:rgba(255,255,255,.78);line-height:1.5;flex:1;min-width:220px}
+  .draft-bar p strong{color:#fff}
+  .draft-bar button{font-family:'Manrope',sans-serif;font-weight:800;font-size:13px;color:var(--navy-900);background:var(--gold-500);border:none;border-radius:999px;padding:10px 20px;cursor:pointer}
+  .draft-bar button:hover{background:var(--gold-400)}
+
+  /* ---- A4 page ---- */
+  .page{position:relative;width:210mm;min-height:297mm;margin:0 auto;background:var(--paper);padding:15mm 16mm 12mm;box-shadow:0 30px 70px -30px rgba(28,36,52,.45);overflow:hidden}
+  .page::before{content:'';position:absolute;top:0;left:0;right:0;height:7px;background:linear-gradient(90deg,var(--navy-900) 0%,var(--navy-700) 40%,var(--gold-500) 75%,var(--emerald) 100%)}
+  .watermark{position:absolute;top:50%;left:50%;width:400px;transform:translate(-50%,-50%) rotate(-18deg);opacity:.045;pointer-events:none}
+
+  /* Letterhead */
+  .letterhead{display:flex;align-items:flex-start;gap:18px;border-bottom:2px solid var(--navy-900);padding-bottom:14px;position:relative}
+  .letterhead::after{content:'';position:absolute;left:0;right:0;bottom:-6px;height:1px;background:var(--gold-500)}
+  .letterhead img.logo{width:86px;height:auto;flex-shrink:0;margin-top:2px}
+  .lh-main{flex:1}
+  .lh-name{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:27px;letter-spacing:-.02em;color:var(--navy-900);line-height:1.05}
+  .lh-name em{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;color:var(--gold-600)}
+  .lh-sub{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--emerald);margin-top:5px}
+  .lh-meta{margin-top:7px;font-size:11.5px;line-height:1.65;color:var(--ink-soft)}
+  .lh-meta strong{color:var(--navy-900)}
+  .lh-contact{text-align:right;font-family:'JetBrains Mono',monospace;font-size:10.5px;line-height:1.9;color:var(--muted);flex-shrink:0}
+  .lh-contact strong{color:var(--navy-900);font-weight:700}
+
+  .meta-row{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-soft)}
+  .meta-row strong{color:var(--navy-900)}
+  .meta-row .ref{border:1px solid var(--line);background:var(--cream);border-radius:8px;padding:6px 12px}
+  .meta-row .ref b{color:var(--gold-600)}
+
+  .doc-title{text-align:center;margin:24px 0 4px}
+  .doc-title h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:23px;letter-spacing:.22em;color:var(--navy-900);text-transform:uppercase}
+  .doc-title .rule{width:72px;height:3px;background:var(--gold-500);border-radius:99px;margin:10px auto 0}
+
+  /* Candidate block */
+  .candidate{margin-top:20px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .candidate table{width:100%;border-collapse:collapse}
+  .candidate td{padding:9px 14px;font-size:12.5px;vertical-align:top}
+  .candidate td.k{width:150px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-right:1px solid var(--line-soft);background:#f7f9fc;white-space:nowrap}
+  .candidate tr+tr td{border-top:1px solid var(--line-soft)}
+  .candidate .name{font-family:'Bricolage Grotesque',sans-serif;font-size:17px;font-weight:800;color:var(--navy-900)}
+  .candidate .val strong{color:var(--navy-900)}
+
+  p.body{font-size:13px;line-height:1.75;color:var(--ink-soft);margin-top:16px;text-align:justify}
+  p.body strong{color:var(--navy-900)}
+  p.body .hl{color:var(--gold-600);font-weight:800}
+  .greeting{margin-top:20px;font-size:13.5px;font-weight:700;color:var(--navy-900)}
+
+  /* Section titles */
+  .sec-title{display:flex;align-items:center;gap:12px;margin:26px 0 12px}
+  .sec-title .no{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:13px;color:#fff;background:var(--navy-900);border-radius:8px;padding:4px 9px;line-height:1.3}
+  .sec-title h2{font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--navy-900)}
+  .sec-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--gold-500),var(--line-soft))}
+  .sec-title .gold-dot{width:6px;height:6px;border-radius:50%;background:var(--gold-500)}
+
+  /* Tables */
+  table.data{width:100%;border-collapse:collapse;font-size:12.5px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  table.data th{background:var(--navy-900);color:#fff;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;text-align:left;padding:10px 13px}
+  table.data th.r,table.data td.r{text-align:right}
+  table.data td{padding:9px 13px;border-top:1px solid var(--line-soft);color:var(--ink-soft);vertical-align:top;line-height:1.55}
+  table.data td strong{color:var(--navy-900)}
+  table.data tr:nth-child(even) td{background:#f9fbfe}
+  table.data tr.sub td{background:var(--cream);font-weight:800;color:var(--navy-900);border-top:1.5px solid var(--gold-500)}
+  table.data tr.total td{background:var(--navy-900);color:#fff;font-weight:800;border-top:none}
+  table.data tr.total td strong{color:var(--gold-400)}
+  table.data td.amt{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--navy-900);white-space:nowrap}
+  table.data tr.total td.amt{color:var(--gold-400)}
+  .note{font-size:11px;line-height:1.65;color:var(--muted);margin-top:8px}
+  .note strong{color:var(--ink-soft)}
+
+  /* Definition rows (appointment summary) */
+  table.def td.k{width:190px}
+  table.def td.k{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+  /* Bullets */
+  ul.clean{list-style:none;margin-top:4px}
+  ul.clean li{position:relative;font-size:12.5px;line-height:1.65;color:var(--ink-soft);padding-left:20px;margin-bottom:7px}
+  ul.clean li::before{content:'';position:absolute;left:0;top:9px;width:8px;height:8px;border-radius:2px;background:var(--gold-500);transform:rotate(45deg)}
+  ul.clean li strong{color:var(--navy-900)}
+
+  /* Terms */
+  ol.terms{list-style:none;counter-reset:term}
+  ol.terms li{counter-increment:term;position:relative;font-size:12px;line-height:1.65;color:var(--ink-soft);padding-left:34px;margin-bottom:8px;text-align:justify}
+  ol.terms li::before{content:counter(term,decimal-leading-zero);position:absolute;left:0;top:1px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:var(--gold-600);background:var(--cream);border:1px solid #ead9ae;border-radius:6px;padding:2px 6px}
+  ol.terms li strong{color:var(--navy-900)}
+
+  /* Acceptance + signatures */
+  .accept{margin-top:26px;border:1px dashed rgba(180,126,20,.5);background:var(--cream);border-radius:14px;padding:16px 18px}
+  .accept p{font-size:12.5px;line-height:1.7;color:var(--ink-soft);text-align:justify}
+  .accept strong{color:var(--navy-900)}
+  .sigs{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:30px}
+  .sig .line{border-bottom:1.5px solid var(--navy-900);height:52px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}
+  .sig .line img{height:44px}
+  .sig .who{margin-top:9px;text-align:center}
+  .sig .who .role{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--emerald)}
+  .sig .who .org{font-size:11px;color:var(--muted);margin-top:2px}
+  .sig .blank{font-size:11px;color:var(--muted);text-align:center;margin-top:9px;font-family:'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+
+  .footer{margin-top:34px;border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;gap:16px;font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--muted);letter-spacing:.04em}
+  .footer strong{color:var(--navy-900)}
+
+  @page{size:A4;margin:0}
+  @media print{
+    html,body{background:#fff}
+    body{padding:0}
+    .draft-bar{display:none}
+    .page{box-shadow:none;margin:0;width:auto;min-height:auto}
+    .watermark{opacity:.05}
+  }
+  @media (max-width:760px){
+    body{padding:14px 8px 40px}
+    .page{width:100%;min-height:auto;padding:26px 18px 20px}
+    .letterhead{flex-wrap:wrap}
+    .lh-contact{text-align:left}
+    .sigs{grid-template-columns:1fr;gap:28px}
+    .candidate td.k{width:110px}
+    table.data td,table.data th{padding:8px 9px}
+  }
+</style>
+</head>
+<body>
+
+<!-- Screen-only draft toolbar (hidden in print) -->
+<div class="draft-bar">
+  <span class="tag">DRAFT v1</span>
+  <p><strong>RO Offer Letter — design template for review.</strong> Sample data hai. Fixed amounts current letter se liye hain, card/billing rates v5 PDF se — final numbers discussion ke baad lock honge.</p>
+  <button onclick="window.print()">Print / Save PDF</button>
+</div>
+
+<div class="page">
+  <img class="watermark" src="../public/img/logo_small.png" alt="" aria-hidden="true">
+
+  <!-- Letterhead -->
+  <div class="letterhead">
+    <img class="logo" src="../public/img/logo_small.png" alt="Humanity Foundation Logo">
+    <div class="lh-main">
+      <div class="lh-name">Humanity <em>Foundation</em></div>
+      <div class="lh-sub">A Registered Non-Government Organization (Trust)</div>
+      <div class="lh-meta">
+        <strong>Govt. Reg. No.:</strong> IV-190100489 &nbsp;|&nbsp; <strong>NGO Darpan ID:</strong> WB/2024/0469545<br>
+        Kendriyanagar, Keshabganj Chati, Purba Bardhaman, West Bengal — 713104
+      </div>
+    </div>
+    <div class="lh-contact">
+      <strong>+91 97355 63157</strong><br>
+      info@hforg.in<br>
+      www.hforg.in
+    </div>
+  </div>
+
+  <div class="meta-row">
+    <span class="ref">Ref: <b>HF/OL/2026-27/RO/0001</b></span>
+    <span>Date: <strong>18 December 2026</strong> &nbsp;|&nbsp; Place: <strong>Kolkata</strong></span>
+  </div>
+
+  <div class="doc-title">
+    <h1>Offer of Engagement</h1>
+    <div class="rule"></div>
+  </div>
+
+  <!-- Candidate block -->
+  <div class="candidate">
+    <table>
+      <tr>
+        <td class="k">Candidate</td>
+        <td class="val"><span class="name">Rahul Sharma</span> <span style="color:var(--muted);font-size:11px">(Sample — for template preview)</span></td>
+      </tr>
+      <tr>
+        <td class="k">Volunteer ID</td>
+        <td class="val"><strong>HFRO002026</strong> &nbsp;|&nbsp; Aadhar: <strong>XXXX XXXX 4821</strong></td>
+      </tr>
+      <tr>
+        <td class="k">Duty Station</td>
+        <td class="val">Samplegram Gram Panchayat, Sample Block,<br><strong>Purba Bardhaman District</strong>, West Bengal — 713104</td>
+      </tr>
+    </table>
+  </div>
+
+  <p class="greeting">Dear Rahul Sharma,</p>
+  <p class="body">
+    We are pleased to offer you the position of <span class="hl">Relationship Officer (RO)</span> with Humanity Foundation.
+    In this role you will serve the community at the above duty station, expand HF health membership, conduct surveys
+    and doctor appointments, and support health camps — working under the supervision of your Block Manager (BM).
+    This honorarium-based engagement will be <strong>effective from 01 January 2027</strong>, subject to verification
+    of the documents furnished by you.
+  </p>
+
+  <!-- 1. Appointment summary -->
+  <div class="sec-title"><span class="no">01</span><h2>Appointment Summary</h2><span class="gold-dot"></span></div>
+  <table class="data def">
+    <tr><td class="k">Designation</td><td><strong>Relationship Officer (RO)</strong></td></tr>
+    <tr><td class="k">Department</td><td>Field Operations — Health Membership &amp; Community Services</td></tr>
+    <tr><td class="k">Duty Station</td><td>Samplegram GP, Sample Block, Purba Bardhaman District</td></tr>
+    <tr><td class="k">Reporting To</td><td>Block Manager (BM) — concerned Block</td></tr>
+    <tr><td class="k">Engagement Type</td><td>Honorarium-based engagement (not regular employment)</td></tr>
+    <tr><td class="k">Effective Date</td><td><strong>01 January 2027</strong></td></tr>
+    <tr><td class="k">Working Days</td><td>26 working days per month (as per duty roster)</td></tr>
+  </table>
+
+  <!-- 2. Compensation -->
+  <div class="sec-title"><span class="no">02</span><h2>Compensation &amp; Incentive Structure</h2><span class="gold-dot"></span></div>
+  <table class="data">
+    <tr>
+      <th style="width:32%">Component</th>
+      <th style="width:24%">Basis</th>
+      <th>Rate</th>
+      <th>Monthly Target</th>
+      <th class="r">Indicative Amount</th>
+    </tr>
+    <tr>
+      <td><strong>Fixed Honorarium</strong></td>
+      <td>Monthly</td>
+      <td>—</td>
+      <td>—</td>
+      <td class="r amt">₹6,000</td>
+    </tr>
+    <tr>
+      <td><strong>Travel Allowance</strong></td>
+      <td>Monthly, duty-linked</td>
+      <td>—</td>
+      <td>—</td>
+      <td class="r amt">₹1,500</td>
+    </tr>
+    <tr>
+      <td><strong>Health Card Incentive</strong></td>
+      <td>Per verified card</td>
+      <td><strong>₹75 / card</strong></td>
+      <td>130 cards <span style="color:var(--muted)">(5/day × 26 days)</span></td>
+      <td class="r amt">₹9,750</td>
+    </tr>
+    <tr>
+      <td><strong>Medical Billing Commission</strong></td>
+      <td>% of verified collections (Medicine + Pathology + Hospital)</td>
+      <td><strong>4%</strong></td>
+      <td>₹2,50,000 billing</td>
+      <td class="r amt">₹10,000</td>
+    </tr>
+    <tr class="sub">
+      <td colspan="4">Subtotal — Fixed component</td>
+      <td class="r amt">₹7,500</td>
+    </tr>
+    <tr class="total">
+      <td colspan="4"><strong>Total indicative earning at 100% prescribed targets</strong></td>
+      <td class="r amt">₹27,250 / month</td>
+    </tr>
+  </table>
+  <p class="note">
+    <strong>Note:</strong> The figures above are indicative earnings at 100% of prescribed monthly targets.
+    Variable components (health card incentive and billing commission) are payable solely on verified performance
+    recorded in Foundation systems, and will be proportionately lower at lower achievement levels
+    (e.g., at 50% of card &amp; billing targets, the variable component would be approx. ₹9,875).
+    Honorarium is disbursed by the <strong>10th of the following month</strong>.
+  </p>
+
+  <!-- 3. Targets -->
+  <div class="sec-title"><span class="no">03</span><h2>Key Targets &amp; Responsibilities</h2><span class="gold-dot"></span></div>
+  <table class="data">
+    <tr>
+      <th style="width:44%">Key Responsibility</th>
+      <th>Daily Target</th>
+      <th>Monthly Target</th>
+    </tr>
+    <tr><td><strong>Health Membership Cards</strong> — enrolment &amp; renewal follow-up</td><td>5 cards</td><td><strong>130 cards</strong></td></tr>
+    <tr><td><strong>Doctor Appointments</strong> — generation &amp; follow-up</td><td>~8 appointments</td><td><strong>200 appointments</strong></td></tr>
+    <tr><td><strong>Community Surveys</strong> — household visits as assigned by BM</td><td>As assigned</td><td>Daily reporting mandatory</td></tr>
+    <tr><td><strong>Collections Deposit</strong> — fees &amp; bills collected in the field</td><td colspan="2">Deposit by end of every working day</td></tr>
+    <tr><td><strong>Camp &amp; Field Support</strong> — health camps, beneficiary mobilization</td><td colspan="2">As scheduled by BM / District office</td></tr>
+  </table>
+  <ul class="clean" style="margin-top:12px">
+    <li>Maintain accurate beneficiary records and submit <strong>daily reports</strong> to your Block Manager.</li>
+    <li>Behave courteously with members and beneficiaries; represent the Foundation with integrity at all times.</li>
+    <li>Carry your <strong>Volunteer ID card</strong> during duty hours and follow the duty roster.</li>
+  </ul>
+
+  <!-- 4. Terms -->
+  <div class="sec-title"><span class="no">04</span><h2>Terms &amp; Conditions of Engagement</h2><span class="gold-dot"></span></div>
+  <ol class="terms">
+    <li><strong>Nature of engagement:</strong> This is an honorarium-based engagement with a registered Trust. It does not create regular employment, and no claim to permanent absorption shall arise from this engagement.</li>
+    <li><strong>Verification:</strong> This offer is contingent upon verification of documents furnished by you. Any false information may lead to immediate termination.</li>
+    <li><strong>Payment:</strong> Honorarium, including incentives, is disbursed by the <strong>10th of the following month</strong> against verified performance recorded in Foundation systems.</li>
+    <li><strong>Performance-linked structure:</strong> The Foundation reserves the right to revise incentive rates or switch to a Payment-on-Performance (POP) structure prospectively by written notice.</li>
+    <li><strong>Daily reporting:</strong> Daily reporting is mandatory. A delay of 3 days attracts a deduction of ₹300; 5 days will invite a Show Cause notice; 10 days may lead to termination.</li>
+    <li><strong>Collections:</strong> All fees and bills collected in the field must be deposited daily. Retention of collected amounts is strictly prohibited and may invite disciplinary action and recovery.</li>
+    <li><strong>Minimum service for dues:</strong> A minimum of 40 days of service is required to claim any honorarium or dues upon separation.</li>
+    <li><strong>Notice &amp; termination:</strong> Either side may end this engagement with one month&rsquo;s notice. The Foundation may terminate immediately for misconduct, non-performance, or integrity issues.</li>
+    <li><strong>Conduct:</strong> Official ID card must be carried during duty hours. Offering of unauthorised external products or services is strictly prohibited.</li>
+    <li><strong>Confidentiality:</strong> Beneficiary and member information obtained during duty must be kept strictly confidential and used only for Foundation work.</li>
+    <li><strong>Attendance:</strong> Regular attendance on rostered working days is mandatory. No honorarium is payable for unapproved absence.</li>
+    <li><strong>Flexibility:</strong> Duty station and assignments within the Block/District may be reallocated as per organizational requirement.</li>
+  </ol>
+
+  <!-- Acceptance -->
+  <div class="accept">
+    <p>
+      <strong>Acceptance:</strong> I have read and understood the terms above. I accept this offer of engagement
+      as Relationship Officer with Humanity Foundation and agree to abide by the Foundation&rsquo;s rules,
+      reporting structure and code of conduct.
+    </p>
+  </div>
+
+  <div class="sigs">
+    <div class="sig">
+      <div class="line"></div>
+      <div class="blank">Signature of Candidate</div>
+      <div class="who">
+        <div class="role">Rahul Sharma (Sample)</div>
+        <div class="org">Date: ______________ &nbsp;|&nbsp; Place: ______________</div>
+      </div>
+    </div>
+    <div class="sig">
+      <div class="line"><img src="../public/img/signature_small.png" alt="Secretary Signature"></div>
+      <div class="who">
+        <div class="role">Secretary</div>
+        <div class="org">Humanity Foundation &nbsp;(with seal)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span><strong>HF</strong> · Offer of Engagement · RO</span>
+    <span>info@hforg.in &nbsp;|&nbsp; www.hforg.in &nbsp;|&nbsp; +91 97355 63157</span>
+    <span>Page 1 of 1</span>
+  </div>
+</div>
+
+</body>
+</html>
