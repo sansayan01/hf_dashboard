@@ -167,7 +167,8 @@
     body{padding:0}
     .draft-bar{display:none}
     .page{box-shadow:none;margin:0;width:auto;min-height:0;height:auto;background:none;overflow:visible}
-    .sheet{box-shadow:none;margin:0;width:210mm;height:297mm;min-height:297mm;overflow:hidden;page-break-after:always;break-after:page}
+    /* 296mm not 297mm: exact-page height + Chrome rounding otherwise spills each sheet onto a 2nd page */
+    .sheet{box-shadow:none;margin:0;width:210mm;height:296mm;min-height:0;overflow:hidden;page-break-after:always;break-after:page}
     .sheet:last-child{page-break-after:auto;break-after:auto}
     .candidate,.docs,.accept,.sigs,table.data,tr{break-inside:avoid;page-break-inside:avoid}
     .watermark{opacity:.05}
@@ -424,7 +425,7 @@
     </div>
     <div class="sig">
       <img class="seal" src="../public/img/secretary_stamp.png" alt="Secretary Seal — Humanity Foundation" aria-hidden="true">
-      <div class="line"><img src="../public/img/signature.png" alt="Signature of Sk Alamgir, Secretary"></div>
+      <div class="line"><img src="../public/img/signature_small.png" alt="Signature of Sk Alamgir, Secretary"></div>
       <div class="who">
         <div class="role">Sk Alamgir</div>
         <div class="org">Secretary, Humanity Foundation &nbsp;(with seal)</div>
