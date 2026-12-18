@@ -1,23 +1,19 @@
 ---
 import Icon from './Icon.astro';
-import { site } from '../data/site';
 
 /* Pages with their own primary form don't need the quick bar */
 const path = Astro.url.pathname;
 const hideBar = path.startsWith('/donate') || path.startsWith('/membership/apply');
 ---
 
-<!-- Sticky mobile action bar: Donate / Join / WhatsApp (hidden on larger screens) -->
+<!-- Sticky mobile action bar: Donate / Become a Member (hidden on larger screens) -->
 {!hideBar && (
 <nav class="mab" aria-label="Quick actions">
   <a href="/donate" class="mab-btn mab-btn--gold" data-donate-open>
     <Icon name="heart" size={18} /> Donate
   </a>
   <a href="/membership/apply" class="mab-btn mab-btn--navy">
-    <Icon name="card" size={18} /> Join · ₹200
-  </a>
-  <a href={site.whatsappChannel} class="mab-btn mab-btn--ghost" target="_blank" rel="noopener" aria-label="WhatsApp channel">
-    <Icon name="whatsapp" size={18} /> WhatsApp
+    <Icon name="card" size={18} /> Become a Member
   </a>
 </nav>
 )}
@@ -80,11 +76,6 @@ const hideBar = path.startsWith('/donate') || path.startsWith('/membership/apply
       color: #fff;
     }
 
-    .mab-btn--ghost {
-      border: 1.5px solid var(--line-strong);
-      color: var(--ink);
-      background: transparent;
-    }
   }
 
   @media (max-width: 360px) {
