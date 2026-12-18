@@ -1,6 +1,9 @@
 @php
     $is_pdf = $is_pdf ?? false;
 @endphp
+@if (!$is_pdf && $user->isRO())
+    @include('users.ro_joining_letter', ['user' => $user, 'hide_controls' => $hide_controls ?? false])
+@else
 <!DOCTYPE html>
 <html lang="en">
 
@@ -417,7 +420,7 @@
                 <div class="brand-name">Humanity Foundation</div>
                 <div class="brand-sub">Registered Non-Government Organization (NGO)</div>
                 <div class="brand-details">Reg No: IV-190100489 (Sec-60 & Rule 69)</div>
-                <div class="brand-details">Kendriyanagar, Keshabganj Chati, Burdwan, West Bengal - 713104</div>
+                <div class="brand-details">A2, 1st Floor, Shima Apartment, 1 K.N. Sen Road, Nagerbazar, Dumdum, Kolkata - 700028</div>
             </div>
         </div>
 
@@ -667,3 +670,4 @@
 </body>
 
 </html>
+@endif

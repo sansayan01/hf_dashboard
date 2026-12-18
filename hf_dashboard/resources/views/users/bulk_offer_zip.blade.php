@@ -110,7 +110,7 @@
     <!-- User Data Templates -->
     @foreach($users as $user)
         <template id="user-{{ $user->id }}">
-            @include('users.joining_letter', ['user' => $user])
+            @include('users.joining_letter', ['user' => $user, 'hide_controls' => true])
         </template>
     @endforeach
 
@@ -151,17 +151,12 @@
                 await new Promise(r => setTimeout(r, 100));
 
                 try {
-                    // 2. Capture to Canvas
+                    // 2. Capture to Canvas (RO template has 2 full A4 sheets; legacy templates have .letter-page)
+                    const roSheets = renderTarget.querySelectorAll('.ro-offer .sheet');
                     const letterPage = renderTarget.querySelector('.letter-page');
-                    if (!letterPage) throw new Error("Template logic error");
+                    if (!letterPage && !roSheets.length) throw new Error("Template logic error");
 
-                    const canvas = await html2canvas(letterPage, {
-                        scale: 2,
-                        useCORS: true,
-                        backgroundColor: "#ffffff",
-                        windowWidth: 794, // A4 width at 96 DPI
-                        logging: false
-                    });
+                    if (document.fonts && document.fonts.ready) { await document.fonts.ready; }
 
                     // 3. Generate PDF
                     const pdf = new jsPDF({
@@ -170,8 +165,34 @@
                         format: 'a4'
                     });
 
-                    const imgData = canvas.toDataURL('image/jpeg', 0.95);
-                    pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+                    if (roSheets.length) {
+                        for (let i = 0; i < roSheets.length; i++) {
+                            const canvas = await html2canvas(roSheets[i], {
+                                scale: 2,
+                                useCORS: true,
+                                backgroundColor: "#ffffff",
+                                logging: false,
+                                windowWidth: 900,
+                                windowHeight: 1200,
+                                scrollX: 0,
+                                scrollY: 0
+                            });
+                            const imgData = canvas.toDataURL('image/jpeg', 0.95);
+                            if (i > 0) pdf.addPage('a4', 'portrait');
+                            pdf.addImage(imgData, 'JPEG', 0, 0, 210, 296, undefined, 'FAST');
+                        }
+                    } else {
+                        const canvas = await html2canvas(letterPage, {
+                            scale: 2,
+                            useCORS: true,
+                            backgroundColor: "#ffffff",
+                            windowWidth: 794, // A4 width at 96 DPI
+                            logging: false
+                        });
+
+                        const imgData = canvas.toDataURL('image/jpeg', 0.95);
+                        pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+                    }
 
                     // 4. Add to ZIP
                     const fullName = user.profile?.full_name || 'User';

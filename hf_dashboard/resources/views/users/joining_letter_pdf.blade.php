@@ -1,3 +1,6 @@
+@if ($user->isRO())
+    @include('users.ro_joining_letter_pdf', ['user' => $user, 'is_pdf' => true])
+@else
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -31,7 +34,7 @@
                 <div style="font-size:23px; font-weight:bold; color:#008037; letter-spacing:-0.5px;">Humanity Foundation</div>
                 <div style="font-size:11.5px; font-weight:bold; color:#1e293b; margin-top:4px;">Registered Non-Government Organization (NGO)</div>
                 <div style="font-size:10px; color:#64748b; margin-top:3px;">Reg No: IV-190100489 (Sec-60 &amp; Rule 69)</div>
-                <div style="font-size:10px; color:#64748b;">Kendriyanagar, Keshabganj Chati, Burdwan, West Bengal - 713104</div>
+                <div style="font-size:10px; color:#64748b;">A2, 1st Floor, Shima Apartment, 1 K.N. Sen Road, Nagerbazar, Dumdum, Kolkata - 700028</div>
             </td>
         </tr>
     </table>
@@ -224,3 +227,4 @@
 </div>
 </body>
 </html>
+@endif

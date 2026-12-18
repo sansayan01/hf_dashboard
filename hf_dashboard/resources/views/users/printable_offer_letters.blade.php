@@ -63,7 +63,7 @@
 
     @foreach($users as $user)
         <div class="letter-container">
-            @include('users.joining_letter', ['user' => $user])
+            @include('users.joining_letter', ['user' => $user, 'hide_controls' => true])
         </div>
     @endforeach
 
