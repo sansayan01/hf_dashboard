@@ -7,10 +7,11 @@ export interface TeamMember {
 }
 
 export const team: TeamMember[] = [
-  { name: 'Raju Das', role: 'President', image: '/images/team-raju.webp', monogram: 'RD' },
-  { name: 'Habib Sekh', role: 'Vice President', image: '/images/team-habib.webp', monogram: 'HS' },
+  { name: 'Umakanta Jana', role: 'President', image: '/images/team-umakanta.webp', monogram: 'UJ' },
+  { name: 'Suman Adhikary', role: 'Vice President', image: '/images/team-suman.webp', monogram: 'SA' },
   { name: 'Sk Alamgir', role: 'Secretary', image: '/images/team-alamgir.webp', monogram: 'SA' },
-  { name: 'Paritosh Mondal', role: 'Assistant Secretary', image: '/images/team-paritosh.webp', monogram: 'PM' },
-  { name: 'Nasrin Begam', role: 'Treasurer', monogram: 'NB' },
-  { name: 'Malay Roy', role: 'Assistant Treasurer', image: '/images/team-malay.webp', monogram: 'MR' },
+  { name: 'Anita Kayal', role: 'General Secretary', image: '/images/team-anita.webp', monogram: 'AK' },
+  { name: 'Suban Kujur', role: 'Member Secretary', image: '/images/team-suban.webp', monogram: 'SJ' },
+  { name: 'Sayan Mondal', role: 'Joint Secretary', image: undefined, monogram: 'SM' },
+  { name: 'Samrat Adhikary', role: 'Treasurer', image: '/images/team-samrat.webp', monogram: 'SR' },
 ];
