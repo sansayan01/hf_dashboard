@@ -161,14 +161,14 @@
   .footer strong{color:var(--gold-400)}
   .footer .mid{color:rgba(255,255,255,.85)}
 
-  @page{size:A4;margin:10mm}
+  @page{size:A4;margin:0}
   @media print{
     html,body{background:#fff}
     body{padding:0}
     .draft-bar{display:none}
     .page{box-shadow:none;margin:0;width:auto;min-height:0;height:auto;background:none;overflow:visible}
     /* 296mm not 297mm: exact-page height + Chrome rounding otherwise spills each sheet onto a 2nd page */
-    .sheet{box-shadow:none;margin:0 auto;width:184mm;height:268mm;min-height:0;overflow:hidden;page-break-after:always;break-after:page}
+    .sheet{box-shadow:none;margin:0;width:210mm;height:296mm;min-height:0;overflow:hidden;page-break-after:always;break-after:page}
     .sheet:last-child{page-break-after:auto;break-after:auto}
     .candidate,.docs,.accept,.sigs,table.data,tr{break-inside:avoid;page-break-inside:avoid}
     .watermark{opacity:.05}
@@ -194,7 +194,7 @@
 
 <!-- Screen-only draft toolbar (hidden in print) -->
 <div class="draft-bar">
-  <span class="tag">DRAFT v9</span>
+  <span class="tag">DRAFT v10</span>
   <p><strong>RO Offer Letter — design template for review.</strong> Sample data hai. Isme <strong>koi fixed honorarium ya TA nahi hai</strong> — sirf performance-based card + billing rates (v5) hain. Final numbers discussion ke baad lock honge.</p>
   <button onclick="window.print()">Print / Save PDF</button>
 </div>
