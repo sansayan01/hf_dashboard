@@ -32,7 +32,7 @@
   .page{width:184mm;margin:0 auto}
   .sheet{position:relative;display:flex;flex-direction:column;width:184mm;min-height:268mm;margin:0 auto 26px;background:linear-gradient(180deg,#ffffff 0%,#fffdf7 55%,#ffffff 100%);padding:7mm 8mm 6mm;box-shadow:0 30px 70px -30px rgba(28,36,52,.5);overflow:hidden}
   .sheet::before{content:'';position:absolute;top:0;left:0;right:0;height:8px;background:linear-gradient(90deg,var(--navy-950) 0%,var(--navy-700) 38%,var(--gold-500) 72%,var(--emerald) 100%)}
-  .sheet::after{content:'';position:absolute;inset:6mm;border:1px solid rgba(10,15,36,.09);outline:1px solid rgba(224,165,46,.38);outline-offset:-4px;border-radius:6px;pointer-events:none}
+  /* outer page frame removed */
   .cont-head{display:flex;justify-content:space-between;gap:14px;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:11px;margin-bottom:2px}
   .cont-head strong{color:var(--navy-900)}
   .cont-note{margin-top:auto;padding-top:8px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -194,7 +194,7 @@
 
 <!-- Screen-only draft toolbar (hidden in print) -->
 <div class="draft-bar">
-  <span class="tag">DRAFT v8</span>
+  <span class="tag">DRAFT v9</span>
   <p><strong>RO Offer Letter — design template for review.</strong> Sample data hai. Isme <strong>koi fixed honorarium ya TA nahi hai</strong> — sirf performance-based card + billing rates (v5) hain. Final numbers discussion ke baad lock honge.</p>
   <button onclick="window.print()">Print / Save PDF</button>
 </div>
