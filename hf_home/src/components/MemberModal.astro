@@ -1,0 +1,911 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+
+const bloodGroups = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
+const healthIssues = ['Gas', 'Sugar', 'Pressure', 'Thyroid', 'Uric Acid', 'Skin/Hair', 'Heart', 'Eye', 'ENT', 'Dental'];
+---
+
+<!-- Become a Member popup: same form + Razorpay flow as /membership/apply -->
+<div class="mm-overlay" id="mm-overlay" aria-hidden="true">
+  <div class="mm-scrim" data-mm-close></div>
+  <div class="mm-card" role="dialog" aria-modal="true" aria-labelledby="mm-title">
+    <button type="button" class="mm-close" id="mm-close" aria-label="Close membership form">
+      <Icon name="close" size={18} />
+    </button>
+
+    <div id="mm-form-wrap">
+      <span class="eyebrow eyebrow--light">Health Membership · ₹200/year</span>
+      <h3 id="mm-title">Become a <em>member.</em></h3>
+      <p class="mm-lead">Fill the form, pay the one-time ₹200 fee securely via Razorpay — your HF Membership Card (PDF) + receipt arrive instantly on email. Valid 1 year.</p>
+
+          <form id="mm-form" class="ma-form" novalidate>
+            <div class="ma-row">
+              <label class="ma-field">
+                <span>Full name *</span>
+                <input id="mm-name" type="text" autocomplete="name" placeholder="As on Aadhar card" required />
+              </label>
+              <label class="ma-field">
+                <span>Father / husband / guardian name *</span>
+                <input id="mm-relative" type="text" autocomplete="off" placeholder="Relative name" required />
+              </label>
+            </div>
+
+            <div class="ma-row">
+              <label class="ma-field">
+                <span>Age *</span>
+                <input id="mm-age" type="number" min="1" max="120" step="1" inputmode="numeric" placeholder="Years" required />
+              </label>
+              <label class="ma-field">
+                <span>Gender *</span>
+                <select id="mm-gender" required>
+                  <option value="">Select Gender</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                  <option value="other">Other</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="ma-row">
+              <label class="ma-field">
+                <span>Mobile number *</span>
+                <input id="mm-phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="10" placeholder="10-digit mobile" required />
+              </label>
+              <label class="ma-field">
+                <span>Email (for your card) *</span>
+                <input id="mm-email" type="email" autocomplete="email" placeholder="you@example.com" required />
+              </label>
+            </div>
+
+            <div class="ma-row">
+              <label class="ma-field">
+                <span>District *</span>
+                <select id="mm-district" required>
+                  <option value="">Select District</option>
+                </select>
+              </label>
+              <label class="ma-field">
+                <span>Block *</span>
+                <select id="mm-block" disabled required>
+                  <option value="">Select Block</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="ma-row">
+              <label class="ma-field">
+                <span>GP *</span>
+                <select id="mm-gp" disabled required>
+                  <option value="">Select GP</option>
+                </select>
+              </label>
+              <label class="ma-field">
+                <span>PIN code *</span>
+                <input id="mm-pin" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit PIN" autocomplete="postal-code" required />
+              </label>
+            </div>
+
+            <div class="ma-row">
+              <label class="ma-field">
+                <span>Blood Group</span>
+                <select id="mm-blood">
+                  <option value="">Select Blood Group</option>
+                  {bloodGroups.map((g) => <option value={g}>{g}</option>)}
+                </select>
+              </label>
+              <label class="ma-field">
+                <span>Insurance Requirement</span>
+                <select id="mm-insurance">
+                  <option value="No" selected>No</option>
+                  <option value="Yes">Yes</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="ma-field">
+              <span>Full address *</span>
+              <textarea id="mm-address" rows="2" placeholder="House / village, post office, police station…" autocomplete="street-address" required></textarea>
+            </label>
+
+            <div class="ma-row">
+              <label class="ma-field">
+                <span>Aadhar number *</span>
+                <input id="mm-aadhar" type="text" inputmode="numeric" maxlength="14" placeholder="12-digit Aadhar" required />
+              </label>
+              <label class="ma-field">
+                <span>PAN number <em>(optional)</em></span>
+                <input id="mm-pan" type="text" maxlength="10" placeholder="ABCDE1234F" />
+              </label>
+            </div>
+
+            <div class="ma-field">
+              <span>Health Issues (Category) <em>(optional)</em></span>
+              <div class="ma-checks">
+                {healthIssues.map((issue) => (
+                  <label class="ma-check">
+                    <input type="checkbox" class="mm-health-check" value={issue} />
+                    {issue}
+                  </label>
+                ))}
+                <label class="ma-check">
+                  <input type="checkbox" id="mm-health-other-check" value="Any other" />
+                  Any other
+                </label>
+              </div>
+            </div>
+
+            <div class="ma-field" id="mm-health-other-wrap" hidden>
+              <span>Specify Other Health Issue</span>
+              <textarea id="mm-health-other" rows="2" placeholder="Describe the health issue…"></textarea>
+            </div>
+
+            <label class="ma-field">
+              <span>Past Diseases <em>(optional)</em></span>
+              <textarea id="mm-health" rows="2" placeholder="Any past illness, surgery or regular medicine we should know about…"></textarea>
+            </label>
+
+            <div class="fee-summary" aria-label="Fee summary">
+              <span>Membership fee (1 year)</span>
+              <strong>₹200</strong>
+            </div>
+
+            <button type="submit" id="mm-pay" class="btn btn-gold ma-pay">
+              <Icon name="card" size={17} /> Pay ₹200 &amp; Become a Member
+            </button>
+            <p id="mm-status" class="ma-status" role="status" aria-live="polite"></p>
+            <p class="ma-note"><Icon name="shield" size={14} /> Secure Razorpay payment · Non-transferable · Valid 1 year, renewable annually</p>
+          </form>
+    </div>
+
+        <div id="mm-success" hidden>
+          <span class="ma-badge"><Icon name="check" size={26} /></span>
+          <span class="eyebrow eyebrow--light">Membership Active</span>
+          <h3>Welcome, <em id="mm-done-name">Member</em>!</h3>
+          <p class="ma-lead">
+            Your HF Health Membership is now active. Your membership card (PDF) and payment receipt
+            have been emailed to <strong id="mm-done-email">your email</strong>.
+          </p>
+          <div class="ma-id-box">
+            <span class="ma-id-label">Your Membership ID</span>
+            <span class="ma-id-value" id="mm-done-id">HFPM000001</span>
+          </div>
+          <p class="ma-lead">Please print your card and carry it to affiliated centres to avail your benefits. Valid for 1 year from today.</p>
+          <div class="ma-actions">
+            <a href="/membership" class="btn btn-gold">View Membership Benefits</a>
+            <a href={`tel:${site.phoneLinks[0]}`} class="btn btn-ghost"><Icon name="phone" size={16} /> {site.phones[0]}</a>
+          </div>
+        </div>
+  </div>
+</div>
+
+<script>
+  const MEMBERSHIP_API = 'https://dashboard.hforg.in/api/membership';
+
+  const form = document.getElementById('mm-form') as HTMLFormElement | null;
+  const formWrap = document.getElementById('mm-form-wrap');
+  const successEl = document.getElementById('mm-success');
+  const payBtn = document.getElementById('mm-pay') as HTMLButtonElement | null;
+  const statusEl = document.getElementById('mm-status');
+
+  function val(id: string) {
+    const el = document.getElementById(id) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null;
+    return el ? el.value.trim() : '';
+  }
+
+  function setStatus(text: string, kind: string) {
+    if (!statusEl) return;
+    statusEl.textContent = text;
+    statusEl.className = 'ma-status' + (kind ? ' is-' + kind : '');
+  }
+
+  function firstError(body: Record<string, unknown>): string {
+    const errors = body.errors as Record<string, string[]> | undefined;
+    if (errors) {
+      for (const key of Object.keys(errors)) {
+        if (errors[key] && errors[key][0]) return errors[key][0];
+      }
+    }
+    return String(body.message || 'Something went wrong. Please try again.');
+  }
+
+  function loadRazorpayCheckout() {
+    return new Promise((resolve, reject) => {
+      const win = window as unknown as Record<string, unknown>;
+      if (win.Razorpay) {
+        resolve(true);
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.onload = () => resolve(true);
+      script.onerror = () => reject(new Error('Payment gateway could not be loaded. Please check your connection and try again.'));
+      document.body.appendChild(script);
+    });
+  }
+
+  // --- Auto-formatting (same behaviour as the dashboard registration form) ---
+  function titleCaseWords(value: string) {
+    return value.split(' ').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+  }
+
+  function formatPAN(value: string) {
+    const cleaned = value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    let result = '';
+    for (let i = 0; i < cleaned.length && i < 10; i++) {
+      if (i < 5) { if (/[A-Z]/.test(cleaned[i])) result += cleaned[i]; }
+      else if (i < 9) { if (/[0-9]/.test(cleaned[i])) result += cleaned[i]; }
+      else if (/[A-Z]/.test(cleaned[i])) result += cleaned[i];
+    }
+    return result;
+  }
+
+  function onInputFormat(id: string, format: (value: string) => string) {
+    const el = document.getElementById(id) as HTMLInputElement | HTMLTextAreaElement | null;
+    el?.addEventListener('input', () => { el.value = format(el.value); });
+  }
+
+  onInputFormat('mm-name', titleCaseWords);
+  onInputFormat('mm-relative', titleCaseWords);
+  onInputFormat('mm-address', titleCaseWords);
+  onInputFormat('mm-health', titleCaseWords);
+  onInputFormat('mm-health-other', titleCaseWords);
+  onInputFormat('mm-phone', (v) => v.replace(/[^0-9]/g, '').slice(0, 10));
+  onInputFormat('mm-pin', (v) => v.replace(/[^0-9]/g, '').slice(0, 6));
+  onInputFormat('mm-age', (v) => v.replace(/[^0-9]/g, '').slice(0, 3));
+  onInputFormat('mm-aadhar', (v) => v.replace(/[^0-9]/g, '').slice(0, 12).replace(/(\d{4})(?=\d)/g, '$1 '));
+  onInputFormat('mm-pan', formatPAN);
+  onInputFormat('mm-email', (v) => v.toLowerCase());
+
+  // --- District -> Block -> GP cascading selects (dashboard locations data) ---
+  type LocationData = Record<string, Record<string, string[]>>;
+
+  function loadLocations() {
+    return new Promise<LocationData | null>((resolve) => {
+      const win = window as unknown as Record<string, unknown>;
+      if (win.locationData) { resolve(win.locationData as LocationData); return; }
+      const script = document.createElement('script');
+      script.src = '/js/locations.js';
+      script.onload = () => resolve(((window as unknown as Record<string, unknown>).locationData as LocationData | undefined) || null);
+      script.onerror = () => resolve(null);
+      document.body.appendChild(script);
+    });
+  }
+
+  const districtSelect = document.getElementById('mm-district') as HTMLSelectElement | null;
+  const blockSelect = document.getElementById('mm-block') as HTMLSelectElement | null;
+  const gpSelect = document.getElementById('mm-gp') as HTMLSelectElement | null;
+
+  function fillSelect(select: HTMLSelectElement, items: string[], placeholder: string) {
+    select.innerHTML = '';
+    const ph = document.createElement('option');
+    ph.value = '';
+    ph.textContent = placeholder;
+    select.appendChild(ph);
+    items.forEach((item) => {
+      const opt = document.createElement('option');
+      opt.value = item;
+      opt.textContent = item;
+      select.appendChild(opt);
+    });
+  }
+
+  async function initLocations() {
+    const data = await loadLocations();
+    const wb = data?.['West Bengal'];
+    if (!wb || !districtSelect || !blockSelect || !gpSelect) return;
+    fillSelect(districtSelect, Object.keys(wb).sort(), 'Select District');
+    districtSelect.addEventListener('change', () => {
+      const district = districtSelect.value;
+      fillSelect(blockSelect, [], 'Select Block');
+      fillSelect(gpSelect, [], 'Select GP');
+      gpSelect.disabled = true;
+      if (district && wb[district]) {
+        blockSelect.disabled = false;
+        fillSelect(blockSelect, Object.keys(wb[district]).sort(), 'Select Block');
+      } else {
+        blockSelect.disabled = true;
+      }
+    });
+    blockSelect.addEventListener('change', () => {
+      const district = districtSelect.value;
+      const block = blockSelect.value;
+      fillSelect(gpSelect, [], 'Select GP');
+      if (district && block && wb[district]?.[block]) {
+        gpSelect.disabled = false;
+        fillSelect(gpSelect, [...wb[district][block]].sort(), 'Select GP');
+      } else {
+        gpSelect.disabled = true;
+      }
+    });
+  }
+  void initLocations();
+
+  // Health "Any other" toggle
+  const healthOtherCheck = document.getElementById('mm-health-other-check') as HTMLInputElement | null;
+  const healthOtherWrap = document.getElementById('mm-health-other-wrap');
+  healthOtherCheck?.addEventListener('change', () => {
+    if (healthOtherWrap) healthOtherWrap.hidden = !healthOtherCheck.checked;
+  });
+
+  if (form) {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      setStatus('', '');
+
+      const healthChecked = Array.from(document.querySelectorAll<HTMLInputElement>('.mm-health-check'))
+        .filter((c) => c.checked)
+        .map((c) => c.value);
+      const healthParts = [...healthChecked];
+      if (healthOtherCheck?.checked) {
+        const otherText = val('mm-health-other');
+        if (otherText) healthParts.push(otherText);
+      }
+
+      const data = {
+        full_name: val('mm-name'),
+        relative_name: val('mm-relative'),
+        age: val('mm-age'),
+        gender: val('mm-gender'),
+        phone_number: val('mm-phone').replace(/\s+/g, ''),
+        email: val('mm-email'),
+        address: val('mm-address'),
+        pin: val('mm-pin').replace(/\s+/g, ''),
+        aadhar_number: val('mm-aadhar').replace(/[\s-]+/g, ''),
+        pan_number: val('mm-pan').replace(/\s+/g, '').toUpperCase() || null,
+        blood_group: val('mm-blood') || null,
+        district: val('mm-district'),
+        block: val('mm-block'),
+        gp: val('mm-gp'),
+        insurance_loan_req: val('mm-insurance') || 'No',
+        health_issues: healthParts.length ? healthParts.join(', ') : null,
+        past_diseases: val('mm-health') || null,
+      };
+
+      // Client-side checks (server re-validates everything).
+      if (!data.full_name) return setStatus('Please enter your full name.', 'err'), void document.getElementById('mm-name')?.focus();
+      if (!data.relative_name) return setStatus('Please enter father / husband / guardian name.', 'err'), void document.getElementById('mm-relative')?.focus();
+      const ageNum = parseInt(data.age, 10);
+      if (!ageNum || ageNum < 1 || ageNum > 120) return setStatus('Please enter a valid age (1–120).', 'err'), void document.getElementById('mm-age')?.focus();
+      if (!data.gender) return setStatus('Please select your gender.', 'err'), void document.getElementById('mm-gender')?.focus();
+      if (!/^[0-9]{10}$/.test(data.phone_number)) return setStatus('Please enter a valid 10-digit mobile number.', 'err'), void document.getElementById('mm-phone')?.focus();
+      if (!/^\S+@\S+\.\S+$/.test(data.email)) return setStatus('Please enter a valid email — your membership card will be sent there.', 'err'), void document.getElementById('mm-email')?.focus();
+      if (!data.district) return setStatus('Please select your district.', 'err'), void document.getElementById('mm-district')?.focus();
+      if (!data.block) return setStatus('Please select your block.', 'err'), void document.getElementById('mm-block')?.focus();
+      if (!data.gp) return setStatus('Please select your GP.', 'err'), void document.getElementById('mm-gp')?.focus();
+      if (!/^[0-9]{6}$/.test(data.pin)) return setStatus('Please enter a valid 6-digit PIN code.', 'err'), void document.getElementById('mm-pin')?.focus();
+      if (!data.address) return setStatus('Please enter your full address.', 'err'), void document.getElementById('mm-address')?.focus();
+      if (!/^[0-9]{12}$/.test(data.aadhar_number)) return setStatus('Please enter your 12-digit Aadhar number.', 'err'), void document.getElementById('mm-aadhar')?.focus();
+      if (data.pan_number && !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(data.pan_number)) return setStatus('PAN format should look like ABCDE1234F, or leave it blank.', 'err'), void document.getElementById('mm-pan')?.focus();
+
+      if (payBtn) {
+        payBtn.disabled = true;
+        payBtn.textContent = 'Opening secure payment…';
+      }
+      setStatus('Opening secure payment…', '');
+
+      try {
+        const orderRes = await fetch(MEMBERSHIP_API + '/order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ ...data, age: ageNum }),
+        });
+        const order = await orderRes.json().catch(() => ({} as Record<string, unknown>));
+        if (!orderRes.ok) {
+          throw new Error(firstError(order));
+        }
+
+        await loadRazorpayCheckout();
+        const RazorpayCtor = (window as unknown as Record<string, new (options: unknown) => {
+          open: () => void;
+          on: (event: string, handler: () => void) => void;
+        }>).Razorpay;
+
+        const verified = await new Promise<Record<string, unknown>>((resolve, reject) => {
+          const rzp = new RazorpayCtor({
+            key: order.key_id,
+            order_id: order.order_id,
+            amount: order.amount,
+            currency: order.currency || 'INR',
+            name: 'Humanity Foundation',
+            description: 'HF Health Membership (1 year)',
+            prefill: { name: data.full_name, email: data.email, contact: data.phone_number },
+            theme: { color: '#0a0f24' },
+            handler: async (resp: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
+              try {
+                const verifyRes = await fetch(MEMBERSHIP_API + '/verify', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                  body: JSON.stringify({
+                    razorpay_order_id: resp.razorpay_order_id,
+                    razorpay_payment_id: resp.razorpay_payment_id,
+                    razorpay_signature: resp.razorpay_signature,
+                  }),
+                });
+                const body = await verifyRes.json().catch(() => ({} as Record<string, unknown>));
+                if (!verifyRes.ok) {
+                  throw new Error(firstError(body));
+                }
+                resolve(body);
+              } catch (err) {
+                reject(err instanceof Error ? err : new Error('Payment verification failed.'));
+              }
+            },
+            modal: {
+              ondismiss: () => reject(new Error('Payment cancelled. You have not been charged — you can try again.')),
+            },
+          });
+          rzp.on('payment.failed', () => reject(new Error('Payment failed. Please try again or call our office.')));
+          rzp.open();
+        });
+
+        const doneName = document.getElementById('mm-done-name');
+        const doneId = document.getElementById('mm-done-id');
+        const doneEmail = document.getElementById('mm-done-email');
+        if (doneName) doneName.textContent = String(verified.name || data.full_name.split(' ')[0]);
+        if (doneId) doneId.textContent = String(verified.membership_id || '');
+        if (doneEmail) doneEmail.textContent = data.email;
+        if (formWrap) formWrap.hidden = true;
+        if (successEl) {
+          successEl.hidden = false;
+          successEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      } catch (err) {
+        setStatus(err instanceof Error ? err.message : 'Something went wrong. Please try again or call our office.', 'err');
+      } finally {
+        if (payBtn) {
+          payBtn.disabled = false;
+          payBtn.innerHTML = 'Pay ₹200 & Become a Member';
+        }
+      }
+    });
+  }
+</script>
+
+<script>
+const mmOverlay = document.getElementById('mm-overlay');
+const mmCloseBtn = document.getElementById('mm-close');
+let mmPrevOverflow = '';
+
+function mmLockScroll() {
+  mmPrevOverflow = document.documentElement.style.overflow;
+  document.documentElement.style.overflow = 'hidden';
+  document.body.style.overflow = 'hidden';
+}
+
+function mmUnlockScroll() {
+  document.documentElement.style.overflow = mmPrevOverflow;
+  document.body.style.overflow = '';
+}
+
+function openMemberModal() {
+  if (!mmOverlay || mmOverlay.classList.contains('is-open')) return;
+  const dm = document.getElementById('dm-overlay');
+  if (dm && dm.classList.contains('is-open')) {
+    dm.classList.remove('is-open');
+    dm.setAttribute('aria-hidden', 'true');
+  }
+  mmOverlay.classList.add('is-open');
+  mmOverlay.setAttribute('aria-hidden', 'false');
+  mmLockScroll();
+  const first = document.getElementById('mm-name');
+  window.setTimeout(() => { first && first.focus({ preventScroll: true }); }, 350);
+}
+
+function closeMemberModal() {
+  if (!mmOverlay || !mmOverlay.classList.contains('is-open')) return;
+  mmOverlay.classList.remove('is-open');
+  mmOverlay.setAttribute('aria-hidden', 'true');
+  mmUnlockScroll();
+}
+
+mmCloseBtn && mmCloseBtn.addEventListener('click', closeMemberModal);
+mmOverlay && mmOverlay.addEventListener('click', (e) => {
+  const t = e.target as HTMLElement;
+  if (t.closest && t.closest('[data-mm-close]')) closeMemberModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeMemberModal();
+});
+document.addEventListener('click', (e) => {
+  const t = e.target as HTMLElement;
+  const trigger = t.closest && t.closest('[data-member-open], a[href="/membership/apply"]');
+  if (trigger) {
+    e.preventDefault();
+    openMemberModal();
+  }
+});
+
+// Expose for inline handlers if ever needed
+(window as unknown as Record<string, unknown>).__openMemberModal = openMemberModal;
+</script>
+
+<style>
+
+  .mm-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.3s var(--ease), visibility 0.3s;
+  }
+
+  .mm-overlay.is-open {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .mm-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(4, 6, 18, 0.68);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .mm-card {
+    position: relative;
+    width: min(560px, 100%);
+    max-height: calc(100svh - 32px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 26px;
+    padding: 30px 28px 24px;
+    color: rgba(255, 255, 255, 0.8);
+    background:
+      radial-gradient(440px 260px at 100% 0%, rgba(47, 75, 208, 0.45), transparent 60%),
+      radial-gradient(360px 220px at 0% 100%, rgba(14, 138, 104, 0.4), transparent 60%),
+      linear-gradient(155deg, var(--navy-950), var(--navy-800));
+    box-shadow: var(--shadow-lg);
+    transform: translateY(16px) scale(0.98);
+    transition: transform 0.35s var(--ease);
+  }
+
+  .mm-overlay.is-open .mm-card {
+    transform: none;
+  }
+
+  .mm-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.85);
+    cursor: pointer;
+    transition: all 0.25s var(--ease);
+    z-index: 2;
+  }
+
+  .mm-close:hover {
+    background: rgba(255, 255, 255, 0.14);
+    transform: rotate(90deg);
+  }
+
+  .mm-card h3 {
+    margin-top: 12px;
+    padding-right: 44px;
+    color: #fff;
+    font-size: 1.9rem;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+  }
+
+  .mm-card h3 em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    color: var(--gold-400);
+    font-size: 1.07em;
+    line-height: 0.9;
+  }
+
+  .mm-lead {
+    margin-top: 10px;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.66);
+  }
+
+  .mm-lead strong {
+    color: var(--gold-400);
+  }
+
+  @media (max-width: 640px) {
+    .mm-overlay {
+      padding: 0;
+      place-items: end center;
+    }
+
+    .mm-card {
+      width: 100%;
+      max-height: 92svh;
+      border-radius: 26px 26px 0 0;
+      padding: 24px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .mm-card h3 {
+      font-size: 1.6rem;
+    }
+  }
+
+  /* Phone layout for the shared membership form fields */
+  @media (max-width: 560px) {
+    .ma-row {
+      grid-template-columns: 1fr;
+    }
+
+    .ma-checks {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* Membership form fields (shared look with /membership/apply) */
+  .ma-form {
+    display: grid;
+    gap: 12px;
+    margin-top: 22px;
+  }
+
+  .ma-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .ma-field {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .ma-field > span {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  .ma-field > span em {
+    font-style: normal;
+    text-transform: none;
+    letter-spacing: 0.02em;
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  .ma-field input,
+  .ma-field select,
+  .ma-field textarea {
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    font-size: 0.92rem;
+    font-family: var(--font-body);
+    outline: none;
+    transition: border-color 0.25s, background 0.25s;
+    resize: vertical;
+  }
+
+  .ma-field select {
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+  }
+
+  .ma-field select option {
+    color: #0b1226;
+    background: #fff;
+  }
+
+  .ma-field input:focus,
+  .ma-field select:focus,
+  .ma-field textarea:focus {
+    border-color: rgba(240, 190, 88, 0.7);
+    background: rgba(255, 255, 255, 0.09);
+  }
+
+  .ma-field input::placeholder,
+  .ma-field textarea::placeholder {
+    color: rgba(255, 255, 255, 0.35);
+  }
+
+  .ma-field select:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  #mm-health-other-wrap[hidden] {
+    display: none;
+  }
+
+  /* Health-issue category checkboxes */
+  .ma-checks {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .ma-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.88rem;
+    font-family: var(--font-body);
+    cursor: pointer;
+    transition: border-color 0.25s, background 0.25s;
+  }
+
+  .ma-check:hover {
+    border-color: rgba(240, 190, 88, 0.55);
+  }
+
+  .ma-check:has(input:checked) {
+    border-color: rgba(240, 190, 88, 0.8);
+    background: rgba(224, 165, 46, 0.14);
+  }
+
+  .ma-check input {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    accent-color: var(--gold-500);
+    cursor: pointer;
+  }
+
+  .fee-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 16px;
+    border-radius: 14px;
+    border: 1px dashed rgba(240, 190, 88, 0.45);
+    background: rgba(224, 165, 46, 0.08);
+    font-size: 0.92rem;
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .fee-summary strong {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    color: var(--gold-400);
+  }
+
+  .ma-pay {
+    justify-content: center;
+    width: 100%;
+    margin-top: 2px;
+  }
+
+  .ma-pay:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+
+  .ma-status {
+    min-height: 1.2em;
+    font-size: 0.86rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .ma-status.is-err {
+    color: #fda4a4;
+  }
+
+  .ma-note {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.45);
+  }
+
+  .ma-note :global(.icon) {
+    color: var(--gold-400);
+    flex-shrink: 0;
+  }
+
+  /* Success */
+  #mm-success {
+    text-align: center;
+    padding: 12px 0 4px;
+  }
+
+  .ma-badge {
+    width: 64px;
+    height: 64px;
+    margin: 8px auto 14px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--gold-500);
+    color: var(--navy-950);
+    box-shadow: 0 18px 36px -12px rgba(224, 165, 46, 0.7);
+  }
+
+  #mm-success h3 {
+    margin-top: 10px;
+    color: #fff;
+    font-size: 1.8rem;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+  }
+
+  #mm-success h3 em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    color: var(--gold-400);
+    font-size: 1.07em;
+    line-height: 0.9;
+  }
+
+  .ma-lead {
+    margin-top: 12px;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.66);
+  }
+
+  .ma-lead strong {
+    color: var(--gold-400);
+  }
+
+  .ma-id-box {
+    margin-top: 22px;
+    padding: 18px;
+    border-radius: 16px;
+    border: 1px solid rgba(240, 190, 88, 0.4);
+    background: rgba(224, 165, 46, 0.08);
+    display: grid;
+    gap: 4px;
+  }
+
+  .ma-id-label {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  .ma-id-value {
+    font-family: var(--font-mono);
+    font-size: 1.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--gold-400);
+  }
+
+  .ma-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 24px;
+  }
+</style>
