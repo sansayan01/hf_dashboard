@@ -152,7 +152,7 @@
 
                 try {
                     // 2. Capture to Canvas (RO template has 2 full A4 sheets; legacy templates have .letter-page)
-                    const roSheets = renderTarget.querySelectorAll('.ro-offer .sheet');
+                    const roSheets = renderTarget.querySelectorAll('.ro-offer .sheet, .bm-offer .sheet');
                     const letterPage = renderTarget.querySelector('.letter-page');
                     if (!letterPage && !roSheets.length) throw new Error("Template logic error");
 

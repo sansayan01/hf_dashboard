@@ -3,6 +3,8 @@
 @endphp
 @if (!$is_pdf && $user->isRO())
     @include('users.ro_joining_letter', ['user' => $user, 'hide_controls' => $hide_controls ?? false])
+@elseif (!$is_pdf && $user->isBM())
+    @include('users.bm_joining_letter', ['user' => $user, 'hide_controls' => $hide_controls ?? false])
 @else
 <!DOCTYPE html>
 <html lang="en">
