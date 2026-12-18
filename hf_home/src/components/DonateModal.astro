@@ -46,7 +46,7 @@ import Icon from './Icon.astro';
         </label>
 
         <button type="submit" id="dm-pay" class="btn btn-gold dm-pay">
-          <Icon name="heart" size={17} /> Donate via Razorpay
+          <Icon name="heart" size={17} /> Donate Now
         </button>
         <p id="dm-status" class="dm-status" role="status" aria-live="polite"></p>
         <p class="dm-note"><Icon name="shield" size={14} /> Secure payment · 80G tax-exempt · 12A registered</p>
@@ -583,7 +583,7 @@ import Icon from './Icon.astro';
       } finally {
         if (payBtn) {
           payBtn.disabled = false;
-          payBtn.innerHTML = 'Donate via Razorpay';
+          payBtn.innerHTML = 'Donate Now';
         }
       }
     });
