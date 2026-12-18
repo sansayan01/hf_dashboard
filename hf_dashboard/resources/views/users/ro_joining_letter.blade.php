@@ -186,35 +186,11 @@
     .ro-offer .watermark{opacity:.05}
   }
   @media screen and (max-width:760px){
-    body.ro-body{padding:14px 8px 40px}
-    .ro-offer .page{width:100%}
-    .ro-offer .sheet{width:100%;min-height:auto;padding:24px 16px 18px;margin-bottom:18px}
-    .ro-offer .letterhead{flex-wrap:wrap}
-    .ro-offer .doc-title h1{font-size:16.5px;letter-spacing:.1em;white-space:normal}
-    .ro-offer .lh-contact{text-align:left}
-    .ro-offer .lh-contact .row{justify-content:flex-start}
-    .ro-offer .kpis{grid-template-columns:1fr 1fr}
-    .ro-offer .sigs{grid-template-columns:1fr;gap:30px}
-    .ro-offer .seal{right:2px}
-    .ro-offer .candidate{flex-direction:column-reverse}
-    .ro-offer .photo-box{border-left:none;border-bottom:1px solid var(--line-soft);flex-direction:row;padding:10px;width:100%}
-    .ro-offer table.data td,.ro-offer table.data th{padding:8px 9px}
-    /* Mobile tables: fixed layout + wrapping so nothing overflows the phone screen */
-    .ro-offer table.data{table-layout:fixed;font-size:10.5px}
-    .ro-offer table.data th,.ro-offer table.data td{overflow-wrap:break-word}
-    .ro-offer table.data td.amt,.ro-offer table.data td.rate{white-space:normal}
-    .ro-offer table.data th{letter-spacing:.06em}
-    .ro-offer table.def td.k{white-space:normal;width:auto}
-    .ro-offer table.def td{font-size:11.5px}
-    /* Appointment summary stacks label/value full-width on phones (readable, no squeeze) */
-    .ro-offer table.def td{display:block;width:auto}
-    .ro-offer table.def td.v2{border-left:1px solid var(--line)}
-    .ro-offer .candidate td.k{white-space:normal;width:104px}
-    .ro-offer .tgt>span:last-child{min-width:0}
-    .ro-offer .docs .chip{white-space:normal}
-    .ro-offer .cont-head{flex-wrap:wrap;gap:4px 14px}
-    .ro-offer .footer{flex-wrap:wrap;justify-content:center;text-align:center}
-    .ro-offer .meta-row{flex-wrap:wrap}
+    /* Phones: keep the exact desktop A4 sheet at fixed 210mm width (no reflow) —
+       pinch-zoom out / horizontal scroll to see the whole page, just like desktop. */
+    body.ro-body{padding:14px 8px 40px;overflow-x:auto}
+    .ro-offer .page{width:210mm;margin:0 auto}
+    .ro-offer .sheet{width:210mm;min-height:296mm;padding:9mm 12mm 7mm;margin:0 auto 18px}
   }
 </style>
 </head>
