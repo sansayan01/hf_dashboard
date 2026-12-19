@@ -32,6 +32,10 @@ class UserController extends Controller
         // Base query
         $query = User::with(['profile', 'todayAttendance']);
 
+        // Website membership system account (HFPM000000) is not a team member;
+        // its premium members belong to the Membership section only.
+        $query->where('email', '!=', User::WEBSITE_MEMBERSHIP_EMAIL);
+
         // Hierarchy scoping (only see subordinates)
         if (!$currentUser->isSuperAdmin()) {
             // Permission check: Can view downline

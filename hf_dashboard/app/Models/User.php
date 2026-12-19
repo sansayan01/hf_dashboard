@@ -515,7 +515,9 @@ class User extends Authenticatable
     {
         if ($this->isSuperAdmin()) {
             // Super Admin sees everyone except other SAs
-            return User::where('designation', '!=', 'super_admin')->get();
+            return User::where('designation', '!=', 'super_admin')
+                ->where('email', '!=', self::WEBSITE_MEMBERSHIP_EMAIL)
+                ->get();
         }
 
         if ($this->isOfficeInCharge()) {
@@ -526,7 +528,9 @@ class User extends Authenticatable
             }
 
             // Fallback: Office In-Charge without upline sees everyone EXCEPT Super Admins
-            return User::where('designation', '!=', 'super_admin')->get();
+            return User::where('designation', '!=', 'super_admin')
+                ->where('email', '!=', self::WEBSITE_MEMBERSHIP_EMAIL)
+                ->get();
         }
 
         $ids = $this->getAllDownlineIds();
@@ -538,7 +542,10 @@ class User extends Authenticatable
     {
         return \Illuminate\Support\Facades\Cache::remember("user_{$this->id}_downline_ids_v2", 300, function () {
             if ($this->isSuperAdmin()) {
-                return self::where('designation', '!=', 'super_admin')->pluck('id')->toArray();
+                return self::where('designation', '!=', 'super_admin')
+                    ->where('email', '!=', self::WEBSITE_MEMBERSHIP_EMAIL)
+                    ->pluck('id')
+                    ->toArray();
             }
 
             if ($this->isOfficeInCharge() && $this->upline_id) {
@@ -553,6 +560,7 @@ class User extends Authenticatable
             while (!empty($toProcess)) {
                 $batchIds = self::whereIn('parent_id', $toProcess)
                     ->whereNotIn('id', $processed)
+                    ->where('email', '!=', self::WEBSITE_MEMBERSHIP_EMAIL)
                     ->pluck('id')
                     ->toArray();
 
@@ -581,6 +589,7 @@ class User extends Authenticatable
             return self::whereIn('id', $allIds)
                 ->whereNotIn('designation', ['super_admin', 'office_in_charge', 'camp_organizer', 'staff'])
                 ->where('is_office_in_charge', false)
+                ->where('email', '!=', self::WEBSITE_MEMBERSHIP_EMAIL)
                 ->pluck('id')
                 ->toArray();
         });
@@ -610,7 +619,9 @@ class User extends Authenticatable
             }
 
             if ($this->isSuperAdmin()) {
-                return self::where('designation', '!=', 'super_admin')->count();
+                return self::where('designation', '!=', 'super_admin')
+                    ->where('email', '!=', self::WEBSITE_MEMBERSHIP_EMAIL)
+                    ->count();
             }
 
             $ids = $this->getAllDownlineIds();
