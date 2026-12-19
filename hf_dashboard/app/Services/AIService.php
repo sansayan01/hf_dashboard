@@ -14,6 +14,7 @@ class AIService
     public function __construct()
     {
         $this->apiKey = config('services.openrouter.api_key');
+        $this->model = config('services.openrouter.model') ?: $this->model;
     }
 
     /**
@@ -127,8 +128,8 @@ class AIService
             
             ONLY return the JSON object, nothing else.";
 
-            // Use a vision-capable model
-            $visionModel = 'google/gemini-2.0-flash-exp:free';
+            // Use a vision-capable model (env-configured, fallback to previous default)
+            $visionModel = config('services.openrouter.vision_model') ?: 'google/gemini-2.0-flash-exp:free';
 
             $response = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $this->apiKey,
