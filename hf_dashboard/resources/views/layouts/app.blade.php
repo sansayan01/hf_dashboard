@@ -10,7 +10,7 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -46,6 +46,17 @@
                         darkbg: '#0F172A',
                         darkcard: '#1E293B',
                         darkaccent: '#3C50E0',
+                        brand: {
+                            navy: '#0A0F24',
+                            royal: '#22306B',
+                            gold: '#E0A52E',
+                            golddark: '#B47E14',
+                        },
+                    },
+                    boxShadow: {
+                        soft: '0 6px 24px -8px rgba(10,15,36,.10)',
+                        card: '0 2px 10px rgba(10,15,36,.04), 0 18px 40px -24px rgba(10,15,36,.18)',
+                        lift: '0 8px 20px rgba(10,15,36,.06), 0 28px 56px -24px rgba(10,15,36,.25)',
                     },
                     fontFamily: {
                         sans: ['Outfit', 'sans-serif'],
@@ -69,8 +80,7 @@
         }
 
         .gradient-bg {
-            background-color: #ffdfaf !important;
-            /* Solid color requested by user */
+            background-color: #F4F6FB !important;
             transition: background-color 0.3s ease;
         }
 
@@ -638,6 +648,62 @@
             opacity: 1;
             transform: translateY(-50%) translateX(0);
         }
+
+        /* ===== Modern dashboard theme (responsive redesign) ===== */
+        body .mcard {
+            background-color: #ffffff;
+            border: 1px solid #E7ECF3;
+            border-radius: 20px;
+            box-shadow: 0 2px 10px rgba(10, 15, 36, .04), 0 18px 40px -24px rgba(10, 15, 36, .18);
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+        body .mcard:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(10, 15, 36, .06), 0 28px 56px -24px rgba(10, 15, 36, .25);
+        }
+        .dark .mcard {
+            background-color: rgba(30, 41, 59, .72);
+            border-color: rgba(255, 255, 255, .07);
+        }
+        #sidebar {
+            background: linear-gradient(180deg, #0A0F24 0%, #131B3D 58%, #0A0F24 100%);
+        }
+        .side-link { position: relative; }
+        .side-link.bg-accent {
+            background: linear-gradient(90deg, #22306B 0%, #2B3BB3 130%);
+            box-shadow: 0 10px 24px -10px rgba(60, 80, 224, .55);
+        }
+        .side-link.bg-accent::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 22%;
+            height: 56%;
+            width: 3px;
+            border-radius: 99px;
+            background: #E0A52E;
+        }
+        .side-link svg { flex-shrink: 0; transition: transform .2s ease; }
+        .side-link:hover svg { transform: translateX(2px); }
+        .side-group {
+            font-size: 10px;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: rgba(148, 163, 184, .55);
+            padding: 16px 14px 6px;
+        }
+        html.sidebar-collapsed .side-group { display: none; }
+        @media (max-width: 1023.98px) {
+            body #ai-assistant-container {
+                bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+                right: 14px !important;
+            }
+            body #ai-chat-window {
+                width: min(380px, calc(100vw - 20px)) !important;
+                height: min(500px, calc(100dvh - 185px)) !important;
+            }
+        }
     </style>
     <script>
         // Restore desktop sidebar mode (full / rail / hidden) before first paint to avoid layout jump
@@ -672,6 +738,9 @@
     <!-- Floating tooltip for the collapsed desktop sidebar -->
     <div id="sidebar-tooltip" role="tooltip" aria-hidden="true"></div>
     <div class="flex h-screen overflow-hidden">
+        <!-- Mobile sidebar overlay -->
+        <div id="sidebar-overlay" onclick="toggleSidebar()"
+            class="fixed inset-0 z-[45] hidden bg-[#0A0F24]/55 backdrop-blur-[2px] lg:hidden"></div>
         <!-- Sidebar -->
         <aside id="sidebar"
             class="sidebar fixed inset-y-0 left-0 z-50 w-72 bg-primary/95 dark:bg-darkbg/40 backdrop-blur-xl text-white lg:static lg:block overflow-y-auto flex flex-col border-r border-slate-200/10 dark:border-white/5 sidebar-scroll">
@@ -679,13 +748,13 @@
             <div class="sidebar-header p-6 flex items-center justify-between border-b border-secondary">
                 <div class="sidebar-brand flex items-center space-x-4">
                     <div
-                        class="w-12 h-12 bg-transparent rounded-xl flex items-center justify-center shadow-lg shadow-black/10 transition-transform hover:scale-105 p-1">
+                        class="w-12 h-12 bg-white/5 ring-1 ring-white/15 rounded-2xl flex items-center justify-center shadow-lg shadow-black/20 transition-transform hover:scale-105 p-1">
                         <img src="{{ asset('img/hf_gold_logo.png') }}" class="w-10 h-10 object-contain"
                             style="mix-blend-mode: screen;" alt="Logo">
                     </div>
                     <div class="sidebar-brand-text">
                         <h1 class="font-bold text-lg tracking-tight text-white leading-none">Humanity</h1>
-                        <p class="text-[10px] text-bodydark uppercase tracking-widest font-semibold mt-1">Foundation</p>
+                        <p class="text-[10px] text-[#E0A52E] uppercase tracking-widest font-semibold mt-1">Foundation</p>
                     </div>
                 </div>
                 <button onclick="toggleSidebar()" class="lg:hidden text-bodydark hover:text-white transition">
@@ -728,8 +797,11 @@
 
             <!-- Header -->
             <header
-                class="h-20 bg-white/50 backdrop-blur-md dark:bg-darkbg/40 border-b border-slate-200 dark:border-white/5 px-6 lg:px-8 flex items-center justify-between sticky top-0 z-40 transition-colors duration-300">
+                class="h-16 md:h-20 bg-white/70 backdrop-blur-xl dark:bg-darkbg/40 border-b border-slate-200/80 dark:border-white/5 px-4 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-40 transition-colors duration-300">
                 <div class="flex items-center space-x-4">
+                    <a href="{{ route('dashboard') }}" class="lg:hidden flex items-center shrink-0" aria-label="Home">
+                        <img src="{{ asset('img/hf_gold_logo.png') }}" alt="HF" class="w-9 h-9 object-contain">
+                    </a>
                     <button onclick="toggleSidebar()" class="lg:hidden text-slate-800 dark:text-white"
                         aria-label="Open navigation menu">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -859,8 +931,8 @@
             @endif
 
             <!-- Dashboard Content -->
-            <div class="flex-1 overflow-y-auto p-6 lg:p-10 flex flex-col justify-between">
-                <div class="pb-24 md:pb-0">
+            <div class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 xl:p-10 flex flex-col justify-between">
+                <div class="pb-28 lg:pb-0">
                     @yield('content')
                 </div>
 
@@ -932,7 +1004,12 @@
         });
 
         function toggleSidebar() {
-            document.getElementById('sidebar').classList.toggle('show');
+            var sidebarEl = document.getElementById('sidebar');
+            var overlayEl = document.getElementById('sidebar-overlay');
+            sidebarEl.classList.toggle('show');
+            if (overlayEl) {
+                overlayEl.classList.toggle('hidden', !sidebarEl.classList.contains('show'));
+            }
         }
 
         // Desktop sidebar modes: full -> icon rail -> fully hidden -> full (persisted in localStorage)
@@ -1240,6 +1317,7 @@
 
 
 
+    @include('layouts.partials.mobile_bottom_nav')
     @include('layouts.partials.ai_assistant')
     @yield('js')
 </body>

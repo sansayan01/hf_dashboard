@@ -17,6 +17,10 @@
             'pending_approvals' => 0,
             'direct_children' => 0
         ];
+        $nameParts = explode(' ', trim($user->profile?->full_name ?? $user->employee_id ?? 'User'));
+        $firstName = $nameParts[0] ?? 'User';
+        $hourNow = now()->hour;
+        $greeting = $hourNow < 12 ? 'Good morning' : ($hourNow < 17 ? 'Good afternoon' : 'Good evening');
     @endphp
     @if(isset($isViewAs) && $isViewAs)
         <div
@@ -41,13 +45,33 @@
                 to My Dashboard</a>
         </div>
     @endif
+
+    <!-- Page Header -->
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6 sm:mb-8">
+        <div class="min-w-0">
+            <p class="text-[11px] font-black uppercase tracking-[0.18em] text-[#B47E14]">{{ now()->format('l, d F Y') }}</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 dark:text-white tracking-tight mt-1 truncate">{{ $greeting }}, {{ $firstName }}</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Here is what is happening in your foundation today.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+            @if(auth()->user()->hasPermission('team.view'))
+                <a href="{{ route('users.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0A0F24] dark:bg-white/10 text-white text-xs font-bold shadow-soft hover:bg-[#1B2A5E] dark:hover:bg-white/20 transition-all active:scale-95">View Team</a>
+            @endif
+            @if(auth()->user()->hasPermission('membership.view'))
+                <a href="{{ route('membership.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-slate-50 dark:hover:bg-white/10 transition-all active:scale-95">Membership</a>
+            @endif
+            @if(auth()->user()->hasPermission('finances.view'))
+                <a href="{{ route('finances.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-slate-50 dark:hover:bg-white/10 transition-all active:scale-95">Finances</a>
+            @endif
+        </div>
+    </div>
     <!-- Stats Grid -->
     @if($canViewStats)
         <div
-            class="grid {{ $canApprove ? 'grid-cols-3' : 'grid-cols-2' }} md:grid-cols-{{ $canApprove ? '3' : '2' }} lg:grid-cols-{{ $canApprove ? '3' : '2' }} gap-2 md:gap-6 mb-2">
+            class="grid grid-cols-2 {{ $canApprove ? 'sm:grid-cols-3' : 'sm:grid-cols-2' }} gap-3 sm:gap-5 xl:gap-6 mb-5 sm:mb-8">
             <!-- Total Downline -->
             <div
-                class="glass bg-white dark:bg-darkbg/40 {{ auth()->user()->isSuperAdmin() ? 'p-1.5' : 'p-2' }} md:p-6 rounded-xl md:rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm hover:shadow-lg hover:bg-slate-50 dark:hover:bg-darkbg/60 transition-all group overflow-hidden relative">
+                class="mcard {{ auth()->user()->isSuperAdmin() ? 'p-1.5' : 'p-2' }} md:p-6 rounded-xl md:rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm hover:shadow-lg hover:bg-slate-50 dark:hover:bg-darkbg/60 transition-all group overflow-hidden relative">
                 <div class="absolute top-0 right-0 w-12 h-12 bg-accent/5 rounded-full -mr-3 -mt-3 blur-xl"></div>
                 <div class="flex items-center justify-between mb-1 md:mb-4 relative z-10">
                     <div
@@ -72,7 +96,7 @@
 
             <!-- Active Members -->
             <div
-                class="glass bg-white dark:bg-darkbg/40 {{ auth()->user()->isSuperAdmin() ? 'p-1.5' : 'p-2' }} md:p-6 rounded-xl md:rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm hover:shadow-lg hover:bg-slate-50 dark:hover:bg-darkbg/60 transition-all group overflow-hidden relative">
+                class="mcard {{ auth()->user()->isSuperAdmin() ? 'p-1.5' : 'p-2' }} md:p-6 rounded-xl md:rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm hover:shadow-lg hover:bg-slate-50 dark:hover:bg-darkbg/60 transition-all group overflow-hidden relative">
                 <div class="absolute top-0 right-0 w-12 h-12 bg-success/5 rounded-full -mr-3 -mt-3 blur-xl"></div>
                 <div class="flex items-center justify-between mb-1 md:mb-4 relative z-10">
                     <div
@@ -95,7 +119,7 @@
             @if($canApprove)
                 <!-- Pending Approvals -->
                 <div onclick="window.location.href='{{ route('users.index', ['status' => 'pending']) }}'"
-                    class="glass bg-white dark:bg-darkbg/40 p-1.5 md:p-6 rounded-xl md:rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm hover:shadow-lg hover:bg-slate-50 dark:hover:bg-darkbg/60 transition-all group overflow-hidden relative cursor-pointer">
+                    class="mcard p-1.5 md:p-6 rounded-xl md:rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm hover:shadow-lg hover:bg-slate-50 dark:hover:bg-darkbg/60 transition-all group overflow-hidden relative cursor-pointer">
                     <div class="absolute top-0 right-0 w-12 h-12 bg-pink-500/5 rounded-full -mr-3 -mt-3 blur-xl"></div>
                     <div class="flex items-center justify-between mb-1 md:mb-4 relative z-10">
                         <div
@@ -125,10 +149,10 @@
             $showTA = $user->isRO() && ($earnings['salary_mode'] ?? 'tab') === 'tab';
             $showDA = ($earnings['salary_mode'] ?? 'tab') === 'dab';
         @endphp
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-2 md:gap-6 mb-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5 xl:gap-6 mb-6 sm:mb-8">
             <!-- Monthly Earning -->
             <div
-                class="glass bg-white dark:bg-darkbg/40 p-4 md:p-6 rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm hover:shadow-lg transition-all group overflow-hidden relative">
+                class="mcard p-4 md:p-6 rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm hover:shadow-lg transition-all group overflow-hidden relative">
                 <div class="absolute top-0 right-0 w-16 h-16 bg-blue-500/5 rounded-full -mr-4 -mt-4 blur-xl"></div>
                 <div class="flex items-center justify-between mb-4">
                     <div
@@ -192,7 +216,7 @@
             @if($isDab)
                 {{-- DAB Mode: Doctor Appointment Earnings --}}
                 <div
-                    class="glass bg-white dark:bg-darkbg/40 p-4 md:p-6 rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm hover:shadow-lg transition-all group overflow-hidden relative">
+                    class="mcard p-4 md:p-6 rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm hover:shadow-lg transition-all group overflow-hidden relative">
                     <div class="absolute top-0 right-0 w-16 h-16 bg-violet-500/5 rounded-full -mr-4 -mt-4 blur-xl"></div>
                     <div class="flex items-center justify-between mb-4">
                         <div
@@ -215,7 +239,7 @@
             @elseif($showTA)
                 {{-- TAB Mode: Travel Allowance --}}
                 <div
-                    class="glass bg-white dark:bg-darkbg/40 p-4 md:p-6 rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm hover:shadow-lg transition-all group overflow-hidden relative">
+                    class="mcard p-4 md:p-6 rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm hover:shadow-lg transition-all group overflow-hidden relative">
                     <div class="absolute top-0 right-0 w-16 h-16 bg-emerald-500/5 rounded-full -mr-4 -mt-4 blur-xl"></div>
                     <div class="flex items-center justify-between mb-4">
                         <div
@@ -243,7 +267,7 @@
             @else
                 {{-- Others: Today's Summary --}}
                 <div
-                    class="glass bg-white dark:bg-darkbg/40 p-4 md:p-6 rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm hover:shadow-lg transition-all group overflow-hidden relative">
+                    class="mcard p-4 md:p-6 rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm hover:shadow-lg transition-all group overflow-hidden relative">
                     <div class="absolute top-0 right-0 w-16 h-16 bg-emerald-500/5 rounded-full -mr-4 -mt-4 blur-xl"></div>
                     <div class="flex items-center justify-between mb-4">
                         <div
@@ -270,7 +294,7 @@
 
             <!-- Monthly Incentives -->
             <div
-                class="glass bg-white dark:bg-darkbg/40 p-4 md:p-6 rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm hover:shadow-lg transition-all group overflow-hidden relative">
+                class="mcard p-4 md:p-6 rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm hover:shadow-lg transition-all group overflow-hidden relative">
                 <div class="absolute top-0 right-0 w-16 h-16 bg-indigo-500/5 rounded-full -mr-4 -mt-4 blur-xl"></div>
                 <div class="flex items-center justify-between mb-4">
                     <div
@@ -318,10 +342,10 @@
 
     <!-- Reports Grid -->
     @if($canViewReports && !empty($reports))
-        <div class="grid grid-cols-2 gap-2 md:gap-6 mb-10">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 xl:gap-6 mb-8 sm:mb-10">
             <!-- Survey Reports -->
             <a href="{{ route('surveys.index') }}"
-                class="block glass bg-white dark:bg-darkbg/40 p-2 md:p-6 rounded-xl md:rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm hover:shadow-lg hover:bg-slate-50 dark:hover:bg-darkbg/60 transition-all group overflow-hidden relative">
+                class="block mcard p-2 md:p-6 rounded-xl md:rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm hover:shadow-lg hover:bg-slate-50 dark:hover:bg-darkbg/60 transition-all group overflow-hidden relative">
                 <div class="absolute top-0 right-0 w-12 h-12 bg-indigo-500/5 rounded-full -mr-3 -mt-3 blur-xl"></div>
                 <div class="flex items-center justify-between mb-2 md:mb-6 relative z-10">
                     <div class="flex items-center space-x-3">
@@ -370,7 +394,7 @@
 
             <!-- Appointment Reports -->
             <a href="{{ route('appointments.all') }}"
-                class="block glass bg-white dark:bg-darkbg/40 p-2 md:p-6 rounded-xl md:rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm hover:shadow-lg hover:bg-slate-50 dark:hover:bg-darkbg/60 transition-all group overflow-hidden relative">
+                class="block mcard p-2 md:p-6 rounded-xl md:rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm hover:shadow-lg hover:bg-slate-50 dark:hover:bg-darkbg/60 transition-all group overflow-hidden relative">
                 <div class="absolute top-0 right-0 w-12 h-12 bg-emerald-500/5 rounded-full -mr-3 -mt-3 blur-xl"></div>
                 <div class="flex items-center justify-between mb-2 md:mb-6 relative z-10">
                     <div class="flex items-center space-x-3">
@@ -466,10 +490,10 @@
             </div>
 
             {{-- Summary Cards --}}
-            <div class="grid grid-cols-3 gap-2 md:gap-4 mb-5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 xl:gap-5 mb-5">
                 {{-- Income Card --}}
                 <a href="{{ route('incomes.index') }}"
-                    class="glass bg-white dark:bg-darkbg/40 p-3 md:p-5 rounded-xl md:rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm hover:shadow-lg transition-all group overflow-hidden relative">
+                    class="mcard p-3 md:p-5 rounded-xl md:rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm hover:shadow-lg transition-all group overflow-hidden relative">
                     <div class="absolute top-0 right-0 w-14 h-14 bg-emerald-500/5 rounded-full -mr-4 -mt-4 blur-xl"></div>
                     <div class="flex items-center justify-between mb-2 md:mb-3 relative z-10">
                         <div
@@ -495,7 +519,7 @@
 
                 {{-- Expense Card --}}
                 <a href="{{ route('expenses.index') }}"
-                    class="glass bg-white dark:bg-darkbg/40 p-3 md:p-5 rounded-xl md:rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm hover:shadow-lg transition-all group overflow-hidden relative">
+                    class="mcard p-3 md:p-5 rounded-xl md:rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm hover:shadow-lg transition-all group overflow-hidden relative">
                     <div class="absolute top-0 right-0 w-14 h-14 bg-rose-500/5 rounded-full -mr-4 -mt-4 blur-xl"></div>
                     <div class="flex items-center justify-between mb-2 md:mb-3 relative z-10">
                         <div
@@ -522,7 +546,7 @@
                 {{-- Net Cash Flow Card --}}
                 @php $netPositive = $financials['netFlow'] >= 0; @endphp
                 <div
-                    class="glass bg-white dark:bg-darkbg/40 p-3 md:p-5 rounded-xl md:rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm hover:shadow-lg transition-all group overflow-hidden relative">
+                    class="mcard p-3 md:p-5 rounded-xl md:rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm hover:shadow-lg transition-all group overflow-hidden relative">
                     <div
                         class="absolute top-0 right-0 w-14 h-14 {{ $netPositive ? 'bg-blue-500/5' : 'bg-amber-500/5' }} rounded-full -mr-4 -mt-4 blur-xl">
                     </div>
@@ -554,7 +578,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-5">
                 {{-- Income vs Expense Trend Chart --}}
                 <div
-                    class="lg:col-span-2 glass bg-white dark:bg-darkbg/40 p-4 md:p-6 rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm">
+                    class="lg:col-span-2 mcard p-4 md:p-6 rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm">
                     <div class="flex items-center justify-between mb-4">
                         <div>
                             <h4 class="text-xs font-black text-slate-800 dark:text-white">Income vs Expenses</h4>
@@ -567,14 +591,14 @@
                                 <span class="text-slate-400">Expense</span></span>
                         </div>
                     </div>
-                    <div style="height:200px"><canvas id="financialTrendChart"></canvas></div>
+                    <div class="h-52 sm:h-64"><canvas id="financialTrendChart"></canvas></div>
                 </div>
 
                 {{-- Right Column: Categories + Recent --}}
                 <div class="space-y-4 md:space-y-5">
                     {{-- Top Categories --}}
                     <div
-                        class="glass bg-white dark:bg-darkbg/40 p-4 md:p-5 rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm">
+                        class="mcard p-4 md:p-5 rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm">
                         <h4 class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Top Categories</h4>
                         <div class="grid grid-cols-2 gap-4">
                             <div>
@@ -622,7 +646,7 @@
 
                     {{-- Recent Financial Activity --}}
                     <div
-                        class="glass bg-white dark:bg-darkbg/40 p-4 md:p-5 rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm">
+                        class="mcard p-4 md:p-5 rounded-2xl border border-slate-200/10 dark:border-white/5 shadow-sm">
                         <div class="flex items-center justify-between mb-3">
                             <h4 class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Recent Activity</h4>
                             <span class="flex h-2 w-2 relative"><span
@@ -731,24 +755,24 @@
         </script>
     @endif
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 xl:gap-8">
         @if($canViewDownline)
             <!-- Hierarchy Tree Preview -->
             <div id="down-tree-card"
-                class="col-span-1 lg:col-span-2 glass bg-white dark:bg-darkbg/40 rounded-3xl border border-slate-200/10 dark:border-white/5 shadow-xl overflow-hidden flex flex-col transition-all h-[60vh] relative z-20">
+                class="col-span-1 lg:col-span-2 mcard rounded-3xl border border-slate-200/10 dark:border-white/5 shadow-xl overflow-hidden flex flex-col transition-all h-[52vh] sm:h-[60vh] relative z-20">
                 <div
-                    class="p-8 border-b border-slate-200/5 flex items-center justify-between bg-white dark:bg-white/5 dark:backdrop-blur-sm">
+                    class="p-4 sm:p-6 lg:p-8 border-b border-slate-200/5 flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-white/5 dark:backdrop-blur-sm">
                     <div class="flex items-center space-x-2 md:space-x-4">
                         <h3 class="font-black text-xs md:text-xl text-slate-800 dark:text-white tracking-tight">Down Tree</h3>
                         <!-- Search Input (Hidden by default, shown in fullscreen or via better layout) -->
                         <div id="tree-search-container"
-                            class="hidden md:flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl px-3 py-1.5 border border-slate-200/50 dark:border-white/5 focus-within:ring-2 focus-within:ring-accent/20 transition-all">
+                            class="hidden sm:flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl px-3 py-1.5 border border-slate-200/50 dark:border-white/5 focus-within:ring-2 focus-within:ring-accent/20 transition-all">
                             <svg class="w-3.5 h-3.5 text-slate-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                             </svg>
                             <input type="text" id="tree-search-input" placeholder="Search downline..."
-                                class="bg-transparent border-none p-0 text-xs text-slate-700 dark:text-slate-200 focus:ring-0 placeholder:text-slate-500 w-32 md:w-48">
+                                class="bg-transparent border-none p-0 text-xs text-slate-700 dark:text-slate-200 focus:ring-0 placeholder:text-slate-500 w-28 sm:w-40 lg:w-48">
                         </div>
                         <!-- Zoom Controls -->
                         <div
@@ -786,7 +810,7 @@
                             Viewer</button>
                     </div>
                 </div>
-                <div class="p-6 flex-1 bg-slate-50/30 dark:bg-transparent overflow-auto relative" id="tree-canvas">
+                <div class="p-3 sm:p-6 flex-1 bg-slate-50/30 dark:bg-transparent overflow-auto relative" id="tree-canvas">
                     <!-- List View Container -->
                     <div id="tree-zoom-container" class="origin-top-left transition-transform duration-200">
                         <div id="tree-root" class="space-y-2">
@@ -843,7 +867,7 @@
 
                 <!-- Legend -->
                 <div
-                    class="px-8 py-4 border-t border-slate-200/5 bg-white dark:bg-white/5 dark:backdrop-blur-sm flex items-center space-x-4">
+                    class="px-4 sm:px-8 py-3.5 border-t border-slate-200/5 bg-white dark:bg-white/5 dark:backdrop-blur-sm flex flex-wrap items-center gap-x-4 gap-y-1">
                     <div class="flex items-center space-x-1.5">
                         <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.3)]"></div>
                         <span class="text-[9px] text-slate-500 font-black uppercase tracking-widest">Active</span>
@@ -863,15 +887,15 @@
 
             <!-- Recent Activity -->
             <div id="timeline-card"
-                class="glass bg-white dark:bg-darkbg/40 rounded-3xl border border-slate-200/10 dark:border-white/5 shadow-xl overflow-hidden transition-all hover:shadow-2xl hover:shadow-accent/5 h-[60vh] flex flex-col relative z-20">
+                class="mcard rounded-3xl border border-slate-200/10 dark:border-white/5 shadow-xl overflow-hidden transition-all hover:shadow-2xl hover:shadow-accent/5 h-[52vh] sm:h-[60vh] flex flex-col relative z-20">
                 <div
-                    class="p-6 border-b border-slate-200/5 bg-white dark:bg-white/5 dark:backdrop-blur-sm flex items-center justify-between">
+                    class="p-4 sm:p-6 border-b border-slate-200/5 bg-white dark:bg-white/5 dark:backdrop-blur-sm flex items-center justify-between">
                     <h3 class="font-black text-lg text-slate-800 dark:text-white tracking-tight">Timeline</h3>
                     <button onclick="toggleFullscreenTimeline()" id="expand-timeline-btn"
                         class="text-[10px] font-bold text-accent dark:text-blue-400 hover:text-white hover:bg-accent px-3 py-1.5 rounded-xl transition-all border border-accent/20">Expand
                         Viewer</button>
                 </div>
-                <div class="p-6 flex-1 overflow-y-auto space-y-6 custom-scrollbar" id="live-timeline">
+                <div class="p-4 sm:p-6 flex-1 overflow-y-auto space-y-6 custom-scrollbar" id="live-timeline">
                     @include('dashboard.partials.timeline_items', ['recentActivities' => $recentActivities])
                 </div>
             </div>
