@@ -8,6 +8,8 @@ use App\Http\Controllers\PatientController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\IncentiveConfigController;
+use App\Http\Controllers\DonationController;
+use App\Http\Controllers\PaymentLedgerController;
 use Illuminate\Support\Facades\Route;
 
 // Public Member Verification
@@ -265,6 +267,25 @@ Route::middleware(['auth', 'hierarchy.access'])->group(function () {
         Route::get('/create/{patient}', [App\Http\Controllers\PathologyTestController::class, 'create'])->name('create');
         Route::post('/store', [App\Http\Controllers\PathologyTestController::class, 'store'])->name('store');
         Route::delete('/{pathologyTest}', [App\Http\Controllers\PathologyTestController::class, 'destroy'])->name('destroy');
+    });
+
+    // Payments & Donations hub (all payment points: donations, membership, joining, medicine, pathology)
+    Route::prefix('payments')->name('payments.')->group(function () {
+        Route::get('/', [PaymentLedgerController::class, 'index'])->name('index');
+        Route::get('/export', [PaymentLedgerController::class, 'export'])->name('export');
+    });
+
+    // Donations (records: who donated, pending / failed, offline entries)
+    Route::prefix('donations')->name('donations.')->group(function () {
+        Route::get('/', [DonationController::class, 'index'])->name('index');
+        Route::get('/export', [DonationController::class, 'export'])->name('export');
+        Route::get('/create', [DonationController::class, 'create'])->name('create');
+        Route::post('/', [DonationController::class, 'store'])->name('store');
+        Route::get('/{donation}/receipt', [DonationController::class, 'receipt'])->name('receipt');
+        Route::get('/{donation}/edit', [DonationController::class, 'edit'])->name('edit');
+        Route::put('/{donation}', [DonationController::class, 'update'])->name('update');
+        Route::delete('/{donation}', [DonationController::class, 'destroy'])->name('destroy');
+        Route::post('/{donation}/mark-paid', [DonationController::class, 'markPaid'])->name('mark-paid');
     });
 
     // Finances Hub

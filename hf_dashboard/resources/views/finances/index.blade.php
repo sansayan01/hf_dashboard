@@ -113,6 +113,62 @@
                 </a>
                 @endif
 
+                <!-- Payments Ledger Option -->
+                @if(auth()->user()->hasPermission('finances.view'))
+                    <a href="{{ route('payments.index') }}"
+                        class="group flex items-center justify-between p-6 sm:px-8 hover:bg-slate-50 dark:hover:bg-white/5 transition-all duration-300">
+                        <div class="flex items-center space-x-5">
+                            <div
+                                class="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-50 to-indigo-50 dark:from-violet-500/10 dark:to-indigo-500/10 flex items-center justify-center border border-violet-100 dark:border-violet-500/20 shadow-sm text-violet-500 transform group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300 shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h4
+                                    class="text-lg font-bold text-slate-800 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
+                                    Payments Ledger</h4>
+                                <p class="text-sm text-slate-500 dark:text-slate-400 font-medium mt-0.5 max-w-lg">All payment points in one view — membership, joining donation, medicines, pathology and Razorpay orders.</p>
+                            </div>
+                        </div>
+                        <div
+                            class="text-slate-300 dark:text-slate-600 group-hover:text-violet-500 dark:group-hover:text-violet-400 group-hover:translate-x-1 transition-all">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </div>
+                    </a>
+                @endif
+
+                <!-- Donations Option -->
+                @if(auth()->user()->hasPermission('finances.view'))
+                    <a href="{{ route('donations.index') }}"
+                        class="group flex items-center justify-between p-6 sm:px-8 hover:bg-slate-50 dark:hover:bg-white/5 transition-all duration-300">
+                        <div class="flex items-center space-x-5">
+                            <div
+                                class="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-50 to-pink-50 dark:from-rose-500/10 dark:to-pink-500/10 flex items-center justify-center border border-rose-100 dark:border-rose-500/20 shadow-sm text-rose-500 transform group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300 shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h4
+                                    class="text-lg font-bold text-slate-800 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+                                    Donations</h4>
+                                <p class="text-sm text-slate-500 dark:text-slate-400 font-medium mt-0.5 max-w-lg">Track online and offline donors, pending payments and 80G receipts.</p>
+                            </div>
+                        </div>
+                        <div
+                            class="text-slate-300 dark:text-slate-600 group-hover:text-rose-500 dark:group-hover:text-rose-400 group-hover:translate-x-1 transition-all">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </div>
+                    </a>
+                @endif
+
                 <!-- Income Tracker Option -->
                 @if(auth()->user()->hasPermission('finances.view_income'))
                     <a href="{{ route('incomes.index') }}"

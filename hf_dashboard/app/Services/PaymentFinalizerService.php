@@ -237,6 +237,7 @@ class PaymentFinalizerService
             'razorpay_order_id' => $transaction->order_id,
             'razorpay_payment_id' => $transaction->payment_id,
             'payment_method' => $transaction->payment_method,
+            'receipt_number' => $donation->receipt_number ?: Donation::generateReceiptNumber(),
             'paid_at' => $transaction->paid_at ?: now(),
         ]);
 
